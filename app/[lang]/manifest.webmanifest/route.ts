@@ -10,6 +10,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ lang: stri
   const lang = (await params).lang as Lang;
   return Response.json({
     name: site.name, short_name: "WembyBlock", description: MESSAGES[lang].meta.description, lang: TAG[lang], id: "/", start_url: `/${lang}`, scope: "/", display: "standalone",
-    background_color: "#07090C", theme_color: "#07090C", icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    background_color: "#07090C", theme_color: "#07090C", icons: [192, 512].map((n) => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png" })),
   }, { headers: { "Content-Type": "application/manifest+json" } });
 }

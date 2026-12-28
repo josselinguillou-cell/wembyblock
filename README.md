@@ -125,6 +125,10 @@ Sans l'offre GOAT ni le robot Python, les listes « Joueurs contrés » et « Le
 
 Le site affiche les portraits officiels, chargés depuis `cdn.nba.com`. `lib/nbaIds.json` associe chaque nom à son identifiant NBA ; un joueur absent de ce fichier, ou une image manquante, laisse place aux initiales. Ces portraits appartiennent à la NBA ou à ses agences et leur reprise demande en principe leur accord : `NEXT_PUBLIC_PORTRAITS=0` les retire partout. Pour vos propres images, indiquez leur adresse dans la même variable, par exemple `/portraits/{slug}.webp` (`{slug}` devient `chet-holmgren`, `{id}` l'identifiant NBA).
 
+## Icône du site
+
+`app/icon.svg` est l'original. Après une modification, `python scripts/generate_icons.py` (avec `cairosvg` et `pillow`) refait `public/favicon.ico`, `app/apple-icon.png`, `public/icon-192.png` et `public/icon-512.png`. Les pages annoncent le manifeste de leur langue (`/fr/manifest.webmanifest`…) ; `public/manifest.webmanifest` en est la version sans langue.
+
 ## Photo de l'accueil
 
 `public/images/wemby-hero.png` est posée au centre de l'accueil. Une image transparente garde ses couleurs ; une image à fond sombre est fondue dans la page (`lib/heroImage.ts` choisit à la compilation). Sans le fichier, l'accueil s'affiche sans joueur. Sa taille et sa place par rapport au panneau reprennent la photo du match (`Player` et `Board`, dans `components/site/Hero.tsx`) : elles sont à revoir si l'image change.

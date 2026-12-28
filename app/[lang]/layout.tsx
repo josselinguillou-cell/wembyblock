@@ -6,6 +6,7 @@ import "@fontsource-variable/oswald";
 import "../globals.css";
 import { I18nProvider } from "@/components/site/i18n";
 import { isLang, LANGS, LOCALE, TAG } from "@/lib/i18n";
+import { icons } from "@/lib/icons";
 import { langParams, languages, MESSAGES } from "@/lib/messages";
 import { site } from "@/lib/site";
 
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     applicationName: site.name,
     keywords: keywords.split(", "),
+    icons,
     manifest: `/${lang}/manifest.webmanifest`,
     alternates: { canonical: `/${lang}`, languages: languages() },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
@@ -40,7 +42,7 @@ export default async function RootLayout({ children, params }: Props & { childre
   return (
     <html lang={TAG[lang]}>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: site.domain, url: `${site.url}/${lang}`, description: MESSAGES[lang].meta.description, inLanguage: TAG[lang] }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: site.domain, url: site.url, description: MESSAGES[lang].meta.description, inLanguage: TAG[lang] }) }} />
         <I18nProvider lang={lang} messages={MESSAGES[lang]}>{children}</I18nProvider>
       </body>
     </html>
