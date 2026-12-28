@@ -1,12 +1,12 @@
 "use client";
 import { motion, type MotionValue, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from "framer-motion";
 import Image from "next/image";
-import { Crosshair, LayoutGrid, Play } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useEffect } from "react";
 import { COURT } from "@/lib/court";
-import type { HeroImage, Milestone, Summary } from "@/lib/types";
+import type { HeroImage, Summary } from "@/lib/types";
 import { useI18n } from "./i18n";
-import { Action, EASE, Face, Tilt } from "./ui";
+import { EASE } from "./ui";
 
 const GROUP: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.11, delayChildren: 0.15 } } };
 const ITEM: Variants = { hidden: { opacity: 0, y: 34 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 110, damping: 17 } } };
@@ -123,8 +123,8 @@ function Player({ photo, x, y }: { photo: HeroImage; x: MotionValue<number>; y: 
   );
 }
 
-export function Hero({ s, portraits, photo, onTab, onMilestone, ready }: { s: Summary; portraits: string; photo: HeroImage | null; onTab: (t: "saisons" | "radar" | "terrain") => void; onMilestone: (m: Milestone) => void; ready: boolean }) {
-  const still = useReducedMotion(), { tr, num, day, ord } = useI18n();
+export function Hero({ s, photo, onScroll }: { s: Summary; photo: HeroImage | null; onScroll: () => void }) {
+  const still = useReducedMotion(), { tr } = useI18n();
   const mx = useMotionValue(0), my = useMotionValue(0), top = useMotionValue(0), { scrollY } = useScroll();
   const x = useSpring(mx, { stiffness: 60, damping: 18 }), y = useSpring(my, { stiffness: 60, damping: 18 }), scroll = useSpring(top, { stiffness: 120, damping: 28 });
   // Au défilement, chaque plan s'éloigne aussi à sa propre vitesse.
@@ -140,7 +140,6 @@ export function Hero({ s, portraits, photo, onTab, onMilestone, ready }: { s: Su
     return () => { off(); removeEventListener("pointermove", f); };
   }, [still, mx, my, top, scrollY]);
 
-  const facts: [string, string, string?][] = [[num(s.total / s.games, 2), tr("hero.perGame"), "text-teal"], [String(s.record), tr("hero.record"), "text-orange"], [String(s.streak), tr("hero.streak")], [String(s.threes), tr("hero.threes"), "text-rose"]];
   return (
     <section className="relative isolate flex min-h-[calc(100svh-65px)] flex-col overflow-hidden bg-bg" aria-labelledby="titre">
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -165,34 +164,13 @@ export function Hero({ s, portraits, photo, onTab, onMilestone, ready }: { s: Su
         </h1>
         <motion.div variants={ITEM}>
           <Odometer value={s.total} />
-          <p className="mt-1 text-[15px] font-medium [text-shadow:0_1px_8px_#07090c]">{tr("hero.caption", { n: s.games })}</p>
+          {/* La marge gauche compense l'espacement qui suit la dernière lettre : le mot reste centré. */}
+          <p className="mt-3 pl-[0.35em] text-[15px] font-medium tracking-[0.35em] uppercase [text-shadow:0_1px_8px_#07090c]">{tr("hero.blocks")}</p>
         </motion.div>
-        <motion.dl variants={ITEM} className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-center">
-          {facts.map(([v, l, c]) => <div key={l} className="flex flex-row-reverse items-center justify-end gap-2.5 rounded-lg border border-line border-t-white/15 bg-card/80 px-3 py-1 text-left"><dt className="text-xs leading-tight text-ink/80">{l}</dt><dd className={`num text-xl font-semibold ${c ?? ""}`}>{v}</dd></div>)}
-        </motion.dl>
-        <motion.div variants={ITEM} className="flex flex-wrap justify-center gap-3 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-2.5">
-          <Action className="btn-on min-h-11 px-6 max-sm:col-span-2" onClick={() => onTab("saisons")}><LayoutGrid size={18} aria-hidden="true" />{tr("hero.explore")}</Action>
-          <Action className="min-h-11 bg-card/90 whitespace-nowrap max-sm:px-2" onClick={() => onTab("radar")}><Crosshair size={18} className="max-sm:hidden" aria-hidden="true" /><span className="sm:hidden">{tr("hero.simShort")}</span><span className="max-sm:hidden">{tr("hero.sim")}</span></Action>
-          <Action className="min-h-11 bg-card/90 whitespace-nowrap max-sm:px-2 max-[359px]:text-[13px]" onClick={() => onTab("terrain")}><Play size={18} className="max-sm:hidden" aria-hidden="true" />{tr("hero.videos")}</Action>
-        </motion.div>
-        <motion.div variants={ITEM} className="relative w-full pt-3 lg:w-[calc(100%+5rem)]">
-          <motion.div aria-hidden="true" className="absolute inset-x-0 top-[5px] h-px origin-left bg-linear-to-r from-orange via-orange/60 to-orange/10" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.4, delay: 1, ease: EASE }} />
-          <ol className="-mr-4 flex snap-x gap-3 overflow-x-auto pr-4 pb-1 [scrollbar-width:none] lg:mr-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pr-0" aria-label={tr("hero.milestones")}>
-            {s.milestones.map((m) => (
-              <li key={m.n} className="w-64 shrink-0 snap-start lg:w-auto">
-                <Tilt className="h-full overflow-hidden">
-                  <button disabled={!ready} onClick={() => onMilestone(m)} className="group relative flex h-full w-full items-center gap-3 px-2.5 py-1.5 text-left">
-                    <Face name={m.victimName ?? "Victor Wembanyama"} model={portraits} size={42} />
-                    <span aria-hidden="true" className="absolute bottom-1 left-9.5 grid size-5 place-items-center rounded-full border border-bg bg-orange text-bg"><Play size={9} fill="currentColor" /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-baseline gap-x-1.5 leading-snug"><b className="font-disp text-[15px] font-medium whitespace-nowrap uppercase group-hover:text-orange">{tr("hero.milestone", { n: ord(m.n, true) })}</b> <span className="text-[13px] whitespace-nowrap text-ink/85"><span aria-hidden="true" className="mr-1.5 text-orange">•</span>{day(m.date)}</span></span>
-                      <span className="mt-0.5 block truncate text-[13px] text-mut">{m.victimName ? tr("hero.on", { name: m.victimName }) : tr("common.against", { team: m.opponent })}</span>
-                    </span>
-                  </button>
-                </Tilt>
-              </li>
-            ))}
-          </ol>
+        <motion.div variants={ITEM}>
+          <button aria-label={tr("hero.scroll")} onClick={onScroll} className="grid size-11 place-items-center rounded-full text-ink/60 transition-colors duration-200 hover:text-ink">
+            <motion.span aria-hidden="true" animate={{ y: [0, 6, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}><ChevronDown size={24} strokeWidth={1.5} /></motion.span>
+          </button>
         </motion.div>
       </motion.div>
     </section>

@@ -12,6 +12,7 @@ import { type Dash, DashContext, type Drawer } from "./context";
 import { CourtTab } from "./CourtTab";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
+import { Highlights } from "./Highlights";
 import { useI18n } from "./i18n";
 import { PlayersTab } from "./PlayersTab";
 import { RadarTab } from "./RadarTab";
@@ -26,6 +27,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 const order = (t: Tab) => TABS.findIndex((x) => x[0] === t);
+const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 /** Les vues glissent dans le sens de la navigation */
 const VIEW: Variants = { enter: (dir: number) => ({ opacity: 0, x: dir * 56, scale: 0.985 }), center: { opacity: 1, x: 0, scale: 1 }, exit: (dir: number) => ({ opacity: 0, x: dir * -56, scale: 0.985 }) };
 
@@ -37,7 +39,7 @@ export function Site({ data: d, error, summary, api, config }: { data: WembyData
   const show = useCallback((t: Tab, scroll = false) => {
     setView(([from]) => [t, order(t) < order(from) ? -1 : 1]);
     try { history.replaceState(null, "", `#${t}`); } catch { /* adresse non modifiable */ }
-    if (scroll) document.getElementById("explorer")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (scroll) scrollToId("explorer");
   }, []);
   useEffect(() => { const h = location.hash.slice(1); if (TABS.some((t) => t[0] === h)) show(h as Tab, true); }, [show]);
   const milestone = (m: Milestone) => open(s.milestones.map((x) => x.clip ?? x), s.milestones.indexOf(m));
@@ -52,7 +54,8 @@ export function Site({ data: d, error, summary, api, config }: { data: WembyData
     <MotionConfig reducedMotion="user">
       <TicketBar d={s.ticket} api={api} save={save} onAbout={() => setAbout(true)} />
       <main>
-        <Hero s={s} portraits={config.portraits} photo={config.hero} ready={!!d} onTab={(t) => show(t, true)} onMilestone={milestone} />
+        <Hero s={s} photo={config.hero} onScroll={() => scrollToId("reperes")} />
+        <Highlights s={s} portraits={config.portraits} ready={!!d} onMilestone={milestone} />
         <section id="explorer" className="scroll-mt-16 border-t border-line" aria-label={tr("tabs.explore")}>
           <div className="sticky top-16 z-20 border-b border-line bg-bg/95 backdrop-blur-sm">
             <div role="tablist" aria-label={tr("tabs.label")} onKeyDown={keys} className="wrap grid grid-cols-5 lg:flex lg:gap-2">
