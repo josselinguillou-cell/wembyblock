@@ -1,4 +1,5 @@
-import { key, sum } from "./format";
+import { key, sn, sum } from "./format";
+import type { Key } from "./i18n";
 import type { Clip, GameRow, Milestone, ScheduleRow, Summary, WembyData } from "./types";
 
 export type SeasonFilter = number | "all";
@@ -28,7 +29,8 @@ export function summarize(d: Pick<WembyData, "games" | "threePointBlocks" | "mil
 
 /** Saisons dont chaque contre est détaillé */
 export const detailed = cache((d) => [...new Set(d.blocks.map((b) => d.games[b[0]][3]))]);
-export const span = cache((d) => { const y = detailed(d); return `${y[0]}-${String(y[0] + 1).slice(2)} à ${y.at(-1)}-${String((y.at(-1) ?? 0) + 1).slice(2)}`; });
+/** Première et dernière saison détaillées, pour le message common.span */
+export const span = cache((d) => { const y = detailed(d); return { a: sn(y[0]), b: sn(y.at(-1) ?? y[0]) }; });
 export const gamesOf = (d: WembyData, s: SeasonFilter) => (s === "all" ? d.games : d.games.filter((g) => g[3] === s));
 export const blocksOf = (d: WembyData, s: SeasonFilter) => d.blocks.map((_, i) => i).filter((i) => s === "all" || d.games[d.blocks[i][0]][3] === s);
 
@@ -93,7 +95,7 @@ export function clipAt(d: WembyData, e: Entry): Partial<Clip> & { date: string; 
   const us = new Date(`${e.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   return { n: e.n, date: e.date, opponent: e.opponent, youtubeId: e.youtubeId, startTime: e.startTime, fallbackSearchUrl: `https://www.youtube.com/results?${new URLSearchParams({ search_query: `San Antonio Spurs vs ${d.teams[e.opponent]} Full Game Highlights ${us}` })}` };
 }
-export const clipLabel = (c: { youtubeId?: string | null; startTime?: number | null }) => (!c.youtubeId ? "Voir la fiche" : c.startTime != null ? "Voir le clip" : "Voir le résumé");
+export const clipLabel = (c: { youtubeId?: string | null; startTime?: number | null }) => (!c.youtubeId ? "clip.card" : c.startTime != null ? "clip.clip" : "clip.recap") as Key;
 export const tone = (d: WembyData, i: number) => (d.blocks[i][5] === 3 ? "#EF426F" : d.blocks[i][5] === 2 ? "#C4CED4" : "#00B2A9");
 
 /* Prochain match et statuts médicaux */

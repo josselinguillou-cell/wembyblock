@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fr, surname } from "@/lib/format";
+import { surname } from "@/lib/format";
 import { race, type RaceSeries } from "@/lib/stats";
 import { useDash } from "./context";
+import { useI18n } from "./i18n";
 
 const STYLE: Record<string, [string, string]> = { "Victor Wembanyama": ["#00B2A9", ""], "Manute Bol": ["#FF8200", "12 4"], "Dikembe Mutombo": ["#EF426F", "2 4"], "Hakeem Olajuwon": ["#9A7BEB", "7 4"], "Rudy Gobert": ["#C4CED4", ""] };
-const val = (l: RaceSeries, n: number) => (l.v[n] == null ? "–" : `${l.exact || l.points.some((p) => p[0] === n) ? "" : "≈ "}${fr(Math.round(l.v[n]))}`);
 
 export function Race() {
+  const { tr, rich, num } = useI18n(), val = (l: RaceSeries, n: number) => (l.v[n] == null ? "–" : `${l.exact || l.points.some((p) => p[0] === n) ? "" : "≈ "}${num(Math.round(l.v[n]))}`);
   const { d } = useDash(), all = race(d), [off, setOff] = useState<string[]>([]), [w, setW] = useState(0), [at, setAt] = useState<number | null>(null), box = useRef<HTMLDivElement>(null);
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(e.contentRect.width)); o.observe(box.current!); return () => o.disconnect(); }, []);
   const L = useMemo(() => all.filter((l) => !off.includes(l.nom)), [all, off]), me = all[0], n = Math.min(250, d.games.length), show = at ?? n;
@@ -19,8 +20,8 @@ export function Race() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
       <div className="card p-5">
-        <p className="note">Contres cumulés en saison régulière, du 1er au 250e match de carrière.</p>
-        <div className="my-3 flex flex-wrap gap-x-5" role="group" aria-label="Joueurs comparés">
+        <p className="note">{tr("race.note")}</p>
+        <div className="my-3 flex flex-wrap gap-x-5" role="group" aria-label={tr("race.players")}>
           {all.slice(1).map((x) => (
             <label key={x.nom} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
               <input type="checkbox" className="size-4.5 accent-[#C4CED4]" checked={!off.includes(x.nom)} onChange={(e) => setOff(e.target.checked ? off.filter((o) => o !== x.nom) : [...off, x.nom])} />
@@ -30,7 +31,7 @@ export function Race() {
         </div>
         <div ref={box}>
           {w > 0 && (
-            <svg width={w} height={H} className="block touch-pan-y" role="img" aria-label="Contres cumulés selon le nombre de matchs joués" onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setAt(Math.max(1, Math.min(250, Math.round(((e.clientX - b.left - l) / (w - l - r)) * 250)))); }} onPointerLeave={() => setAt(null)}>
+            <svg width={w} height={H} className="block touch-pan-y" role="img" aria-label={tr("race.aria")} onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setAt(Math.max(1, Math.min(250, Math.round(((e.clientX - b.left - l) / (w - l - r)) * 250)))); }} onPointerLeave={() => setAt(null)}>
               <g className="num" fontSize="12" fill="#98A4B3">
                 {Array.from({ length: mx / 200 + 1 }, (_, i) => i * 200).map((y) => <g key={y}><path d={`M${l} ${Y(y)}H${w - r}`} stroke="#222834" /><text x={l - 8} y={Y(y) + 4} textAnchor="end">{y}</text></g>)}
                 {[0, 50, 100, 150, 200, 250].map((x) => <text key={x} x={X(x)} y={H - 10} textAnchor="middle">{x}</text>)}
@@ -47,10 +48,10 @@ export function Race() {
         </div>
       </div>
       <div className="card p-5">
-        <h3 className="text-2xl font-medium">Après <span className="num">{show}</span> matchs</h3>
-        <table className="mt-4 w-full text-[15px]"><thead className="text-left text-[13px] text-mut"><tr><th className="pb-2 font-medium">Joueur</th><th className="pb-2 text-right font-medium">Contres</th><th className="pb-2 text-right font-medium">Par match</th></tr></thead>
-          <tbody>{[...L].sort((a, b) => (b.v[show] ?? -1) - (a.v[show] ?? -1)).map((x) => <tr key={x.nom} className="border-t border-line"><td className={`py-2.5 ${x === me ? "font-semibold text-teal" : ""}`}>{x.nom}</td><td className="num text-right">{val(x, show)}</td><td className="num text-right">{x.v[show] == null ? "–" : fr(x.v[show] / show, 2)}</td></tr>)}</tbody></table>
-        <p className="note mt-4">{estimated.length ? `${estimated.join(", ")} : seuls les totaux de fin de saison (points sur la courbe) sont connus. Entre deux points, la ligne droite et les valeurs « ≈ » sont des estimations.` : "Toutes les courbes sont établies match par match."}</p>
+        <h3 className="text-2xl font-medium">{rich("race.after", { n: show }, { n: (t) => <span className="num">{t}</span> })}</h3>
+        <table className="mt-4 w-full text-[15px]"><thead className="text-left text-[13px] text-mut"><tr><th className="pb-2 font-medium">{tr("common.player")}</th><th className="pb-2 text-right font-medium">{tr("common.blocksLabel")}</th><th className="pb-2 text-right font-medium">{tr("common.perGame")}</th></tr></thead>
+          <tbody>{[...L].sort((a, b) => (b.v[show] ?? -1) - (a.v[show] ?? -1)).map((x) => <tr key={x.nom} className="border-t border-line"><td className={`py-2.5 ${x === me ? "font-semibold text-teal" : ""}`}>{x.nom}</td><td className="num text-right">{val(x, show)}</td><td className="num text-right">{x.v[show] == null ? "–" : num(x.v[show] / show, 2)}</td></tr>)}</tbody></table>
+        <p className="note mt-4">{estimated.length ? tr("race.estimated", { names: estimated.join(", ") }) : tr("race.exact")}</p>
       </div>
     </div>
   );

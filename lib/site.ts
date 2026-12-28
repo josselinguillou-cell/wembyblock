@@ -1,13 +1,11 @@
 /**
- * Informations du site. À compléter avant la mise en ligne : `npm run check:site` signale les oublis.
+ * Informations du site. Les titres et descriptions de chaque langue sont dans messages/.
+ * À compléter avant la mise en ligne : `npm run check:site` signale les oublis.
  */
 export const site = {
   name: "WEMBY // NO-FLY ZONE",
-  title: "WEMBY // NO-FLY ZONE — Tous les contres de Victor Wembanyama",
   /** Signature affichée dans le pied de page, les mentions légales et les images partagées */
   domain: "wembyblock.com",
-  description:
-    "Tous les contres de Victor Wembanyama en NBA : qui les subit, où et quand. Carte des tirs, joueurs jamais contrés, comparaison avec les légendes et simulateur du prochain match des Spurs. Site de fan non officiel.",
   /** Adresse publique. NEXT_PUBLIC_SITE_URL la remplace si besoin. */
   url: (process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://wembyblock.com")).replace(/\/$/, ""),
 
@@ -38,7 +36,7 @@ export const site = {
   },
   host: {
     name: "Vercel Inc.",
-    address: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
+    address: "440 N Barranca Ave #4133, Covina, CA 91723",
     phone: "+1 559 288 7060",
   },
 };

@@ -1,13 +1,15 @@
 "use client";
 import { Info } from "lucide-react";
-import { longDay } from "@/lib/format";
+import type { Key } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import type { WembyData } from "@/lib/types";
+import { useI18n } from "./i18n";
 
-const A = ({ u, children }: { u: string; children: string }) => <a className="underline decoration-dim underline-offset-2 transition-colors duration-200 hover:text-ink" href={u} target="_blank" rel="noopener noreferrer">{children}</a>;
+const SOURCES = { data: "https://github.com/shufinskiy/nba_data", bdl: "https://www.balldontlie.io/", bref: "https://www.basketball-reference.com/players/w/wembavi01.html", air: "https://airalamo.com/posts/list-every-nba-player-victor-wembanyama-has-blocked", espn: "https://www.espn.com/nba/player/gamelog/_/id/5104157/victor-wembanyama", muse: "https://www.statmuse.com/nba/ask/victor-wembanyama-total-4th-quarter-blocks" };
+const LINKS = Object.fromEntries(Object.entries(SOURCES).map(([k, u]) => [k, (text: string) => <a className="underline decoration-dim underline-offset-2 transition-colors duration-200 hover:text-ink" href={u} target="_blank" rel="noopener noreferrer">{text}</a>]));
 
 export function Footer({ d, legal, onAbout }: { d: WembyData | null; legal: string; onAbout: () => void }) {
-  const pbp = <>Détail des contres : play-by-play NBA archivé par <A u="https://github.com/shufinskiy/nba_data">nba_data</A>.</>;
+  const { lang, tr, rich, local, longDay, dist } = useI18n(), src = (k: Key) => rich(k, {}, LINKS);
   return (
     <footer className="mt-12">
       <div aria-hidden="true" className="flex h-[3px]"><i className="flex-1 bg-teal" /><i className="flex-1 bg-rose" /><i className="flex-1 bg-orange" /></div>
@@ -15,18 +17,18 @@ export function Footer({ d, legal, onAbout }: { d: WembyData | null; legal: stri
         <div>
           <p className="font-disp text-xl font-medium text-ink uppercase">Wemby <span className="text-teal">{"//"}</span> No-fly zone</p>
           <p className="mt-1 text-sm font-medium text-teal">{site.domain}</p>
-          <p className="mt-2 max-w-xs">Site de fan non officiel, sans lien avec Victor Wembanyama, les San Antonio Spurs ou la NBA.</p>
-          <button className="btn mt-4 text-ink" onClick={onAbout}><Info size={17} aria-hidden="true" />À propos et méthodologie</button>
+          <p className="mt-2 max-w-xs">{tr("common.fan")}</p>
+          <button className="btn mt-4 text-ink" onClick={onAbout}><Info size={17} aria-hidden="true" />{tr("common.about")}</button>
         </div>
         <div className="space-y-3">
           {d && (
             <>
-              <p className="text-ink">Dernière mise à jour : <time dateTime={d.updatedAt} className="num">{new Date(d.updatedAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time> <span className="text-mut">(heure de Paris)</span></p>
-              <p>Statistiques arrêtées au {longDay(d.meta.statsAu)}, saison régulière seule. L’atteinte de 3,96 m est une estimation.</p>
-              <p>{d.meta.source === "balldontlie" ? <>Saison en cours, effectifs, blessures et calendrier : <A u="https://www.balldontlie.io/">BALLDONTLIE</A>. {pbp}</> : <>Totaux, moyennes et effectifs : <A u="https://www.basketball-reference.com/players/w/wembavi01.html">Basketball-Reference</A>. {pbp} Totaux par joueur : <A u="https://airalamo.com/posts/list-every-nba-player-victor-wembanyama-has-blocked">Air Alamo</A>. Matchs 2026-27 et blessures : <A u="https://www.espn.com/nba/player/gamelog/_/id/5104157/victor-wembanyama">ESPN</A>. Quart-temps 2026-27 : <A u="https://www.statmuse.com/nba/ask/victor-wembanyama-total-4th-quarter-blocks">StatMuse</A>.</>}</p>
+              <p className="text-ink">{tr("footer.updated")} <time dateTime={d.updatedAt} className="num">{local(d.updatedAt, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time> <span className="text-mut">({tr("ticket.local")})</span></p>
+              <p>{tr("footer.stats", { date: longDay(d.meta.statsAu), reach: dist(3.96, lang === "en" ? 0 : 2) })}</p>
+              <p>{d.meta.source === "balldontlie" ? <>{src("footer.auto")} {src("footer.pbp")}</> : <>{src("footer.totals")} {src("footer.pbp")} {src("footer.more")}</>}</p>
             </>
           )}
-          {legal && <p><a className="text-ink underline underline-offset-2" href={legal}>Mentions légales et confidentialité</a></p>}
+          {legal && <p><a className="text-ink underline underline-offset-2" href={legal}>{tr("footer.legal")}</a></p>}
         </div>
       </div>
     </footer>

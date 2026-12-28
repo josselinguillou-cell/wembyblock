@@ -2,11 +2,11 @@
 import { motion } from "framer-motion";
 import { Share2 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { sn } from "@/lib/format";
 import type { SeasonFilter } from "@/lib/stats";
 import type { Card } from "@/lib/share";
-import { initials, slug } from "@/lib/format";
+import { initials, slug, sn } from "@/lib/format";
 import { useDash } from "./context";
+import { useI18n } from "./i18n";
 
 export const EASE = [0.2, 0.7, 0.2, 1] as const;
 
@@ -25,8 +25,8 @@ export function Segmented<T extends string | number>({ value, onChange, options,
 }
 
 export function SeasonPicker() {
-  const { d, season, setSeason } = useDash();
-  return <Segmented<SeasonFilter> label="Saison" value={season} onChange={setSeason} options={[["all", "Carrière"], ...d.seasons.map((s): [SeasonFilter, string] => [s.annee, sn(s.annee)])]} />;
+  const { d, season, setSeason } = useDash(), { tr } = useI18n();
+  return <Segmented<SeasonFilter> label={tr("common.season")} value={season} onChange={setSeason} options={[["all", tr("common.career")], ...d.seasons.map((s): [SeasonFilter, string] => [s.annee, sn(s.annee)])]} />;
 }
 
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
@@ -57,27 +57,27 @@ export function Portrait({ name, size = 44 }: { name: string; size?: number }) {
   );
 }
 
-export function ShareButton({ card, compact, label = "Partager en image" }: { card: () => Card; compact?: string; label?: string }) {
-  const { save } = useDash(), [state, set] = useState(""), t = useRef<ReturnType<typeof setTimeout>>(undefined);
+export function ShareButton({ card, compact }: { card: () => Card; compact?: string }) {
+  const { save } = useDash(), i18n = useI18n(), { tr } = i18n, [state, set] = useState<"" | "busy" | "done" | "failed">(""), t = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(t.current), []);
   if (!save) return null;
   const go = async () => {
-    if (state === "Création de l’image") return; // pas de « disabled » : le bouton garderait mal le focus
-    set("Création de l’image");
+    if (state === "busy") return; // pas de « disabled » : le bouton garderait mal le focus
+    set("busy");
     try {
       const { draw } = await import("@/lib/share");
-      const { name, blob } = await draw(card());
+      const { name, blob } = await draw(card(), i18n);
       await save(name, blob);
-      set("Image enregistrée");
+      set("done");
     } catch (e) {
-      set((e as { code?: string })?.code === "declined" ? "" : "Enregistrement impossible ici");
+      set((e as { code?: string })?.code === "declined" ? "" : "failed");
     }
     t.current = setTimeout(() => set(""), 2500);
   };
   return (
-    <button className={compact ? "btn w-11 shrink-0 border-transparent px-0 text-mut hover:text-ink" : "btn"} onClick={(e) => { e.stopPropagation(); go(); }} aria-label={compact ? `Partager en image : ${compact}` : undefined}>
-      <Share2 size={17} aria-hidden="true" className={compact && state === "Image enregistrée" ? "text-teal" : ""} />
-      {compact ? <span className="sr-only" role="status">{state}</span> : <span role="status">{state || label}</span>}
+    <button className={compact ? "btn w-11 shrink-0 border-transparent px-0 text-mut hover:text-ink" : "btn"} onClick={(e) => { e.stopPropagation(); go(); }} aria-label={compact ? tr("share.buttonFor", { name: compact }) : undefined}>
+      <Share2 size={17} aria-hidden="true" className={compact && state === "done" ? "text-teal" : ""} />
+      {compact ? <span className="sr-only" role="status">{state && tr(`share.${state}`)}</span> : <span role="status">{tr(state ? `share.${state}` : "share.button")}</span>}
     </button>
   );
 }
@@ -92,6 +92,18 @@ export function useModal() {
     return () => { root.style.overflow = ""; from?.focus?.({ preventScroll: true }); };
   }, []);
   return ref;
+}
+
+/** Petit menu : se ferme au clic en dehors et avec Échap */
+export function useMenu<T extends HTMLElement>() {
+  const [open, setOpen] = useState(false), box = useRef<T>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => { if (!box.current?.contains(e.target as Node) || (e as KeyboardEvent).key === "Escape") setOpen(false); };
+    addEventListener("click", close); addEventListener("keydown", close);
+    return () => { removeEventListener("click", close); removeEventListener("keydown", close); };
+  }, [open]);
+  return [open, setOpen, box] as const;
 }
 
 /** Infobulle partagée : tout élément portant data-tip="titre\nligne" */

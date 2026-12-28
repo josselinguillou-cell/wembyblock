@@ -2,8 +2,8 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { Crosshair, LayoutGrid, Play } from "lucide-react";
 import { useEffect } from "react";
-import { day, fr, ord } from "@/lib/format";
 import type { Milestone, Summary } from "@/lib/types";
+import { useI18n } from "./i18n";
 import { EASE } from "./ui";
 
 /** Compteur mécanique : chaque chiffre défile jusqu'à sa valeur */
@@ -23,33 +23,34 @@ function Odometer({ value }: { value: number }) {
 }
 
 const RULE = 4, RIM = 3.05, REACH = 3.96;
-/** Règle de 0 à 4 m ; la jauge monte jusqu'à l'atteinte de Wembanyama */
+/** Règle de 0 à 4 m (13 pieds en anglais) ; la jauge monte jusqu'à l'atteinte de Wembanyama */
 function LaserRule() {
-  const at = (m: number) => `${(m / RULE) * 100}%`;
+  const { lang, tr, num } = useI18n(), feet = lang === "en", unit = feet ? 0.3048 : 1, u = feet ? "ft" : "m", at = (m: number) => `${(m / RULE) * 100}%`;
+  const ticks = feet ? Array.from({ length: 27 }, (_, i) => i / 2) : Array.from({ length: 41 }, (_, i) => i / 10), shown = (v: number) => num(v / unit, feet ? 0 : 2);
   return (
-    <div className="absolute inset-y-10 left-4 w-9 sm:left-6 sm:w-16" role="img" aria-label="Règle de 0 à 4 mètres : cercle à 3,05 m, atteinte estimée de Wembanyama à 3,96 m">
+    <div className="absolute inset-y-10 left-4 w-9 sm:left-6 sm:w-16" role="img" aria-label={tr("hero.ruler")}>
       <div className="absolute inset-y-0 left-0 w-px bg-dim" />
       <motion.div className="absolute bottom-0 left-[-1px] w-[3px] origin-bottom rounded bg-teal shadow-[0_0_14px_#00B2A9aa]" style={{ height: at(REACH) }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 1.2, ease: EASE }} />
-      {Array.from({ length: 41 }, (_, i) => i / 10).map((m) => {
-        const full = m % 1 === 0, half = m % 0.5 === 0;
+      {ticks.map((m) => {
+        const full = m % (feet ? 2 : 1) === 0, half = m % (feet ? 1 : 0.5) === 0;
         return (
-          <span key={m} className={`absolute left-0 h-px bg-dim ${full ? "w-4" : half ? "w-2.5" : "w-1.5 max-sm:hidden"}`} style={{ bottom: at(m) }}>
-            {full && m < 3 && <span className="num absolute -top-2 left-5 text-[11px] whitespace-nowrap text-mut">{m}<span className="max-sm:hidden"> m</span></span>}
+          <span key={m} className={`absolute left-0 h-px bg-dim ${full ? "w-4" : half ? "w-2.5" : "w-1.5 max-sm:hidden"}`} style={{ bottom: at(m * unit) }}>
+            {full && m * unit < 2.9 && <span className="num absolute -top-2 left-5 text-[11px] whitespace-nowrap text-mut">{m}<span className="max-sm:hidden"> {u}</span></span>}
           </span>
         );
       })}
       <span className="absolute left-0 h-px w-8 bg-ink sm:w-14" style={{ bottom: at(RIM) }}>
-        <span className="num absolute top-1 left-2 text-[11px] leading-tight whitespace-nowrap text-mut sm:left-3"><b className="font-medium text-ink">3,05</b><span className="max-sm:hidden"> m</span><br /><span className="max-sm:hidden">cercle</span></span>
+        <span className="num absolute top-1 left-2 text-[11px] leading-tight whitespace-nowrap text-mut sm:left-3"><b className="font-medium text-ink">{shown(RIM)}</b><span className="max-sm:hidden"> {u}</span><br /><span className="max-sm:hidden">{tr("hero.rim")}</span></span>
       </span>
       <span className="absolute left-0 h-px w-8 bg-teal sm:w-14" style={{ bottom: at(REACH) }}>
-        <span className="num absolute top-1 left-2 text-[11px] leading-tight whitespace-nowrap text-mut sm:left-3"><b className="font-medium text-teal">3,96</b><span className="max-sm:hidden"> m</span><br /><span className="max-sm:hidden">Wemby, est.</span></span>
+        <span className="num absolute top-1 left-2 text-[11px] leading-tight whitespace-nowrap text-mut sm:left-3"><b className="font-medium text-teal">{shown(REACH)}</b><span className="max-sm:hidden"> {u}</span><br /><span className="max-sm:hidden">{tr("hero.reach")}</span></span>
       </span>
     </div>
   );
 }
 
 export function Hero({ s, onTab, onMilestone, ready }: { s: Summary; onTab: (t: "saisons" | "radar" | "terrain") => void; onMilestone: (m: Milestone) => void; ready: boolean }) {
-  const still = useReducedMotion();
+  const still = useReducedMotion(), { tr, num, day, ord } = useI18n();
   const mx = useMotionValue(0), my = useMotionValue(0);
   const x = useSpring(mx, { stiffness: 60, damping: 18 }), y = useSpring(my, { stiffness: 60, damping: 18 });
   const x1 = useTransform(x, (v) => v * 14), x2 = useTransform(x, (v) => v * 26), x3 = useTransform(x, (v) => v * 40), dy = useTransform(y, (v) => v * 12);
@@ -60,7 +61,7 @@ export function Hero({ s, onTab, onMilestone, ready }: { s: Summary; onTab: (t: 
     return () => removeEventListener("pointermove", f);
   }, [still, mx, my]);
 
-  const facts: [string, string, string?][] = [[fr(s.total / s.games, 2), "par match"], [String(s.record), "record sur un match", "text-orange"], [String(s.streak), "matchs de suite avec 1 contre ou plus"], [String(s.threes), "sur des tirs à 3 points", "text-rose"]];
+  const facts: [string, string, string?][] = [[num(s.total / s.games, 2), tr("hero.perGame")], [String(s.record), tr("hero.record"), "text-orange"], [String(s.streak), tr("hero.streak")], [String(s.threes), tr("hero.threes"), "text-rose"]];
   return (
     <section className="relative isolate flex min-h-[calc(100svh-61px)] flex-col overflow-hidden" aria-labelledby="titre">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
@@ -77,24 +78,24 @@ export function Hero({ s, onTab, onMilestone, ready }: { s: Summary; onTab: (t: 
         <div className="flex flex-wrap items-end gap-x-12 gap-y-5">
           <div>
             <Odometer value={s.total} />
-            <p className="mt-2 text-lg font-medium sm:text-xl">contres en {s.games} matchs de saison régulière</p>
+            <p className="mt-2 text-lg font-medium sm:text-xl">{tr("hero.caption", { n: s.games })}</p>
           </div>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-4 xl:grid-cols-1 xl:pb-2">
             {facts.map(([v, l, c]) => <div key={l} className="flex flex-col-reverse xl:flex-row-reverse xl:items-baseline xl:justify-end xl:gap-4"><dt className="text-sm leading-snug text-mut">{l}</dt><dd className={`num text-2xl font-medium xl:w-20 ${c ?? ""}`}>{v}</dd></div>)}
           </dl>
         </div>
         <div className="flex flex-wrap gap-2.5 max-sm:grid max-sm:grid-cols-2">
-          <button className="btn btn-on min-h-12 max-sm:col-span-2" onClick={() => onTab("saisons")}><LayoutGrid size={18} aria-hidden="true" />Explorer les contres</button>
-          <button className="btn min-h-12 bg-bg/80 whitespace-nowrap max-sm:px-2" onClick={() => onTab("radar")}><Crosshair size={18} className="max-sm:hidden" aria-hidden="true" /><span>Simulateur<span className="max-sm:hidden"> prochain match</span></span></button>
-          <button className="btn min-h-12 bg-bg/80 whitespace-nowrap max-sm:px-2" onClick={() => onTab("terrain")}><Play size={18} className="max-sm:hidden" aria-hidden="true" />Vidéothèque -5 s</button>
+          <button className="btn btn-on min-h-12 max-sm:col-span-2" onClick={() => onTab("saisons")}><LayoutGrid size={18} aria-hidden="true" />{tr("hero.explore")}</button>
+          <button className="btn min-h-12 bg-bg/80 whitespace-nowrap max-sm:px-2" onClick={() => onTab("radar")}><Crosshair size={18} className="max-sm:hidden" aria-hidden="true" /><span className="sm:hidden">{tr("hero.simShort")}</span><span className="max-sm:hidden">{tr("hero.sim")}</span></button>
+          <button className="btn min-h-12 bg-bg/80 whitespace-nowrap max-sm:px-2 max-[359px]:text-[13px]" onClick={() => onTab("terrain")}><Play size={18} className="max-sm:hidden" aria-hidden="true" />{tr("hero.videos")}</button>
         </div>
-        <ol className="-mr-4 flex overflow-x-auto pt-2 pr-4 [scrollbar-width:none] sm:mr-0 sm:max-w-3xl sm:pr-0" aria-label="Paliers de carrière">
+        <ol className="-mr-4 flex overflow-x-auto pt-2 pr-4 [scrollbar-width:none] sm:mr-0 sm:max-w-3xl sm:pr-0" aria-label={tr("hero.milestones")}>
           {s.milestones.map((m) => (
             <li key={m.n} className="min-w-36 flex-1">
               <button disabled={!ready} onClick={() => onMilestone(m)} className="group relative w-full border-t border-dim pt-3 pr-3 text-left text-[13px] leading-snug text-mut">
                 <span className="absolute -top-[5px] left-0 size-[9px] rounded-full bg-orange transition-transform duration-200 group-hover:scale-150" />
-                <b className="block font-disp text-lg font-medium text-ink uppercase group-hover:underline">{ord(m.n)} contre</b>
-                {day(m.date)}<br />{m.victimName ? `Sur ${m.victimName}` : `Contre ${m.opponent}`}
+                <b className="block font-disp text-lg font-medium text-ink uppercase group-hover:underline">{tr("hero.milestone", { n: ord(m.n, true) })}</b>
+                {day(m.date)}<br />{m.victimName ? tr("hero.on", { name: m.victimName }) : tr("common.against", { team: m.opponent })}
               </button>
             </li>
           ))}

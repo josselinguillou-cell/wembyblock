@@ -17,12 +17,9 @@ interface BdlGame {
   visitor_team: BdlTeam;
 }
 
-const toParis = (iso: string) =>
-  new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "medium", timeStyle: "short" });
-
 function fromLocal(schedule: ScheduleRow[]): NextGame | null {
   const row = schedule.find((g) => Date.parse(g[0]) + GAME_MS > Date.now());
-  return row ? { date: row[0], opponent: row[1], home: !!row[2], venue: row[3], kickoffParis: toParis(row[0]) } : null;
+  return row ? { date: row[0], opponent: row[1], home: !!row[2], venue: row[3] } : null;
 }
 
 function fromApi(games: BdlGame[], schedule: ScheduleRow[]): NextGame | null {
@@ -38,7 +35,7 @@ function fromApi(games: BdlGame[], schedule: ScheduleRow[]): NextGame | null {
   // L'API ne donne pas la salle : on la reprend du calendrier local quand le match y figure.
   const row = schedule.find((r) => r[1] === opponent && Math.abs(Date.parse(r[0]) - start(g)) < 24 * 36e5);
   const venue = row?.[3] ?? (home ? "Frost Bank Center, San Antonio" : g.home_team.city);
-  return { date, opponent, home, venue, kickoffParis: toParis(date) };
+  return { date, opponent, home, venue };
 }
 
 export function useNextSpursGame(schedule: ScheduleRow[] | undefined) {

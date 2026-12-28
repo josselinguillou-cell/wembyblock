@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
-import data from "@/public/data/wemby_data.json";
+import { LANGS } from "@/lib/i18n";
+import { languages } from "@/lib/messages";
 import { site } from "@/lib/site";
+import data from "@/public/data/wemby_data.json";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: site.url, lastModified: data.updatedAt, changeFrequency: "daily", priority: 1 }];
+  const alternates = { languages: Object.fromEntries(Object.entries(languages()).map(([l, path]) => [l, `${site.url}${path}`])) };
+  return LANGS.map((lang) => ({ url: `${site.url}/${lang}`, lastModified: data.updatedAt, changeFrequency: "daily", priority: 1, alternates }));
 }

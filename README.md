@@ -33,6 +33,16 @@ npm run dev                    # http://localhost:3000
 | `npm run lint` | Contrôle le code |
 | `npm run build` | Compile le site |
 
+## Trois langues
+
+Le site existe en français (`/fr`), en anglais (`/en`) et en espagnol (`/es`).
+
+- **Textes** : `messages/fr.json`, `messages/en.json`, `messages/es.json`. Les trois fichiers ont les mêmes clés ; `npm test` signale un texte, une variable ou un motif de blessure manquant. Gardez les `{variables}` et les balises `<b>` telles quelles.
+- **Redirection** : `proxy.ts` envoie `wembyblock.com` vers la langue du navigateur, ou vers l'anglais si elle n'est pas proposée. Pour changer ce repli : `DEFAULT_LANG` dans `lib/i18n.ts`. Le choix fait avec FR | EN | ES est gardé un an dans le cookie `langue`.
+- **Formats** : nombres, pourcentages, dates et rangs suivent la langue ; les heures de match suivent le fuseau du visiteur. L'anglais affiche les distances en pieds.
+- **Données** : `wemby_data.json` est commun aux trois langues. Les motifs de blessure y sont en français et sont traduits par la section `injury` des messages.
+- **Référencement** : `hreflang`, `sitemap.xml` et image de partage (`/fr/og.png`…) sont produits pour chaque langue.
+
 ## Vidéothèque et robot Python
 
 ```bash
@@ -113,5 +123,6 @@ Le site affiche les initiales. Les portraits officiels appartiennent à la NBA o
 - `lib/calculateBlockProbability.ts`, `lib/projectMinutes.ts` : moteur de probabilité.
 - `components/site/` : affichage. `Site.tsx` assemble la page, `Hero.tsx` l'accueil, un fichier par onglet, `ClipDrawer.tsx` le tiroir vidéo, `About.tsx` la fenêtre « À propos et méthodologie », `Footer.tsx` le pied de page.
 - `lib/stats.ts` : calculs communs. `lib/share.ts` : cartes à partager. `lib/court.ts` : terrain.
+- `app/[lang]/` : pages de chaque langue. `lib/i18n.ts`, `components/site/i18n.tsx`, `LangSwitch.tsx` : traduction, formats et sélecteur.
 - `app/globals.css` : couleurs, polices et styles de base (Tailwind CSS 4).
 - `.github/workflows/` : vérifications et mise à jour quotidienne.

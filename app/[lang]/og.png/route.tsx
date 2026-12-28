@@ -1,16 +1,21 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import type { Lang } from "@/lib/i18n";
+import { langParams, serverI18n } from "@/lib/messages";
 import { site } from "@/lib/site";
 import data from "@/public/data/wemby_data.json";
 
-export const alt = "WEMBY // NO-FLY ZONE : total de contres de Victor Wembanyama en carrière";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const dynamic = "force-static";
+export const dynamicParams = false;
+export const generateStaticParams = langParams;
+const size = { width: 1200, height: 630 };
 
 const font = (w: number) => readFile(join(process.cwd(), `assets/fonts/oswald-${w}.ttf`));
 
-export default async function Image() {
+/** Image de partage de chaque langue */
+export async function GET(_: Request, { params }: { params: Promise<{ lang: string }> }) {
+  const { tr } = serverI18n((await params).lang as Lang);
   const games = data.games as [string, string, number, number][];
   const total = games.reduce((a, g) => a + g[2], 0);
   const [bold, regular] = await Promise.all([font(700), font(400)]);
@@ -23,9 +28,9 @@ export default async function Image() {
         <div style={{ display: "flex", fontSize: 84, fontWeight: 700, lineHeight: 1 }}>WEMBY <span style={{ color: "#00B2A9", margin: "0 20px" }}>{"//"}</span> NO-FLY ZONE</div>
         <div style={{ display: "flex", alignItems: "flex-end" }}>
           <div style={{ display: "flex", fontSize: 330, fontWeight: 700, lineHeight: 0.95 }}>{total}</div>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 40, fontWeight: 400, marginLeft: 32, marginBottom: 34 }}><span>contres en carrière</span><span style={{ color: "#98A4B3" }}>{`${games.length} matchs de saison régulière`}</span></div>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 40, fontWeight: 400, marginLeft: 32, marginBottom: 34 }}><span>{tr("meta.ogBlocks")}</span><span style={{ color: "#98A4B3" }}>{tr("meta.ogGames", { n: games.length })}</span></div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 32, fontWeight: 400 }}><span style={{ color: "#00B2A9" }}>{site.domain}</span><span style={{ color: "#98A4B3" }}>Site de fan non officiel</span></div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 32, fontWeight: 400 }}><span style={{ color: "#00B2A9" }}>{site.domain}</span><span style={{ color: "#98A4B3" }}>{tr("meta.ogFan")}</span></div>
       </div>
     ),
     { ...size, fonts: [{ name: "Oswald", data: bold, weight: 700 }, { name: "Oswald", data: regular, weight: 400 }] },

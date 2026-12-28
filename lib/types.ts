@@ -104,8 +104,6 @@ export interface NextGame {
   opponent: string; // sigle, ex. "ATL"
   home: boolean;
   venue: string;
-  /** Horaire affichable, Europe/Paris */
-  kickoffParis: string;
 }
 
 /** Ce que la page d'accueil affiche avant le chargement du fichier complet */
@@ -125,6 +123,6 @@ export interface SiteConfig {
   nba: boolean;
   /** Modèle d'adresse des portraits, ex. "/portraits/{slug}.webp". Vide : initiales. */
   portraits: string;
-  /** Adresse de la page des mentions légales complètes ; vide : pas de lien */
+  /** Page des mentions légales, après la langue, ex. "/legal" ; vide : pas de lien */
   legal: string;
 }
