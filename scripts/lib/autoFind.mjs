@@ -133,7 +133,7 @@ async function youtubePages(region, team, date) {
     if (rank(full, team, date).length) break;
   }
   if (tried.length && unread === tried.length) throw new Shown(refused);
-  return rank(full, team, date)[0] ?? null;
+  return rank(full, team, date)[0] ?? { id: null, detail: `${results.length} résultats, ${close.length} de cette période, ${tried.length} possibles : ${(tried.length ? tried : close.length ? close : results).slice(0, 3).map((v) => `${v.title} (${v.duration} s, ${v.age?.map(Math.round).join("-") ?? "âge inconnu"} j)`).join(" | ")}` };
 }
 
 async function bilibili(team, date) {
@@ -154,7 +154,7 @@ export async function findVideos({ team, date, blocks = [], regions = ["fr", "en
   const one = async (region) => {
     try {
       const v = await (region === "zh" ? bilibili(team, date) : key ? youtubeApi(region, team, date, key) : youtubePages(region, team, date));
-      return v ? { id: v.id, title: v.title, channel: v.channel, starts: blockStarts(v.description, blocks) } : { id: null, reason: `Rien trouvé sur ${SEARCHES[region].name} pour ce match.` };
+      return v?.id ? { id: v.id, title: v.title, channel: v.channel, starts: blockStarts(v.description, blocks) } : { id: null, reason: `Rien trouvé sur ${SEARCHES[region].name} pour ce match.`, detail: v?.detail };
     } catch (e) {
       if (!(e instanceof Shown)) console.error("auto-find", region, e);
       return { id: null, failed: true, reason: e instanceof Shown ? e.message : "Réponse inattendue du service." };

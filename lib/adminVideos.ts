@@ -11,7 +11,7 @@ export interface Edit { sources: Record<Region, string | null>; times: Record<st
 export interface AdminGame { key: string; date: string; team: string; blocks: number }
 
 /** Résultat de la détection pour une région ; starts : départ de chaque contre repéré dans les chapitres */
-export interface Found { id: string | null; title?: string; channel?: string; starts?: Record<string, number>; failed?: boolean; reason?: string }
+export interface Found { id: string | null; title?: string; channel?: string; starts?: Record<string, number>; failed?: boolean; reason?: string; /** Ce qui a été vu, pour comprendre un échec */ detail?: string }
 
 /** Adresse de recherche de la vidéo d'un match pour une région, à ouvrir à la main */
 export function videoSearch(region: Region, team: string, date: string): { label: string; url: string } {
