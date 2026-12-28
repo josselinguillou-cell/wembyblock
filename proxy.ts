@@ -12,4 +12,5 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url, { status: 307, headers: { Vary: "Accept-Language, Cookie", "Cache-Control": "private, no-store" } });
 }
 
-export const config = { matcher: ["/((?!api/|admin-videos$|_next/|_vercel/|data/|.*\\..*).*)"] };
+/** Jamais redirigés vers une langue : ce que lisent les moteurs de recherche et tous les fichiers (dernier motif : toute adresse contenant un point). */
+export const config = { matcher: ["/((?!sitemap\\.xml$|robots\\.txt$|manifest\\.webmanifest$|favicon\\.ico$|api/|admin-videos$|_next/|_vercel/|data/|images/|.*\\..*).*)"] };

@@ -37,7 +37,7 @@ const config = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
-      // Page privée : miniatures YouTube et Bilibili autorisées, jamais référencée. Elle n'est pas citée dans robots.txt, qui la rendrait publique.
+      // Page privée : miniatures YouTube et Bilibili autorisées, jamais référencée. robots.txt en interdit aussi l'exploration.
       { source: "/admin-videos", headers: [cspHeader(" https://i.ytimg.com https://*.hdslb.com"), { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/data/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }] },
       // Une vidéo publiée depuis /admin-videos est visible dès la fin du déploiement.
