@@ -110,10 +110,10 @@
     "reach": "文班，估计",
     "blocks": "盖帽",
     "scroll": "查看数据和里程碑",
-    "perGame": "场均",
-    "record": "单场最高",
+    "perGame": "场均盖帽",
+    "record": "单场最多盖帽",
     "streak": "连续有盖帽的场次",
-    "threes": "盖掉三分出手",
+    "threes": "次盖掉三分出手",
     "milestones": "生涯里程碑",
     "milestone": "第{n}次盖帽",
     "on": "盖 {name}"

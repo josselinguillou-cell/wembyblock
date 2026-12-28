@@ -3,7 +3,7 @@ import { motion, type Variants } from "framer-motion";
 import { Play } from "lucide-react";
 import type { Milestone, Summary } from "@/lib/types";
 import { useI18n } from "./i18n";
-import { EASE, Face, Tilt } from "./ui";
+import { EASE, Face } from "./ui";
 
 const GROUP: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.11 } } };
 const ITEM: Variants = { hidden: { opacity: 0, y: 34 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 110, damping: 17 } } };
@@ -11,28 +11,37 @@ const ITEM: Variants = { hidden: { opacity: 0, y: 34 }, show: { opacity: 1, y: 0
 /** Chiffres clés et paliers de carrière, entre l'accueil et les onglets */
 export function Highlights({ s, portraits, onMilestone, ready }: { s: Summary; portraits: string; onMilestone: (m: Milestone) => void; ready: boolean }) {
   const { tr, num, day, ord } = useI18n();
-  const facts: [string, string, string?][] = [[num(s.total / s.games, 2), tr("hero.perGame"), "text-teal"], [String(s.record), tr("hero.record"), "text-orange"], [String(s.streak), tr("hero.streak")], [String(s.threes), tr("hero.threes"), "text-rose"]];
+  const facts: [string, string][] = [[num(s.total / s.games, 2), tr("hero.perGame")], [String(s.record), tr("hero.record")], [String(s.streak), tr("hero.streak")], [String(s.threes), tr("hero.threes")]];
   return (
-    <section id="reperes" className="-scroll-mt-20 overflow-x-clip py-8 sm:py-10" aria-label={tr("hero.milestones")}>
-      <motion.div className="wrap grid gap-5 sm:gap-6" variants={GROUP} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
-        <motion.dl variants={ITEM} className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center">
-          {facts.map(([v, l, c]) => <div key={l} className="flex flex-row-reverse items-center justify-end gap-2.5 rounded-lg border border-line border-t-white/15 bg-card/80 px-3 py-1 text-left"><dt className="text-xs leading-tight text-ink/80">{l}</dt><dd className={`num text-xl font-semibold ${c ?? ""}`}>{v}</dd></div>)}
+    <section id="reperes" className="-scroll-mt-20 overflow-x-clip py-12 sm:py-16 lg:py-20" aria-label={tr("hero.milestones")}>
+      <motion.div className="wrap grid gap-14 sm:gap-20" variants={GROUP} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
+        <motion.dl variants={ITEM} className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4 lg:gap-0">
+          {facts.map(([v, l]) => (
+            <div key={l} className="flex flex-col-reverse justify-end gap-2 lg:gap-3 lg:pr-6">
+              <dt className="max-w-[24ch] text-[15px] text-balance leading-snug text-ink/75 sm:text-base">{l}</dt>
+              <dd className="big text-[56px] sm:text-[72px] lg:text-[84px]">{v}</dd>
+            </div>
+          ))}
         </motion.dl>
-        <motion.div variants={ITEM} className="relative w-full pt-3">
-          <motion.div aria-hidden="true" className="absolute inset-x-0 top-[5px] h-px origin-left bg-linear-to-r from-orange via-orange/60 to-orange/10" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, delay: 0.2, ease: EASE }} />
-          <ol className="-mr-4 flex snap-x gap-3 overflow-x-auto pr-4 pb-1 [scrollbar-width:none] lg:mr-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pr-0" aria-label={tr("hero.milestones")}>
+        <motion.div variants={ITEM}>
+          <h2 className="text-2xl font-semibold sm:text-3xl">{tr("hero.milestones")}</h2>
+          {/* Une seule frise : verticale sur téléphone, horizontale sur ordinateur */}
+          <ol className="relative mt-6 grid gap-2 sm:mt-8 lg:grid-cols-4 lg:gap-0">
+            <motion.li aria-hidden="true" role="presentation" className="absolute top-8 bottom-8 left-8 w-px origin-top bg-dim lg:hidden" initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true }} transition={{ duration: 1.2, delay: 0.2, ease: EASE }} />
+            <motion.li aria-hidden="true" role="presentation" className="absolute inset-x-0 top-8 h-px origin-left bg-dim max-lg:hidden" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, delay: 0.2, ease: EASE }} />
             {s.milestones.map((m) => (
-              <li key={m.n} className="w-64 shrink-0 snap-start lg:w-auto">
-                <Tilt className="h-full overflow-hidden">
-                  <button disabled={!ready} onClick={() => onMilestone(m)} className="group relative flex h-full w-full items-center gap-3 px-2.5 py-1.5 text-left">
-                    <Face name={m.victimName ?? "Victor Wembanyama"} model={portraits} size={42} />
-                    <span aria-hidden="true" className="absolute bottom-1 left-9.5 grid size-5 place-items-center rounded-full border border-bg bg-orange text-bg"><Play size={9} fill="currentColor" /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-baseline gap-x-1.5 leading-snug"><b className="font-disp text-[15px] font-medium whitespace-nowrap uppercase group-hover:text-orange">{tr("hero.milestone", { n: ord(m.n, true) })}</b> <span className="text-[13px] whitespace-nowrap text-ink/85"><span aria-hidden="true" className="mr-1.5 text-orange">•</span>{day(m.date)}</span></span>
-                      <span className="mt-0.5 block truncate text-[13px] text-mut">{m.victimName ? tr("hero.on", { name: m.victimName }) : tr("common.against", { team: m.opponent })}</span>
-                    </span>
-                  </button>
-                </Tilt>
+              <li key={m.n} className="relative">
+                <button disabled={!ready} onClick={() => onMilestone(m)} className="group flex w-full items-center gap-5 py-2 text-left lg:flex-col lg:items-start lg:gap-5 lg:py-0 lg:pr-6">
+                  <span className="relative shrink-0 rounded-full bg-bg ring-6 ring-bg">
+                    <Face name={m.victimName ?? "Victor Wembanyama"} model={portraits} size={64} />
+                    <span aria-hidden="true" className="absolute -right-1 -bottom-1 grid size-7 place-items-center rounded-full border-2 border-bg bg-teal text-bg transition-transform duration-200 group-hover:scale-115"><Play size={11} fill="currentColor" /></span>
+                  </span>
+                  <span className="min-w-0">
+                    <b className="block font-disp text-[22px] leading-tight font-semibold uppercase transition-colors duration-200 group-hover:text-teal sm:text-2xl">{tr("hero.milestone", { n: ord(m.n, true) })}</b>
+                    <span className="mt-1 block text-base leading-snug text-ink/85">{m.victimName ? tr("hero.on", { name: m.victimName }) : tr("common.against", { team: m.opponent })}</span>
+                    <span className="mt-0.5 block text-sm text-mut">{day(m.date)}</span>
+                  </span>
+                </button>
               </li>
             ))}
           </ol>
