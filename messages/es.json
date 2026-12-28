@@ -289,6 +289,8 @@
     "shotFrom": "Tiro a {d} del aro",
     "share": "{p} del total",
     "lost": "{blocks} sin posición registrada por la NBA: búscalos en la lista.",
+    "estimated": "Posición estimada en la pista",
+    "estimatedNote": "{blocks} de 2026-27 en una posición estimada: el jugador, el momento y el tipo de tiro son reales, y también la distancia cuando se publica. La NBA aún no ha facilitado las coordenadas exactas.",
     "library": "Videoteca",
     "playAll": "Ver todo",
     "browse": "Explorar",
@@ -368,7 +370,7 @@
     "pbp": "Detalle de los tapones: jugada a jugada de la NBA archivado por <data>nba_data</data>.",
     "auto": "Temporada en curso, plantillas, lesiones y calendario: <bdl>BALLDONTLIE</bdl>.",
     "totals": "Totales, promedios y plantillas: <bref>Basketball-Reference</bref>.",
-    "more": "Totales por jugador: <air>Air Alamo</air>. Partidos 2026-27 y lesiones: <espn>ESPN</espn>. Cuartos 2026-27: <muse>StatMuse</muse>.",
+    "more": "Totales por jugador: <air>Air Alamo</air>. Partidos 2026-27 y lesiones: <espn>ESPN</espn>. Cuartos 2026-27: <muse>StatMuse</muse>. Tapones 2026-27: <pbp>Plain Text Sports</pbp> y <cbs>CBS Sports</cbs>.",
     "legal": "Aviso legal y privacidad"
   },
   "about": {

@@ -12,12 +12,16 @@ export interface Clip {
   eventId: number | null;
   date: string;
   opponent: string;
+  /** Ex. "2026-27" */
+  season: string;
   quarter: number;
   clock: string;
   victimName: string;
   shotType: "2PT" | "3PT";
   x: number | null;
   y: number | null;
+  /** Position absente chez la NBA : "angle", distance publiée et angle estimé ; "place", tout est estimé */
+  estimated?: "angle" | "place";
   youtubeId: string | null;
   /** Contre moins 5 secondes ; null si l'instant n'est pas repéré */
   startTime: number | null;

@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 import type { WembyData } from "@/lib/types";
 import { useI18n } from "./i18n";
 
-const SOURCES = { data: "https://github.com/shufinskiy/nba_data", bdl: "https://www.balldontlie.io/", bref: "https://www.basketball-reference.com/players/w/wembavi01.html", air: "https://airalamo.com/posts/list-every-nba-player-victor-wembanyama-has-blocked", espn: "https://www.espn.com/nba/player/gamelog/_/id/5104157/victor-wembanyama", muse: "https://www.statmuse.com/nba/ask/victor-wembanyama-total-4th-quarter-blocks" };
+const SOURCES = { data: "https://github.com/shufinskiy/nba_data", bdl: "https://www.balldontlie.io/", bref: "https://www.basketball-reference.com/players/w/wembavi01.html", air: "https://airalamo.com/posts/list-every-nba-player-victor-wembanyama-has-blocked", espn: "https://www.espn.com/nba/player/gamelog/_/id/5104157/victor-wembanyama", pbp: "https://plaintextsports.com/", cbs: "https://www.cbssports.com/nba/teams/SA/san-antonio-spurs/", muse: "https://www.statmuse.com/nba/ask/victor-wembanyama-total-4th-quarter-blocks" };
 const LINKS = Object.fromEntries(Object.entries(SOURCES).map(([k, u]) => [k, (text: string) => <a className="underline decoration-dim underline-offset-2 transition-colors duration-200 hover:text-ink" href={u} target="_blank" rel="noopener noreferrer">{text}</a>]));
 
 export function Footer({ d, legal, onAbout }: { d: WembyData | null; legal: string; onAbout: () => void }) {

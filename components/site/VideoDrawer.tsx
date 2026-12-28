@@ -49,7 +49,7 @@ export function VideoDrawer({ list, at, victim, onClose }: Drawer & { onClose: (
               </>
             )}
             {config.nba && nbaUrl && <div className="mt-2"><ExtLink href={nbaUrl}>{tr("clip.pbp")}</ExtLink></div>}
-            {c.quarter && <div className="mt-5"><KV rows={[[tr("clip.moment"), `${quarter(c.quarter)}, ${c.clock}`], [tr("clip.shot"), c.shotType === "3PT" ? tr("clip.three") : tr("clip.two")], [tr("clip.distance"), c.x == null ? tr("clip.unknown") : tr("clip.fromRim", { d: dist(metres(c.x, c.y!)) })]]} /></div>}
+            {c.quarter && <div className="mt-5"><KV rows={[[tr("clip.moment"), `${quarter(c.quarter)}, ${c.clock}`], [tr("clip.shot"), c.shotType === "3PT" ? tr("clip.three") : tr("clip.two")], [tr("clip.distance"), c.x == null || c.estimated === "place" ? tr("clip.unknown") : tr("clip.fromRim", { d: dist(metres(c.x, c.y!)) })]]} />{c.estimated && <p className="note mt-2">{tr("court.estimated")}</p>}</div>}
             {list.length > 1 && <div className="mt-3 grid grid-cols-2 gap-2"><button className="btn" disabled={i < 1} onClick={() => setI(i - 1)}><ChevronLeft size={17} aria-hidden="true" />{tr("clip.prev")}</button><button className="btn" disabled={i >= list.length - 1} onClick={() => setI(i + 1)}>{tr("clip.next")}<ChevronRight size={17} aria-hidden="true" /></button></div>}
             {chain && <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-mut"><input type="checkbox" className="size-4.5 accent-teal" checked={auto} onChange={(x) => setAuto(x.target.checked)} />{tr("clip.auto")}</label>}
           </>

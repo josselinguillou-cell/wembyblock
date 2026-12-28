@@ -289,6 +289,8 @@
     "shotFrom": "Shot from {d}",
     "share": "{p} of the total",
     "lost": "{blocks} with no location recorded by the NBA: see the list.",
+    "estimated": "Estimated spot on the court",
+    "estimatedNote": "{blocks} from 2026-27 at an estimated spot: the player, the moment and the shot type are real, and so is the distance when published. Exact NBA coordinates are not available yet.",
     "library": "Video library",
     "playAll": "Play all",
     "browse": "Browse",
@@ -368,7 +370,7 @@
     "pbp": "Block details: NBA play-by-play archived by <data>nba_data</data>.",
     "auto": "Current season, rosters, injuries and schedule: <bdl>BALLDONTLIE</bdl>.",
     "totals": "Totals, averages and rosters: <bref>Basketball-Reference</bref>.",
-    "more": "Totals by player: <air>Air Alamo</air>. 2026-27 games and injuries: <espn>ESPN</espn>. 2026-27 quarters: <muse>StatMuse</muse>.",
+    "more": "Totals by player: <air>Air Alamo</air>. 2026-27 games and injuries: <espn>ESPN</espn>. 2026-27 quarters: <muse>StatMuse</muse>. 2026-27 blocks: <pbp>Plain Text Sports</pbp> and <cbs>CBS Sports</cbs>.",
     "legal": "Legal notice and privacy"
   },
   "about": {

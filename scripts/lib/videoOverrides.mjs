@@ -7,6 +7,10 @@ const perRegion = (f) => Object.fromEntries(REGIONS.map((r) => [r, f(r) ?? null]
 
 const timed = (b) => b.defaultStartTime != null || Object.values(b.startTimes ?? {}).some((t) => t != null);
 
+/** Identifiant NBA du contre ; à défaut, son instant dans le match. Même règle dans lib/videoSources.ts et update_wemby_data.py. */
+const moment = (c) => `q${c.quarter}-${c.clock}`;
+const idOf = (c) => (c.eventId != null ? `${c.gameId}-${c.eventId}` : moment(c));
+
 /** Ajoute les matchs et les contres manquants, et remplit les cases vides avec ce que le robot a trouvé. Une valeur déjà saisie n'est jamais changée. */
 export function syncOverrides(data, old = {}) {
   const clips = Map.groupBy(data.clips, (c) => `${c.date}-${c.opponent}`), out = {};
@@ -19,15 +23,15 @@ export function syncOverrides(data, old = {}) {
     // Palier dont le contre n'est pas encore détaillé : une ligne provisoire, dont le calage passe ensuite au vrai contre.
     const paliers = (data.milestones ?? []).filter((m) => m.date === date && m.opponent === opponent), provisional = (m) => `palier-${m.n}`;
     const blocks = list.map((c) => {
-      const id = `${c.gameId}-${c.eventId}`, palier = paliers.find((m) => m.clip != null && data.clips[m.clip] === c);
-      const was = before?.blocks?.find((b) => b.id === id && timed(b)) ?? (palier && before?.blocks?.find((b) => b.id === provisional(palier)));
+      const id = idOf(c), palier = paliers.find((m) => m.clip != null && data.clips[m.clip] === c);
+      const was = before?.blocks?.find((b) => (b.id === id || b.id === moment(c)) && timed(b)) ?? (palier && before?.blocks?.find((b) => b.id === provisional(palier)));
       // Un départ trouvé par le robot ne vaut que pour la vidéo où il a été repéré.
       const start = (r) => (r === "en" && c.startTime != null && c.youtubeId === sources.en ? c.startTime : robot(r)?.youtubeId === sources[r] ? robot(r)?.starts?.[id] : null);
       return { id, quarter: c.quarter, clock: c.clock, victimName: c.victimName, defaultStartTime: was?.defaultStartTime ?? null, startTimes: perRegion((r) => was?.startTimes?.[r] ?? start(r)) };
     });
     for (const m of paliers) if (m.clip == null) blocks.push(before?.blocks?.find((b) => b.id === provisional(m)) ?? { id: provisional(m), quarter: null, clock: null, victimName: null, defaultStartTime: null, startTimes: perRegion(() => null) });
     // Un contre calé à la main dont l'identifiant a disparu reste dans le fichier.
-    const known = new Set([...blocks.map((b) => b.id), ...paliers.map(provisional)]);
+    const known = new Set([...blocks.map((b) => b.id), ...list.map(moment), ...paliers.map(provisional)]);
     out[key] = { sources, blocks: [...blocks, ...(before?.blocks ?? []).filter((b) => timed(b) && !known.has(b.id))] };
   }
   for (const key of Object.keys(old)) out[key] ??= old[key];

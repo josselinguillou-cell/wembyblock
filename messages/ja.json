@@ -289,6 +289,8 @@
     "shotFrom": "リングから{d}のシュート",
     "share": "全体の{p}",
     "lost": "{blocks}はNBAの位置記録がないため、一覧でご確認ください。",
+    "estimated": "コート上の位置は推定",
+    "estimatedNote": "2026-27の{blocks}は推定位置で表示しています。選手、時間、シュートの種類は実際の記録で、公表されている距離も同様です。NBAの正確な座標はまだ入手できていません。",
     "library": "動画ライブラリー",
     "playAll": "すべて再生",
     "browse": "一覧を見る",
@@ -368,7 +370,7 @@
     "pbp": "ブロックの詳細：<data>nba_data</data>が保存したNBAプレーバイプレー。",
     "auto": "今シーズンの成績、ロスター、負傷情報、日程：<bdl>BALLDONTLIE</bdl>。",
     "totals": "合計、平均、ロスター：<bref>Basketball-Reference</bref>。",
-    "more": "選手別合計：<air>Air Alamo</air>。2026-27の試合と負傷情報：<espn>ESPN</espn>。2026-27のクォーター別：<muse>StatMuse</muse>。",
+    "more": "選手別合計：<air>Air Alamo</air>。2026-27の試合と負傷情報：<espn>ESPN</espn>。2026-27のクォーター別：<muse>StatMuse</muse>。2026-27のブロック：<pbp>Plain Text Sports</pbp>、<cbs>CBS Sports</cbs>。",
     "legal": "運営者情報とプライバシー"
   },
   "about": {

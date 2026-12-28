@@ -5,7 +5,7 @@ export const REGIONS = ["fr", "en", "es", "pt", "zh", "ja"] as const;
 export type Region = (typeof REGIONS)[number];
 type PerRegion<T> = Record<Region, T | null>;
 
-/** Un contre dans video_overrides.json ; id : gameId-eventId, ou palier-700 tant que le contre d'un palier n'est pas détaillé (quarter, clock et victimName sont alors vides). Les secondes sont déjà diminuées de 5 s. */
+/** Un contre dans video_overrides.json ; id : gameId-eventId, q2-10:49 tant que la NBA ne l'a pas fourni, ou palier-700 tant que le contre d'un palier n'est pas détaillé (quarter, clock et victimName sont alors vides). Les secondes sont déjà diminuées de 5 s. */
 export interface BlockOverride { id: string; quarter: number | null; clock: string | null; victimName: string | null; defaultStartTime: number | null; startTimes: PerRegion<number> }
 /** Clé : YYYY-MM-DD-OPP */
 export type VideoOverrides = Record<string, { sources: PerRegion<string>; blocks: BlockOverride[] }>;
@@ -40,11 +40,11 @@ export function regionOrder(country: string | null | undefined, language: Region
   return ORDER[REGIONS.find((r) => COUNTRIES[r]?.split(" ").includes(country)) ?? "en"];
 }
 
-type Playable = Pick<Partial<Clip>, "youtubeId" | "startTime" | "gameId" | "eventId"> & { date: string; opponent: string; n?: number };
+type Playable = Pick<Partial<Clip>, "youtubeId" | "startTime" | "gameId" | "eventId" | "quarter" | "clock"> & { date: string; opponent: string; n?: number };
 
 /** Toutes les vidéos connues pour un contre. video_overrides.json fait foi ; un match qui n'y est pas encore utilise ce que le robot a trouvé. */
 export function sourcesOf(d: Pick<WembyData, "videos" | "overrides">, c: Playable): VideoSource[] {
-  const id = c.n ? `palier-${c.n}` : `${c.gameId}-${c.eventId}`, found = d.videos?.[c.date]?.videoSources ?? [], game = d.overrides?.[`${c.date}-${c.opponent}`], block = game?.blocks.find((b) => b.id === id);
+  const id = c.n ? `palier-${c.n}`  : c.eventId != null ? `${c.gameId}-${c.eventId}` : `q${c.quarter}-${c.clock}`, found = d.videos?.[c.date]?.videoSources ?? [], game = d.overrides?.[`${c.date}-${c.opponent}`], block = game?.blocks.find((b) => b.id === id);
   const channel = (v: string) => found.find((s) => s.youtubeId === v)?.channel ?? "";
   const list = REGIONS.flatMap((region): VideoSource[] => {
     if (game) {

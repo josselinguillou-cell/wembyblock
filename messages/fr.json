@@ -289,6 +289,8 @@
     "shotFrom": "Tir à {d} du panier",
     "share": "{p} du total",
     "lost": "{blocks} sans position enregistrée par la NBA : à retrouver dans la liste.",
+    "estimated": "Position estimée sur le terrain",
+    "estimatedNote": "{blocks} en 2026-27 à la position estimée : le joueur, l’instant et le type de tir sont réels, la distance aussi quand elle est publiée. La NBA n’a pas encore fourni les coordonnées exactes.",
     "library": "Vidéothèque",
     "playAll": "Tout lire",
     "browse": "Parcourir",
@@ -368,7 +370,7 @@
     "pbp": "Détail des contres : play-by-play NBA archivé par <data>nba_data</data>.",
     "auto": "Saison en cours, effectifs, blessures et calendrier : <bdl>BALLDONTLIE</bdl>.",
     "totals": "Totaux, moyennes et effectifs : <bref>Basketball-Reference</bref>.",
-    "more": "Totaux par joueur : <air>Air Alamo</air>. Matchs 2026-27 et blessures : <espn>ESPN</espn>. Quart-temps 2026-27 : <muse>StatMuse</muse>.",
+    "more": "Totaux par joueur : <air>Air Alamo</air>. Matchs 2026-27 et blessures : <espn>ESPN</espn>. Quart-temps 2026-27 : <muse>StatMuse</muse>. Contres 2026-27 : <pbp>Plain Text Sports</pbp> et <cbs>CBS Sports</cbs>.",
     "legal": "Mentions légales et confidentialité"
   },
   "about": {

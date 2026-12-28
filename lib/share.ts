@@ -76,7 +76,7 @@ export async function draw(card: Card, { lang, tr, num, pct, day, pos }: I18n): 
       c.strokeStyle = "#4A5666"; c.lineWidth = 1.6; c.stroke(new Path2D(COURT));
       c.beginPath(); c.arc(0, 0, 7.5, 0, 7); c.strokeStyle = C.orange; c.lineWidth = 2.4; c.stroke();
       B.forEach((i) => { c.beginPath(); c.arc(d.blocks[i][3]!, d.blocks[i][4]!, 7, 0, 7); c.fillStyle = tone(d, i); c.fill(); c.lineWidth = 1.5; c.strokeStyle = C.bg; c.stroke(); });
-      c.restore(); text(tr("share.map", { span: tr("common.span", span(d)) }), M, 1230, 26, small);
+      c.restore(); text(`${tr("share.map", { span: tr("common.span", span(d)) })}${B.some((i) => d.clips[i].estimated) ? ` · ${tr("court.estimated")}` : ""}`, M, 1230, 26, { ...small, max: W });
     }
   }
   c.fillStyle = C.line; c.fillRect(M, 1258, W, 2);

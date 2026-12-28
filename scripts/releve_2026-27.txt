@@ -1,0 +1,143 @@
+# Contres de Victor Wembanyama en 2026-27, relevés le 28 décembre 2026 dans le déroulé des matchs publié par
+# Plain Text Sports et CBS Sports, avec les deux corrections officielles lues sur Basketball-Reference :
+#   7 nov., POR : contre ajouté sur Toumani Camara (2e QT, 3:15) ; 9 nov., PHX : contre retiré sur Ryan Dunn (2e QT, 10:06).
+# Match : date adversaire
+#   quart-temps chrono | joueur | 2 ou 3 points | distance en pieds, ou « panier » / « dunk » quand elle n'est pas publiée | clutch
+2026-10-20 OKC
+  2 10:49 | Ajay Mitchell | 2 | panier
+  2 7:04 | Chet Holmgren | 2 | 10
+  2 6:41 | Chet Holmgren | 2 | 9
+  3 10:07 | Cason Wallace | 3 | 26
+  3 5:57 | Shai Gilgeous-Alexander | 2 | panier
+  3 0:57 | Aday Mara | 2 | dunk
+2026-10-23 HOU
+  2 9:34 | Alperen Sengun | 2 | panier
+  2 0:32 | Kevin Durant | 2 | panier
+2026-10-24 DAL
+  2 4:48 | Sergio de Larrea | 2 | panier
+  3 9:35 | Daniel Gafford | 2 | 6
+  3 8:02 | Zaccharie Risacher | 2 | 8
+  4 4:10 | Sergio de Larrea | 3 | 25
+2026-10-27 SAC
+  1 9:47 | Domantas Sabonis | 2 | panier
+  1 6:20 | Darius Acuff Jr. | 2 | panier
+  3 1:33 | Malik Monk | 2 | panier
+  3 1:14 | Jonathan Mogbo | 2 | panier
+  4 10:51 | Domantas Sabonis | 2 | panier
+2026-10-28 UTA
+  3 10:18 | Keyonte George | 2 | panier
+  4 11:21 | Brice Sensabaugh | 2 | panier
+2026-10-31 MIN
+  1 11:19 | Jonathan Kuminga | 2 | panier
+  1 9:21 | Joan Beringer | 2 | 2
+  1 6:57 | Ayo Dosunmu | 2 | 9
+  4 6:20 | Jonathan Kuminga | 3 | 24
+  4 5:04 | Joan Beringer | 2 | panier
+  4 2:52 | Jonathan Kuminga | 2 | 2
+2026-11-02 UTA
+  3 10:05 | Keyonte George | 2 | 9
+  3 0:43 | Brice Sensabaugh | 2 | panier
+  3 0:19 | Brice Sensabaugh | 2 | panier
+2026-11-04 DAL
+  1 11:22 | Cooper Flagg | 2 | 11
+  1 1:28 | Cooper Flagg | 2 | panier
+  2 3:51 | Cooper Flagg | 2 | 8
+  2 3:44 | P.J. Washington | 2 | 7
+  2 3:38 | Daniel Gafford | 2 | 5
+  3 11:16 | Daniel Gafford | 2 | panier
+  3 9:49 | P.J. Washington | 2 | 6
+  4 4:50 | Naji Marshall | 2 | 4 | clutch
+2026-11-06 SAC
+  1 1:35 | Dylan Cardwell | 2 | 5
+  3 9:10 | Precious Achiuwa | 2 | panier
+2026-11-07 POR
+  2 3:15 | Toumani Camara | 3 | 24
+  3 9:24 | Damian Lillard | 2 | panier
+2026-11-09 PHX
+  2 9:42 | Jalen Green | 2 | 2
+  2 9:05 | Oso Ighodaro | 2 | 5
+  2 8:18 | Oso Ighodaro | 2 | 4
+  2 8:13 | Dillon Brooks | 2 | 5
+  2 0:24 | Dillon Brooks | 2 | panier
+  3 1:32 | Ryan Dunn | 2 | panier
+  4 11:20 | Collin Gillespie | 2 | 9
+  4 11:16 | Collin Gillespie | 2 | 5
+2026-11-11 CHI
+  2 7:22 | Isaac Okoro | 2 | panier
+  2 2:04 | Tre Jones | 2 | panier
+  2 0:28 | Tre Jones | 2 | 7
+  4 8:36 | Matas Buzelis | 2 | dunk
+  4 2:46 | Josh Giddey | 2 | 2
+2026-11-13 GSW
+  2 8:15 | Brandin Podziemski | 2 | 8
+  3 5:27 | Yaxel Lendeborg | 2 | panier
+2026-11-15 UTA
+  1 8:29 | Keyonte George | 2 | 5
+  1 8:24 | Josh Green | 2 | dunk
+  2 1:06 | Darryn Peterson | 3 | 25
+  3 10:23 | Ace Bailey | 3 | 24
+  4 1:19 | Keyonte George | 2 | 10 | clutch
+2026-11-17 DET
+  3 2:01 | Ausar Thompson | 2 | panier
+2026-11-19 LAC
+  3 0:36 | Yanic Konan Niederhäuser | 2 | panier
+2026-11-21 NOP
+  2 10:36 | AJ Johnson | 2 | panier
+  2 9:34 | AJ Johnson | 3 | 26
+  2 1:22 | Derik Queen | 2 | panier
+  3 10:47 | Derik Queen | 2 | panier
+  3 1:41 | Jaron Pierre Jr. | 2 | panier
+2026-11-25 POR
+  1 0:25 | Jrue Holiday | 2 | panier
+  2 0:01 | Damian Lillard | 2 | 18
+2026-11-27 LAL
+  1 9:47 | Jake LaRavia | 2 | 6
+  4 5:02 | Collin Sexton | 2 | 3
+2026-11-29 BOS
+  1 9:47 | Paul George | 3 | 25
+  1 2:30 | Neemias Queta | 2 | 7
+  1 0:32 | Payton Pritchard | 3 | 24
+  2 10:31 | Paul George | 3 | 23
+  2 9:26 | Paul George | 2 | panier
+  3 9:20 | Paul George | 2 | panier
+  4 11:20 | Payton Pritchard | 3 | 25
+2026-12-02 TOR
+  3 11:16 | Allen Graves | 2 | panier
+  3 1:33 | Kyle Anderson | 2 | 9
+2026-12-04 DAL
+  4 8:53 | Cooper Flagg | 2 | panier
+  4 0:37 | P.J. Washington | 3 | 23
+2026-12-08 MEM
+  4 6:48 | Zach Edey | 2 | 6
+  4 6:16 | Zach Edey | 2 | panier
+  4 1:33 | Jaylen Wells | 2 | panier
+2026-12-13 LAC
+  3 10:00 | Rui Hachimura | 2 | panier
+  3 9:17 | Darius Garland | 2 | panier
+  3 3:08 | Isaiah Jackson | 2 | panier
+2026-12-16 TOR
+  2 11:31 | Nate Bittle | 3 | 24
+  2 11:25 | Alijah Martin | 2 | 1
+  2 11:00 | Alijah Martin | 2 | dunk
+  2 10:08 | Immanuel Quickley | 2 | panier
+  2 1:13 | Scottie Barnes | 2 | panier
+  3 10:48 | Immanuel Quickley | 2 | 7
+  3 7:05 | Allen Graves | 2 | 3
+  4 3:46 | Jamal Shead | 2 | panier
+2026-12-18 CHI
+  1 11:06 | Matas Buzelis | 2 | dunk
+  2 9:41 | Jalen Smith | 2 | panier
+  3 1:25 | Tre Jones | 2 | 4
+  4 3:27 | Norman Powell | 2 | panier | clutch
+  4 1:10 | Josh Giddey | 2 | 4 | clutch
+2026-12-20 NOP
+  1 9:56 | Yves Missi | 2 | dunk
+  1 6:50 | Zion Williamson | 2 | panier
+  1 1:13 | Jeremiah Fears | 2 | panier
+  2 2:21 | Yves Missi | 2 | 4
+2026-12-23 BKN
+  2 0:18 | Trey Murphy III | 2 | 11
+  3 11:44 | Day'Ron Sharpe | 2 | dunk
+2026-12-25 NYK
+  1 5:40 | Karl-Anthony Towns | 2 | 9
+  3 10:24 | Mikal Bridges | 2 | 14

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createClient, TierError } from "../scripts/lib/bdl.mjs";
-import { build, check, clockSeconds, countedGames, gameBlocks, injury, minutes, returnDate, stringify } from "../scripts/lib/build.mjs";
+import { build, check, clockSeconds, countedGames, derive, gameBlocks, injury, minutes, returnDate, stringify } from "../scripts/lib/build.mjs";
 import { key } from "../scripts/lib/names.mjs";
 
 const prev = JSON.parse(await readFile(new URL("../public/data/wemby_data.json", import.meta.url), "utf8"));
@@ -81,7 +81,8 @@ test("offre ALL-STAR : statistiques à jour, victimes inchangées", () => {
   assert.equal(line.contres, base.contres + 3); // la finale de NBA Cup ne compte pas
   assert.equal(data.meta.victimesAu, prev.meta.victimesAu);
   assert.equal(data.blocks.length, prev.blocks.length);
-  assert.equal(data.quarters2026.reduce((a, b) => a + b), line.contres);
+  // Le détail importé remplace les totaux par quart-temps.
+  assert.deepEqual(data.quarters2026, [0, 0, 0, 0]);
   assert.deepEqual(data.schedule[0].slice(0, 3), ["2027-03-23T00:00Z", "OKC", 0]);
   assert.deepEqual(data.wembanyama.statut, "O");
   assert.ok(data.untouchables.some((u) => u.nom === "Recrue Inconnue"));
@@ -179,4 +180,19 @@ test("saisons : les quatre saisons, dont celle en cours, avec leur nom et leurs 
   broken.seasons.at(-1).season = "2026-2027";
   assert.ok(check(broken).some((p) => p.includes('"2026-27"')));
   assert.ok(check({ ...structuredClone(prev), seasons: prev.seasons.slice(0, -1) }).some((p) => p.includes("saison en cours")));
+});
+
+test("contres 2026-27 : tous détaillés, nommés et placés sur le demi-terrain", () => {
+  const clips = prev.clips.filter((c) => c.season === "2026-27");
+  assert.equal(clips.length, base.contres);
+  assert.ok(clips.every((c) => c.x != null && c.y != null && c.victimName));
+  for (const [date, opponent, n] of prev.games.filter((g) => g[3] === SEASON)) assert.equal(clips.filter((c) => c.date === date && c.opponent === opponent).length, n, `${date} ${opponent}`);
+  const wrong = structuredClone(prev), c = wrong.clips.find((x) => x.estimated && x.shotType === "3PT");
+  c.x = 0; c.y = 100;
+  assert.ok(check(wrong).some((p) => p.includes("position estimée")));
+  // Une vraie position fait tomber la mention.
+  const i = prev.clips.findIndex((x) => x.estimated), later = structuredClone(prev);
+  later.blocks[i][3] += 1;
+  derive(later, prev);
+  assert.ok(!("estimated" in later.clips[i]) && later.clips[i + 1].estimated);
 });

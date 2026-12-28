@@ -289,6 +289,8 @@
     "shotFrom": "距篮筐{d}出手",
     "share": "占总数{p}",
     "lost": "{blocks}没有NBA位置记录：请在列表中查看。",
+    "estimated": "场上位置为估算",
+    "estimatedNote": "2026-27赛季{blocks}的位置为估算：球员、时间和投篮类型均属实，已公布的距离也属实。NBA尚未提供精确坐标。",
     "library": "视频库",
     "playAll": "全部播放",
     "browse": "浏览",
@@ -368,7 +370,7 @@
     "pbp": "盖帽详情：由<data>nba_data</data>存档的NBA逐回合记录。",
     "auto": "本赛季数据、阵容、伤病和赛程：<bdl>BALLDONTLIE</bdl>。",
     "totals": "总数、场均和阵容：<bref>Basketball-Reference</bref>。",
-    "more": "各球员总数：<air>Air Alamo</air>。2026-27比赛与伤病：<espn>ESPN</espn>。2026-27各节数据：<muse>StatMuse</muse>。",
+    "more": "各球员总数：<air>Air Alamo</air>。2026-27比赛与伤病：<espn>ESPN</espn>。2026-27各节数据：<muse>StatMuse</muse>。2026-27盖帽：<pbp>Plain Text Sports</pbp>和<cbs>CBS Sports</cbs>。",
     "legal": "法律声明与隐私"
   },
   "about": {

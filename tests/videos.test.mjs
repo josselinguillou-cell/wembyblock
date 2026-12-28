@@ -58,7 +58,7 @@ test("synchronisation : rien de saisi n'est perdu", () => {
 test("video_overrides.json couvre tous les matchs et tous les contres", async () => {
   const [data, o] = await Promise.all([read("wemby_data.json"), read("video_overrides.json")]);
   assert.deepEqual(checkOverrides(o, data), []);
-  for (const c of data.clips) assert.ok(o[`${c.date}-${c.opponent}`]?.blocks.some((b) => b.id === `${c.gameId}-${c.eventId}`), `${c.date} ${c.gameId}-${c.eventId}`);
+  for (const c of data.clips) assert.ok(o[`${c.date}-${c.opponent}`]?.blocks.some((b) => b.id === (c.eventId != null ? `${c.gameId}-${c.eventId}` : `q${c.quarter}-${c.clock}`)), `${c.date} ${c.gameId}-${c.eventId}`);
 });
 
 test("palier non détaillé : ligne provisoire, puis report sur le vrai contre", () => {

@@ -20,7 +20,7 @@ export function CourtTab() {
   const shots = useMemo(() => placed.map((i) => ({ x: d.clips[i].x!, y: d.clips[i].y!, three: d.clips[i].shotType === "3PT" })), [d, placed]);
   const zones = useMemo(() => { const z = [0, 0, 0, 0]; for (const i of placed) z[d.blocks[i][5]!]++; return z; }, [d, placed]);
   const teams = useMemo(() => [...new Set(d.clips.map((c) => c.opponent))].map((t): [string, string] => [t, d.teams[t]]).sort((a, b) => a[1].localeCompare(b[1])), [d]);
-  const known = season === "all" || detailed(d).includes(season), timed = list.findIndex((i) => sourcesOf(d, d.clips[i]).some((s) => s.start != null)), lost = list.length - placed.length;
+  const known = season === "all" || detailed(d).includes(season), timed = list.findIndex((i) => sourcesOf(d, d.clips[i]).some((s) => s.start != null)), lost = list.length - placed.length, guess = placed.filter((i) => d.clips[i].estimated).length;
   const board = [isoPoint(-30, -12, 95), isoPoint(30, -12, 95), isoPoint(30, -12, 130), isoPoint(-30, -12, 130)], foot = isoPoint(0, -40), neck = isoPoint(0, -12, 100), rim = isoPoint(0, 0, 100);
   return (
     <div className="grid gap-5">
@@ -35,13 +35,14 @@ export function CourtTab() {
               <path d="M-80 -52H80V138H-80Z" fill="#00B2A9" fillOpacity=".09" />
               <path d={COURT} fill="none" stroke="#4A5666" strokeWidth="1.6" />
               <circle r="7.5" fill="none" stroke="#FF8200" strokeWidth="2.4" opacity={iso ? 0.35 : 1} />
-              {mode === "pts" ? placed.map((i) => { const c = d.clips[i]; return <circle key={i} className="pt" cx={c.x!} cy={c.y!} r={c.shotType === "3PT" ? 6 : 5} fill={tone(d, i)} fillOpacity={c.shotType === "3PT" ? 1 : 0.8} onClick={() => open(list, list.indexOf(i))} data-tip={`${c.victimName}\n${tr("common.against", { team: c.opponent })}, ${day(c.date)}\n${quarter(c.quarter)}, ${c.clock}\n${tr("court.shotFrom", { d: dist(metres(c.x!, c.y!)) })}`} />; })
+              {mode === "pts" ? placed.map((i) => { const c = d.clips[i]; return <circle key={i} className="pt" cx={c.x!} cy={c.y!} r={c.shotType === "3PT" ? 6 : 5} fill={tone(d, i)} fillOpacity={c.estimated ? 0.4 : c.shotType === "3PT" ? 1 : 0.8} style={c.estimated && { stroke: tone(d, i), strokeWidth: 1.5 }} onClick={() => open(list, list.indexOf(i))} data-tip={`${c.victimName}\n${tr("common.against", { team: c.opponent })}, ${day(c.date)}\n${quarter(c.quarter)}, ${c.clock}\n${c.estimated === "place" ? "" : `${tr("court.shotFrom", { d: dist(metres(c.x!, c.y!)) })}\n`}${c.estimated ? tr("court.estimated") : ""}`.trim()} />; })
                 : hex.map((h) => <path key={`${h.x},${h.y}`} d={HEX} transform={`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)})`} fill={ramp(most > 1 ? Math.log(h.n) / Math.log(most) : 1)} data-tip={`${tr("common.blocks", { n: h.n })}\n${tr("court.share", { p: pct((h.n / placed.length) * 100, 1) })}`} />)}
               <LiveShots shots={shots} />
             </g>
             <g pointerEvents="none" fill="none" strokeLinejoin="round" style={{ opacity: iso ? 1 : 0, transition: "opacity .25s" }}><path d={`M${foot.join(" ")}L${foot[0]} ${neck[1] + 12}L${neck.join(" ")}`} stroke="#5C6B7D" strokeWidth="3" /><path d={`M${board.map((p) => p.join(" ")).join("L")}Z`} fill="#F8FAFC" fillOpacity=".14" stroke="#F8FAFC" strokeWidth="1.8" /><ellipse cx={rim[0]} cy={rim[1]} rx="7" ry="4" stroke="#FF8200" strokeWidth="2.6" /></g>
           </svg>
           <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">{([0, 1, 2, 3] as const).map((i) => <div key={i}><p className="text-[13px] text-mut">{tr(`zones.${i}`)}</p><p className="num mb-1.5 text-lg font-medium">{pct(placed.length ? (zones[i] / placed.length) * 100 : 0)}</p><Bar pct={placed.length ? (zones[i] / placed.length) * 100 : 0} color={COLORS[i]} /></div>)}</div>
+          {guess > 0 && <p className="note mt-4 flex gap-2"><i className="mt-1 size-2.5 shrink-0 rounded-full border-[1.5px] border-teal bg-teal/30" aria-hidden="true" />{tr("court.estimatedNote", { blocks: tr("common.blocks", { n: guess }) })}</p>}
           {lost > 0 && <p className="note mt-4">{tr("court.lost", { blocks: tr("common.blocks", { n: lost }) })}</p>}
         </div>
         <div className="card p-5">

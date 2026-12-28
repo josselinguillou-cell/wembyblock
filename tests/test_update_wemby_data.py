@@ -60,6 +60,26 @@ class Robot(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "régression"):
             u.merge(copy.deepcopy(DATA), SEASON, log[:5], detail, names)
 
+    def test_position_estimee(self):
+        places = u.real_places(DATA)
+        for feet, three in ((2, False), (9, False), (18, False), (23, True), (24, True), (26, True), (None, False), (None, True)):
+            for n in range(40):
+                p = u.estimate(places, three, feet, str(n))
+                far = u.math.hypot(p["x"], p["y"])
+                self.assertEqual(p, u.estimate(places, three, feet, str(n)))
+                self.assertEqual(three, abs(p["x"]) >= 220 or far >= 237.5, p)
+                self.assertTrue(abs(p["x"]) <= 250 and -52 <= p["y"] <= 298, p)
+                if feet:
+                    self.assertAlmostEqual(far, 10 * feet, delta=1.5)
+        # Les vraies positions de la NBA remplacent les estimations.
+        d = copy.deepcopy(DATA)
+        log, detail, names = fake_season()
+        u.merge(d, SEASON, log, detail, names)
+        self.assertFalse(any("estimated" in c for c in d["clips"]))
+        detail[log[0]["gameId"]][1].update(x=None, y=None, zone=None)
+        u.merge(d, SEASON, log, detail, names)
+        self.assertEqual([c["estimated"] for c in d["clips"] if "estimated" in c], ["place"])
+
     def test_zones_officielles(self):
         ids = [b["eventId"] for b in u.parse_blocks(PBP)]
         got = u.parse_blocks(PBP, {ids[0]: "Left Corner 3", **{i: "Restricted Area" for i in ids[1:]}})

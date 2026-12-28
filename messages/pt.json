@@ -289,6 +289,8 @@
     "shotFrom": "Arremesso a {d} da cesta",
     "share": "{p} do total",
     "lost": "{blocks} sem posição registrada pela NBA: veja na lista.",
+    "estimated": "Posição estimada na quadra",
+    "estimatedNote": "{blocks} de 2026-27 em posição estimada: o jogador, o momento e o tipo de arremesso são reais, e a distância também, quando publicada. A NBA ainda não forneceu as coordenadas exatas.",
     "library": "Videoteca",
     "playAll": "Ver tudo",
     "browse": "Explorar",
@@ -368,7 +370,7 @@
     "pbp": "Detalhes dos tocos: lance a lance da NBA arquivado por <data>nba_data</data>.",
     "auto": "Temporada atual, elencos, lesões e calendário: <bdl>BALLDONTLIE</bdl>.",
     "totals": "Totais, médias e elencos: <bref>Basketball-Reference</bref>.",
-    "more": "Totais por jogador: <air>Air Alamo</air>. Jogos de 2026-27 e lesões: <espn>ESPN</espn>. Quartos de 2026-27: <muse>StatMuse</muse>.",
+    "more": "Totais por jogador: <air>Air Alamo</air>. Jogos de 2026-27 e lesões: <espn>ESPN</espn>. Quartos de 2026-27: <muse>StatMuse</muse>. Tocos de 2026-27: <pbp>Plain Text Sports</pbp> e <cbs>CBS Sports</cbs>.",
     "legal": "Aviso legal e privacidade"
   },
   "about": {

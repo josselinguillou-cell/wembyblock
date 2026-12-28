@@ -404,11 +404,13 @@ export function derive(D, prev) {
   D.clips = D.blocks.map((b) => {
     const g = D.games[b[0]];
     const clip = {
-      gameId: null, eventId: null, date: g[0], opponent: g[1], quarter: b[1], clock: clock(b[2]), victimName: D.victims[b[6]].nom,
+      gameId: null, eventId: null, date: g[0], opponent: g[1], season: seasonName(g[3]), quarter: b[1], clock: clock(b[2]), victimName: D.victims[b[6]].nom,
       shotType: b[5] === 3 ? "3PT" : "2PT", x: b[3], y: b[4], youtubeId: mainVideo(D, g[0]) ?? null, startTime: null,
     };
     const known = old.get(clipKey(clip));
     if (known) for (const k of ["gameId", "eventId", "youtubeId", "startTime"]) if (known[k] != null) clip[k] = known[k];
+    // Position estimée : la mention tombe dès que la NBA fournit la vraie.
+    if (known?.estimated && known.x === clip.x && known.y === clip.y) clip.estimated = known.estimated;
     clip.fallbackSearchUrl = `https://www.youtube.com/results?${new URLSearchParams({ search_query: `Victor Wembanyama block ${clip.victimName} ${usDate(clip.date)}` })}`;
     clip.nbaPlayByPlayUrl = clip.gameId ? `https://www.nba.com/game/${clip.gameId}/play-by-play` : null;
     return clip;
@@ -467,7 +469,9 @@ export function check(D) {
   ok(D.victims.every((v) => v.total === (seen.get(v.id) ?? 0) + v.c2026), "totaux de victims incohérents");
   ok(D.seasons.at(-1).annee === D.meta.saison, "la saison en cours manque dans seasons");
   ok(D.clips.length === D.blocks.length, `${D.clips.length} clips pour ${D.blocks.length} contres`);
-  ok(D.clips.every((c, i) => { const b = D.blocks[i]; return b && c.date === D.games[b[0]][0] && c.quarter === b[1] && c.clock === clock(b[2]) && c.victimName === D.victims[b[6]].nom; }), "clips et contres décalés");
+  ok(D.clips.every((c, i) => { const b = D.blocks[i]; return b && c.date === D.games[b[0]][0] && c.season === seasonName(D.games[b[0]][3]) && c.quarter === b[1] && c.clock === clock(b[2]) && c.victimName === D.victims[b[6]].nom; }), "clips et contres décalés");
+  // Demi-terrain dessiné : 50 pieds sur 35, panier en (0, 0). Un tir à 3 points estimé reste derrière la ligne.
+  ok(D.clips.every((c) => !c.estimated || (["angle", "place"].includes(c.estimated) && Math.abs(c.x) <= 250 && c.y >= -52 && c.y <= 298 && (c.shotType === "3PT") === (Math.abs(c.x) >= 220 || Math.hypot(c.x, c.y) >= 237.5))), "position estimée hors du terrain ou du mauvais côté de la ligne");
   ok(D.clips.every((c) => c.youtubeId == null || /^[\w-]{11}$/.test(c.youtubeId)), "identifiant YouTube inattendu");
   ok(D.clips.every((c) => c.startTime == null || (c.youtubeId && Number.isInteger(c.startTime) && c.startTime >= 0)), "départ de vidéo invalide");
   ok(D.clips.every((c) => c.fallbackSearchUrl.startsWith("https://www.youtube.com/results?") && (!c.nbaPlayByPlayUrl || c.nbaPlayByPlayUrl.startsWith("https://www.nba.com/game/"))), "lien de secours inattendu");

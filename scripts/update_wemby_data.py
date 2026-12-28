@@ -14,6 +14,7 @@ Les données restent soumises aux conditions d'utilisation de NBA.com et de YouT
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -88,6 +89,41 @@ def zone(x: int, y: int, three: bool) -> int:
     return 1 if abs(x) <= 80 and y <= 138 else 2
 
 
+def season_name(year: int) -> str:
+    return f"{year}-{(year + 1) % 100:02d}"
+
+
+def real_places(data: dict) -> list[tuple[int, int, bool]]:
+    """Positions enregistrées par la NBA : (x, y, 3 points)."""
+    return [(c["x"], c["y"], c["shotType"] == "3PT") for c in data["clips"] if c["x"] is not None and not c.get("estimated")]
+
+
+def estimate(places: list[tuple[int, int, bool]], three: bool, feet: int | None, seed: str, close: int = 40) -> dict:
+    """Position plausible d'un contre dont la NBA ne donne pas les coordonnées, toujours la même pour un `seed` donné.
+
+    L'angle vient d'un vrai contre du même type, tiré à une distance voisine. La distance publiée (`feet`) est respectée ;
+    sans elle, le point reprend un vrai tir pris à moins de `close` dixièmes de pied. `estimated` le signale au site :
+    « angle » si la distance est connue, « place » si rien ne l'est.
+    """
+    n = int(hashlib.sha256(seed.encode()).hexdigest(), 16)
+    pick = lambda pool: pool[n % len(pool)]  # noqa: E731
+    pool = [p for p in places if p[2] == three and p[1] < 290]
+    if feet is None:
+        x, y, _ = pick(pool if three else [p for p in pool if math.hypot(p[0], p[1]) <= close - 6])
+        if not three:  # léger décalage : deux contres ne se superposent pas
+            x, y = x + (n >> 32) % 9 - 4, y + (n >> 64) % 9 - 4
+        return {"x": x, "y": y, "zone": zone(x, y, three), "estimated": "place"}
+    r = 10 * feet
+    near_by = sorted(pool, key=lambda p: (abs(math.hypot(p[0], p[1]) - r), p))[:12 if three else 25]
+    x, y, _ = pick(near_by)
+    far = math.hypot(x, y) or 1
+    x, y = round(x * r / far), round(y * r / far)
+    if three and r < 238 and abs(x) < 220:  # sous 7,24 m, un tir à 3 points part forcément d'un coin
+        x = (-1 if x < 0 else 1) * min(r, 222)
+        y = round(math.sqrt(r * r - x * x))
+    return {"x": x, "y": y, "zone": zone(x, y, three), "estimated": "angle"}
+
+
 def number(v) -> int:
     try:
         return int(float(v))
@@ -151,12 +187,14 @@ def make_clip(data: dict, i: int, old: dict | None = None) -> dict:
     b = data["blocks"][i]
     g = data["games"][b[0]]
     clip = {
-        "gameId": None, "eventId": None, "date": g[0], "opponent": g[1], "quarter": b[1], "clock": f"{b[2] // 60}:{b[2] % 60:02d}",
+        "gameId": None, "eventId": None, "date": g[0], "opponent": g[1], "season": season_name(g[3]), "quarter": b[1], "clock": f"{b[2] // 60}:{b[2] % 60:02d}",
         "victimName": data["victims"][b[6]]["nom"], "shotType": "3PT" if b[5] == 3 else "2PT", "x": b[3], "y": b[4], "youtubeId": None, "startTime": None,
     }
     for k in ("gameId", "eventId", "youtubeId", "startTime"):
         if old and old.get(k) is not None:
             clip[k] = old[k]
+    if old and old.get("estimated") and (old["x"], old["y"]) == (b[3], b[4]):
+        clip["estimated"] = old["estimated"]
     return {**clip, **urls(clip)}
 
 
@@ -212,7 +250,8 @@ def source_of(video: dict | None, name: str) -> dict | None:
 
 
 def clip_key(c: dict) -> str:
-    return f"{c['gameId']}-{c['eventId']}"
+    """Identifiant NBA du contre ; à défaut, son instant dans le match."""
+    return f"{c['gameId']}-{c['eventId']}" if c["eventId"] is not None else f"q{c['quarter']}-{c['clock']}"
 
 
 def plain(text: str) -> str:
@@ -333,12 +372,14 @@ def merge(data: dict, season: int, log: list[dict], detail: dict[str, list[dict]
     east = set("ATL BOS BKN CHA CHI CLE DET IND MIA MIL NYK ORL PHI TOR WAS".split())
     data["games"] = kept_games + [[g["date"], g["opponent"], g["blk"], season] for g in log]
     data["blocks"], data["clips"] = blocks, clips
-    ids = []
+    ids, places = [], real_places(data)
     for n, g in enumerate(log):
         for b in detail.get(g["gameId"], []):
             name = names.get(b["victimId"])
             if not name:
                 raise ValueError(f"joueur inconnu : {b['victimId']}")
+            if b["x"] is None:
+                b = {**b, **estimate(places, b["zone"] == 3, None, f"{g['date']} {b['period']} {b['secs']}")}
             k = key(name)
             if k not in index:
                 p, u = teams.get(k, {}), known.get(k, {})
@@ -347,11 +388,14 @@ def merge(data: dict, season: int, log: list[dict], detail: dict[str, list[dict]
                 index[k] = len(data["victims"])
                 data["victims"].append({"id": index[k], "nom": u.get("nom") or p.get("name") or name, "poste": pos, "equipe": team, "conf": "Est" if team in east else "Ouest", "total": 0, "c2026": 0})
             blocks.append([len(kept_games) + n, b["period"], b["secs"], b["x"], b["y"], b["zone"], index[k], b["clutch"]])
-            ids.append((g["gameId"], b["eventId"]))
+            ids.append((g["gameId"], b["eventId"], b.get("estimated")))
     for i in range(len(clips), len(blocks)):
         clip = make_clip(data, i)
         clip = make_clip(data, i, old.get((clip["date"], clip["quarter"], clip["clock"], key(clip["victimName"]))))
-        clip["gameId"], clip["eventId"] = ids[i - len(kept)]
+        clip["gameId"], clip["eventId"], estimated = ids[i - len(kept)]
+        clip.pop("estimated", None)
+        if estimated:
+            clip["estimated"] = estimated
         clip.update(urls(clip))
         clips.append(clip)
 
@@ -368,7 +412,7 @@ def merge(data: dict, season: int, log: list[dict], detail: dict[str, list[dict]
 
     s = lambda k: sum(g[k] for g in log)  # noqa: E731
     line = {
-        "season": f"{season}-{(season + 1) % 100:02d}", "annee": season, "matchs": len(log), "contres": total, "pts": round(s("pts") / len(log), 1), "reb": round(s("reb") / len(log), 1),
+        "season": season_name(season), "annee": season, "matchs": len(log), "contres": total, "pts": round(s("pts") / len(log), 1), "reb": round(s("reb") / len(log), 1),
         "ast": round(s("ast") / len(log), 1), "int": round(s("stl") / len(log), 1), "fg": round(100 * s("fgm") / s("fga"), 1), "tp": round(100 * s("fg3m") / max(1, s("fg3a")), 1),
     }
     data["seasons"] = [x for x in data["seasons"] if x["annee"] != season] + [line]
@@ -553,9 +597,8 @@ def update_nba(data: dict, api: Nba) -> None:
     from nba_api.stats.static import players
 
     season = data["meta"]["saison"]
-    label = lambda y: f"{y}-{(y + 1) % 100:02d}"  # noqa: E731
-    log = api.log(WEMBY, label(season))
-    print(f"{label(season)} : {len(log)} matchs, {sum(g['blk'] for g in log)} contres")
+    log = api.log(WEMBY, season_name(season))
+    print(f"{season_name(season)} : {len(log)} matchs, {sum(g['blk'] for g in log)} contres")
     plays: dict[str, list[dict]] = {}
 
     def rows(game_id: str) -> list[dict]:
@@ -563,13 +606,13 @@ def update_nba(data: dict, api: Nba) -> None:
             plays[game_id] = api.plays(game_id)
         return plays[game_id]
 
-    detail = {g["gameId"]: parse_blocks(rows(g["gameId"]), api.zones(g["gameId"], label(season))) for g in log if g["blk"]}
+    detail = {g["gameId"]: parse_blocks(rows(g["gameId"]), api.zones(g["gameId"], season_name(season))) for g in log if g["blk"]}
     merge(data, season, log, detail, {p["id"]: p["full_name"] for p in players.get_players()})
 
     mine = {g["gameId"] for g in log}
     for r in data["rivals"]:
         pid = RIVALS[r["nom"]]
-        his = api.log(pid, label(season))
+        his = api.log(pid, season_name(season))
         r["saison"] = rival_season(log, his, season, {g["gameId"]: blocked_by(rows(g["gameId"]), pid) for g in his if g["gameId"] in mine})
 
     # Les courbes historiques ne changent plus : elles ne sont demandées qu'une fois.
@@ -579,7 +622,7 @@ def update_nba(data: dict, api: Nba) -> None:
         pid, year = LEGENDS[line["nom"]]
         logs: list[list[dict]] = []
         while sum(map(len, logs)) < RACE and len(logs) < 8:
-            logs.append(api.log(pid, label(year + len(logs))))
+            logs.append(api.log(pid, season_name(year + len(logs))))
         data["blockRace"][i] = race_line(line["nom"], logs)
         print(f"Courbe match par match : {line['nom']}")
 
