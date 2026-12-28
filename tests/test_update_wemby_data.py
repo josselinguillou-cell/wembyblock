@@ -140,7 +140,7 @@ class Robot(unittest.TestCase):
         with mock.patch.object(u.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
             self.assertTrue(u.prefill_overrides(dry=True))
         self.assertEqual(run.call_args.args[0][-1], "--essai")
-        self.assertTrue(Path(run.call_args.args[0][-2]).exists())
+        self.assertTrue(Path(run.call_args.args[0][2]).exists())
         with mock.patch.object(u.subprocess, "run", side_effect=FileNotFoundError("node")):
             self.assertFalse(u.prefill_overrides())
 

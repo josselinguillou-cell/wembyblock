@@ -4,6 +4,15 @@ on:
     - cron: "50 7 * * *" # GitHub démarre souvent avec quelques minutes de retard : 7 h 50 pour être prêt vers 8 h
       timezone: "Europe/Paris"
   workflow_dispatch:
+    inputs:
+      jours:
+        description: Ancienneté maximale des matchs, en jours
+        type: number
+        default: 4
+      essai:
+        description: Essai, sans rien enregistrer
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -19,8 +28,10 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Chercher les vidéos des derniers matchs
-        run: python3 scripts/update_wemby_data.py --preremplir
+        run: python3 scripts/update_wemby_data.py --preremplir --jours "$JOURS" $ESSAI
         env:
+          JOURS: ${{ inputs.jours || 4 }}
+          ESSAI: ${{ inputs.essai && '--essai' || '' }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - run: node scripts/check-data.mjs
       - name: Enregistrer le fichier

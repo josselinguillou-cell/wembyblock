@@ -95,7 +95,7 @@ Le bouton « Auto-détecter les 6 vidéos » (route `/api/admin/auto-find-videos
 - **Départs** : un chapitre horodaté qui nomme un contre de Wembanyama donne son départ, moins 5 secondes.
 - Une valeur déjà saisie n'est jamais remplacée.
 
-`.github/workflows/prefill-videos.yml` lance `python3 scripts/update_wemby_data.py --preremplir` chaque matin vers 8 h, heure de Paris, pour les matchs des 4 derniers jours, puis publie. Un match absent des statistiques est ajouté sans contre ; il disparaît à l'import si Wembanyama n'a pas joué. `YOUTUBE_API_KEY` est à ajouter à deux endroits : Vercel (bouton) et *Settings > Secrets and variables > Actions* sur GitHub (tâche du matin).
+`.github/workflows/prefill-videos.yml` lance `python3 scripts/update_wemby_data.py --preremplir` chaque matin vers 8 h, heure de Paris, pour les matchs des 4 derniers jours, puis publie. Sur GitHub, *Actions > Vidéos du matin > Run workflow* la lance à la main, avec un nombre de jours au choix pour rattraper d'anciens matchs. Un match absent des statistiques est ajouté sans contre ; il disparaît à l'import si Wembanyama n'a pas joué. `YOUTUBE_API_KEY` est à ajouter à deux endroits : Vercel (bouton) et *Settings > Secrets and variables > Actions* sur GitHub (tâche du matin).
 
 ## Vidéothèque et robot Python
 

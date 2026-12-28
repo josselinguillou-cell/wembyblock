@@ -628,12 +628,12 @@ def update_nba(data: dict, api: Nba) -> None:
         print(f"Courbe match par match : {line['nom']}")
 
 
-def prefill_overrides(dry: bool = False) -> bool:
+def prefill_overrides(dry: bool = False, days: int = 4) -> bool:
     """Vidéos des 6 régions pour les derniers matchs, dans video_overrides.json : même détection que le bouton de /admin-videos."""
     script = Path(__file__).resolve().parent / "prefill-videos.mjs"
     print("Pré-remplissage des vidéos régionales", flush=True)
     try:
-        return subprocess.run(["node", "--env-file-if-exists=.env.local", str(script), *(["--essai"] if dry else [])], cwd=script.parent.parent, timeout=480).returncode == 0
+        return subprocess.run(["node", "--env-file-if-exists=.env.local", str(script), "--jours", str(days), *(["--essai"] if dry else [])], cwd=script.parent.parent, timeout=480).returncode == 0
     except (OSError, subprocess.TimeoutExpired) as e:
         print(f"Pré-remplissage impossible : {e}")
         return False
@@ -646,9 +646,10 @@ def main() -> None:
     ap.add_argument("--pause", type=float, default=3.0, help="secondes entre deux requêtes")
     ap.add_argument("--essai", action="store_true", help="n'écrit pas le fichier")
     ap.add_argument("--preremplir", action="store_true", help="seulement les vidéos des derniers matchs, sans NBA.com ni yt-dlp (tâche du matin)")
+    ap.add_argument("--jours", type=int, default=4, help="avec --preremplir : ancienneté maximale des matchs")
     args = ap.parse_args()
     if args.preremplir:
-        raise SystemExit(0 if prefill_overrides(args.essai) else 1)
+        raise SystemExit(0 if prefill_overrides(args.essai, args.jours) else 1)
 
     data = json.loads(FILE.read_text(encoding="utf-8"))
     data.setdefault("videos", {})
