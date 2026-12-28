@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import { CalendarPlus, Info } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useState } from "react";
 import { GAME_MS, type Health, health, upcoming } from "@/lib/stats";
 import type { NextGame, ScheduleRow, Ticket } from "@/lib/types";
 import { useI18n } from "./i18n";
@@ -11,6 +11,13 @@ import { useMenu } from "./ui";
 export const DOT: Record<Health, string> = { ok: "bg-teal", q: "bg-orange", out: "bg-rose" };
 const stamp = (t: number) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, "");
 const nick = (n: string) => (n.startsWith("Portland") ? "Trail Blazers" : n.split(" ").at(-1));
+
+/** Retour en haut, d'où que l'on soit ; l'onglet inscrit dans l'adresse est retiré pour qu'un rechargement reste en haut. */
+const toTop = (e: MouseEvent) => {
+  e.preventDefault();
+  history.replaceState(null, "", location.pathname + location.search);
+  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+};
 
 export function TicketBar({ d, api, save, onAbout }: { d: Ticket; api: NextGame | null; save: ((name: string, blob: Blob) => Promise<void>) | null; onAbout: () => void }) {
   const { tr, kickoff, injury } = useI18n(), [now, setNow] = useState(0), [menu, setMenu, box] = useMenu<HTMLDivElement>();
@@ -36,7 +43,7 @@ export function TicketBar({ d, api, save, onAbout }: { d: Ticket; api: NextGame 
   return (
     <header className={shell} aria-label={tr("ticket.next")}>
       <div className="wrap flex h-16 items-center gap-2 sm:gap-3">
-        <a href="#titre" className="mr-auto shrink-0 font-disp text-xl font-semibold whitespace-nowrap uppercase max-xl:hidden">Wemby <span className="text-teal">{"//"}</span> No-fly zone</a>
+        <a href="#" onClick={toTop} className="mr-auto shrink-0 font-disp text-xl font-semibold whitespace-nowrap uppercase max-xl:hidden">Wemby <span className="text-teal">{"//"}</span> No-fly zone</a>
         <motion.div className="relative isolate flex h-12 min-w-0 items-center gap-2.5 px-3.5 text-[#0b1016] drop-shadow-[0_0_14px_#00B2A955] max-xl:flex-1 sm:gap-4 sm:px-5" initial={{ opacity: 0, y: -24, rotateX: 50 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
           <span aria-hidden="true" className="ticket absolute inset-0 -z-10" />
           <span aria-hidden="true" className={`relative size-2.5 shrink-0 rounded-full ${live ? "bg-rose text-rose" : "bg-live text-live"}`}><i className="onde" /></span>
