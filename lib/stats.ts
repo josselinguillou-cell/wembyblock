@@ -1,6 +1,6 @@
 import { key, sn, sum } from "./format";
 import type { Key } from "./i18n";
-import type { Clip, GameRow, Milestone, ScheduleRow, Summary, WembyData } from "./types";
+import type { Clip, GameRow, Milestone, ScheduleRow, Summary, Ticket, WembyData } from "./types";
 import { sourcesOf } from "./videoSources";
 
 export type SeasonFilter = number | "all";
@@ -21,10 +21,11 @@ export function streaks(games: GameRow[]) {
   return { best, cur };
 }
 
-export function summarize(d: Pick<WembyData, "games" | "threePointBlocks" | "milestones">): Summary {
+export function summarize(d: Pick<WembyData, "games" | "threePointBlocks" | "milestones" | keyof Ticket>): Summary {
   return {
     total: sum(d.games.map((g) => g[2])), games: d.games.length, record: Math.max(...d.games.map((g) => g[2])),
     streak: streaks(d.games).best, threes: d.threePointBlocks.total, milestones: d.milestones.filter((m) => [1, 100, 500, 700].includes(m.n)),
+    ticket: { schedule: d.schedule, teams: d.teams, wembanyama: d.wembanyama },
   };
 }
 

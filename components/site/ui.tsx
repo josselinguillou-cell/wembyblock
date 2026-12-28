@@ -1,10 +1,11 @@
 "use client";
-import { motion } from "framer-motion";
+import { type HTMLMotionProps, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { Share2 } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { SeasonFilter } from "@/lib/stats";
 import type { Card } from "@/lib/share";
-import { initials, slug, sn } from "@/lib/format";
+import { initials, key, slug, sn } from "@/lib/format";
+import ids from "@/lib/nbaIds.json";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
 
@@ -46,15 +47,45 @@ export function Bar({ pct, color = "var(--color-teal)", className = "" }: { pct:
   );
 }
 
-export function Portrait({ name, size = 44 }: { name: string; size?: number }) {
-  const { config } = useDash(), [ko, setKo] = useState(false);
+/** Adresse du portrait ; null si le modèle demande un identifiant NBA inconnu */
+const portraitUrl = (model: string, name: string) => {
+  const id = (ids as Record<string, number>)[key(name)];
+  return !model || (model.includes("{id}") && !id) ? null : model.replace("{id}", String(id)).replace("{slug}", slug(name));
+};
+
+/** Portrait détouré ; les initiales restent visibles tant que l'image manque */
+export function Face({ name, model, size, cut }: { name: string; model: string; size: number; cut?: boolean }) {
+  const [state, set] = useState<"wait" | "ok" | "ko">("wait"), img = useRef<HTMLImageElement>(null), url = portraitUrl(model, name);
+  // Image déjà en cache : l'événement « load » a pu passer avant l'hydratation.
+  useEffect(() => { const i = img.current; if (i?.complete) set(i.naturalWidth ? "ok" : "ko"); }, [url]);
   return (
-    <span aria-hidden="true" className="grid shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-bg font-disp font-medium text-mut" style={{ width: size, height: size, fontSize: size * 0.36 }}>
-      {/* Fichiers fournis par l’éditeur du site : pas d’optimisation côté serveur. */}
+    <span aria-hidden="true" className={`relative grid shrink-0 place-items-center overflow-hidden font-disp font-medium text-mut ${cut ? "rounded-xl" : "rounded-full border border-line border-t-white/25"} bg-[radial-gradient(circle_at_50%_25%,#1d4a4d,#0d1016_75%)]`} style={{ width: size, height: size, fontSize: size * 0.36 }}>
+      {state !== "ok" && initials(name)}
+      {/* Images servies par la NBA ou par l’éditeur du site : pas d’optimisation côté serveur. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {config.portraits && !ko ? <img src={config.portraits.replace("{slug}", slug(name))} alt="" loading="lazy" className="size-full object-cover" onError={() => setKo(true)} /> : initials(name)}
+      {url && state !== "ko" && <img key={url} ref={img} src={url} alt="" loading="lazy" decoding="async" className={`absolute inset-0 size-full object-cover object-top transition-opacity duration-300 ${state === "ok" ? "" : "opacity-0"}`} onLoad={() => set("ok")} onError={() => set("ko")} />}
     </span>
   );
+}
+export function Portrait({ name, size = 44, cut }: { name: string; size?: number; cut?: boolean }) {
+  const { config } = useDash();
+  return <Face key={name} name={name} model={config.portraits} size={size} cut={cut} />;
+}
+
+/** Bouton d'action : léger ressort au survol et au clic */
+export const Action = ({ className = "", ...p }: HTMLMotionProps<"button">) => <motion.button className={`btn ${className}`} whileHover={{ scale: 1.045 }} whileTap={{ scale: 0.95 }} transition={{ type: "spring", stiffness: 420, damping: 18 }} {...p} />;
+
+/** Carte qui s'incline vers la souris, avec reflet holographique */
+export function Tilt({ className = "", max = 9, children, ...p }: { className?: string; max?: number; children: ReactNode; "data-tip"?: string }) {
+  const still = useReducedMotion(), rx = useMotionValue(0), ry = useMotionValue(0), spring = { stiffness: 220, damping: 20 };
+  const rotateX = useSpring(rx, spring), rotateY = useSpring(ry, spring);
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (still || e.pointerType !== "mouse") return;
+    const b = e.currentTarget.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+    e.currentTarget.style.setProperty("--hx", `${x * 100}%`); e.currentTarget.style.setProperty("--hy", `${y * 100}%`);
+    ry.set((x - 0.5) * 2 * max); rx.set((0.5 - y) * 2 * max);
+  };
+  return <motion.div {...p} className={`card holo ${className}`} style={{ rotateX, rotateY, transformPerspective: 900 }} onPointerMove={move} onPointerLeave={() => { rx.set(0); ry.set(0); }}>{children}</motion.div>;
 }
 
 export function ShareButton({ card, compact }: { card: () => Card; compact?: string }) {

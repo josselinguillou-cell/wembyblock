@@ -28,6 +28,7 @@ export function Legal() {
       <h2>{tr("legal.data")}</h2>
       <p>{tr("legal.data1")}</p>
       {site.videos.iframe && <p>{tr("legal.data2")}</p>}
+      {site.portraits.startsWith("https://cdn.nba.com/") && <p>{tr("legal.data3")}</p>}
 
       <h2>{tr("legal.brands")}</h2>
       <p>{tr("legal.brands1")}</p>

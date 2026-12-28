@@ -118,14 +118,17 @@ export interface Summary {
   streak: number;
   threes: number;
   milestones: Milestone[];
+  /** De quoi afficher le prochain match sans attendre le fichier complet */
+  ticket: Ticket;
 }
+export type Ticket = Pick<WembyData, "schedule" | "teams" | "wembanyama">;
 
 export interface SiteConfig {
   /** Lecteur YouTube dans le tiroir ; sinon simple lien */
   iframe: boolean;
   /** Lien vers le play-by-play NBA.com */
   nba: boolean;
-  /** Modèle d'adresse des portraits, ex. "/portraits/{slug}.webp". Vide : initiales. */
+  /** Modèle d'adresse des portraits, avec {id} (identifiant NBA) ou {slug} (chet-holmgren). Vide : initiales. */
   portraits: string;
   /** Page des mentions légales, après la langue, ex. "/legal" ; vide : pas de lien */
   legal: string;

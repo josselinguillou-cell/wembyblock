@@ -1,10 +1,13 @@
 const dev = process.env.NODE_ENV === "development";
 
+// Même valeur par défaut que dans lib/site.ts
+const portraits = process.env.NEXT_PUBLIC_PORTRAITS || "https://cdn.nba.com/";
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${/^https:\/\//.test(process.env.NEXT_PUBLIC_PORTRAITS ?? "") ? ` ${new URL(process.env.NEXT_PUBLIC_PORTRAITS).origin}` : ""}`,
+  `img-src 'self' data: blob:${/^https:\/\//.test(portraits) ? ` ${new URL(portraits).origin}` : ""}`,
   "font-src 'self'",
   `connect-src 'self'${dev ? " ws:" : ""}`,
   process.env.NEXT_PUBLIC_YOUTUBE === "0" ? "frame-src 'none'" : "frame-src https://www.youtube-nocookie.com",

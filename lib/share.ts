@@ -11,7 +11,7 @@ export type Card =
   | { type: "sim"; d: WembyData; title: string; code: string; when: string; minutes: number; foul: boolean; total: number; three: number; top: { name: string; pct: number }[] };
 
 const CJK: Partial<Record<Lang, string>> = { zh: '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", ', ja: '"Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans JP", "Noto Sans CJK JP", ' };
-const C = { bg: "#090B0E", line: "#222834", ink: "#F8FAFC", mut: "#98A4B3", teal: "#00B2A9", rose: "#EF426F", orange: "#FF8200", sil: "#C4CED4" };
+const C = { bg: "#07090C", line: "#222834", ink: "#F8FAFC", mut: "#98A4B3", teal: "#00B2A9", rose: "#EF426F", orange: "#FF8200", sil: "#C4CED4" };
 interface Txt { f?: string; w?: number; c?: string; right?: boolean; max?: number }
 
 /** Dessine une carte 1080 × 1350 (format 4:5, X et Instagram) */

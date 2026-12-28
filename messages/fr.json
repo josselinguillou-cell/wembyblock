@@ -410,6 +410,7 @@
     "data": "Données personnelles",
     "data1": "Le site ne demande aucune information, ne crée pas de compte et n’utilise ni mesure d’audience, ni publicité. Si vous choisissez une langue, ce choix est gardé un an dans un cookie qui ne sert qu’à cela. Les joueurs que vous cochez « Forfait » sont enregistrés dans votre navigateur seulement ; effacer les données du site les supprime. L’hébergeur peut conserver des journaux techniques, dont l’adresse IP, pour faire fonctionner et protéger le service.",
     "data2": "Ouvrir une vidéo YouTube la charge depuis Google, qui reçoit votre adresse IP et peut enregistrer des informations dans votre navigateur. Rien n’est chargé tant que vous n’ouvrez pas de vidéo. Pour choisir une vidéo lisible chez vous, le site utilise le pays déduit de votre adresse IP et la langue de votre navigateur ; il n’enregistre ni l’un ni l’autre.",
+    "data3": "Les portraits des joueurs sont chargés depuis les serveurs de la NBA (cdn.nba.com), qui reçoivent votre adresse IP.",
     "brands": "Données sportives et marques",
     "brands1": "Les statistiques viennent de sources tierces citées en bas de la page d’accueil et sont fournies sans garantie. Les probabilités sont des estimations, pas des conseils de pari. Ce site est indépendant : il n’est ni affilié, ni approuvé par la NBA, les San Antonio Spurs, Victor Wembanyama ou BALLDONTLIE. Les noms cités appartiennent à leurs titulaires."
   },

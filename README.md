@@ -97,7 +97,7 @@ Sans l'offre GOAT ni le robot Python, les listes « Joueurs contrés » et « Le
 
 ## Portraits des joueurs
 
-Le site affiche les initiales. Les portraits officiels appartiennent à la NBA ou à ses agences : leur reprise demande une licence. Si vous en avez une, hébergez les images et indiquez leur adresse dans `NEXT_PUBLIC_PORTRAITS`, par exemple `/portraits/{slug}.webp`. `{slug}` devient `chet-holmgren`. Une image absente laisse place aux initiales.
+Le site affiche les portraits officiels, chargés depuis `cdn.nba.com`. `lib/nbaIds.json` associe chaque nom à son identifiant NBA ; un joueur absent de ce fichier, ou une image manquante, laisse place aux initiales. Ces portraits appartiennent à la NBA ou à ses agences et leur reprise demande en principe leur accord : `NEXT_PUBLIC_PORTRAITS=0` les retire partout. Pour vos propres images, indiquez leur adresse dans la même variable, par exemple `/portraits/{slug}.webp` (`{slug}` devient `chet-holmgren`, `{id}` l'identifiant NBA).
 
 ## Régler le simulateur
 
@@ -120,7 +120,7 @@ Le site affiche les initiales. Les portraits officiels appartiennent à la NBA o
 
 - Le fichier fourni a été assemblé à la main à partir de Basketball-Reference, ESPN, StatMuse, Air Alamo et du play-by-play archivé par nba_data. Sports Reference demande de ne pas créer de site à partir de données aspirées chez eux : la première mise à jour remplace les effectifs et statistiques de la saison en cours par ceux de BALLDONTLIE.
 - Les conditions de BALLDONTLIE autorisent le stockage et l'affichage public. Elles interdisent de partager la clé ou de laisser croire à un site officiel.
-- Le site n'est affilié ni à la NBA ni aux Spurs. N'ajoutez ni logo ni photo sans autorisation.
+- Le site n'est affilié ni à la NBA ni aux Spurs. N'ajoutez pas de logo sans autorisation.
 
 ## Où se trouve quoi
 
@@ -130,7 +130,7 @@ Le site affiche les initiales. Les portraits officiels appartiennent à la NBA o
 - `app/api/next-game/route.ts` : prochain match, clé gardée côté serveur.
 - `hooks/useNextSpursGame.ts` : lecture de cette route, avec repli sur le calendrier local.
 - `lib/calculateBlockProbability.ts`, `lib/projectMinutes.ts` : moteur de probabilité.
-- `components/site/` : affichage. `Site.tsx` assemble la page, `Hero.tsx` l'accueil, un fichier par onglet, `VideoDrawer.tsx` le tiroir vidéo, `About.tsx` la fenêtre « À propos et méthodologie », `Footer.tsx` le pied de page.
+- `components/site/` : affichage. `Site.tsx` assemble la page, `Hero.tsx` l'accueil, un fichier par onglet, `LiveShots.tsx` les tirs animés du terrain, `VideoDrawer.tsx` le tiroir vidéo, `About.tsx` la fenêtre « À propos et méthodologie », `Footer.tsx` le pied de page.
 - `lib/stats.ts` : calculs communs. `lib/share.ts` : cartes à partager. `lib/court.ts` : terrain.
 - `app/[lang]/` : pages de chaque langue. `lib/i18n.ts`, `components/site/i18n.tsx`, `LangSwitch.tsx` : traduction, formats et sélecteur.
 - `app/globals.css` : couleurs, polices et styles de base (Tailwind CSS 4).

@@ -1,8 +1,9 @@
 "use client";
+import { motion } from "framer-motion";
 import { CalendarPlus, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GAME_MS, type Health, health, upcoming } from "@/lib/stats";
-import type { NextGame, ScheduleRow, WembyData } from "@/lib/types";
+import type { NextGame, ScheduleRow, Ticket } from "@/lib/types";
 import { useI18n } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
 import { useMenu } from "./ui";
@@ -11,7 +12,7 @@ export const DOT: Record<Health, string> = { ok: "bg-teal", q: "bg-orange", out:
 const stamp = (t: number) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, "");
 const nick = (n: string) => (n.startsWith("Portland") ? "Trail Blazers" : n.split(" ").at(-1));
 
-export function TicketBar({ d, api, save, onAbout }: { d: WembyData | null; api: NextGame | null; save: ((name: string, blob: Blob) => Promise<void>) | null; onAbout: () => void }) {
+export function TicketBar({ d, api, save, onAbout }: { d: Ticket; api: NextGame | null; save: ((name: string, blob: Blob) => Promise<void>) | null; onAbout: () => void }) {
   const { tr, kickoff, injury } = useI18n(), [now, setNow] = useState(0), [menu, setMenu, box] = useMenu<HTMLDivElement>();
   useEffect(() => {
     setNow(Date.now());
@@ -20,11 +21,11 @@ export function TicketBar({ d, api, save, onAbout }: { d: WembyData | null; api:
   }, []);
 
   const row: ScheduleRow | null = api ? [api.date, api.opponent, api.home ? 1 : 0, api.venue] : null;
-  const g = d && now ? upcoming(d.schedule, row, now)[0] : null;
+  const g = now ? upcoming(d.schedule, row, now)[0] : null;
   // Sur téléphone, « À propos » reste accessible depuis le pied de page.
   const tools = <><LangSwitch /><button className="btn w-11 shrink-0 px-0 max-md:hidden" aria-label={tr("common.about")} title={tr("common.about")} onClick={onAbout}><Info size={18} aria-hidden="true" /></button></>;
-  const shell = "sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur-sm";
-  if (!g || !d) return <header className={shell}><div className="wrap flex h-15 items-center justify-between gap-4"><span className="font-disp text-lg font-medium uppercase">{tr("ticket.next")}</span><span className="note ml-auto">{d && now ? tr("ticket.stale") : ""}</span>{tools}</div></header>;
+  const shell = "sticky top-0 z-30 border-b border-white/10 bg-bg/90 backdrop-blur-sm";
+  if (!g) return <header className={shell}><div className="wrap flex h-16 items-center justify-between gap-4"><span className="font-disp text-lg font-medium uppercase">{tr("ticket.next")}</span><span className="note ml-auto">{now ? tr("ticket.stale") : ""}</span>{tools}</div></header>;
 
   const t = Date.parse(g[0]), s = Math.floor((t - now) / 1000), live = s <= 0 && now < t + GAME_MS, sep = g[2] ? "vs" : "@";
   const state = health([d.wembanyama.statut, d.wembanyama.retour], g[0]), dot = DOT[state], label = tr(`health.${state}`);
@@ -34,16 +35,24 @@ export function TicketBar({ d, api, save, onAbout }: { d: WembyData | null; api:
   const ics = () => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Contres Wembanyama//FR", "BEGIN:VEVENT", `UID:${stamp(t)}-spurs`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(t)}`, `DTEND:${stamp(end)}`, `SUMMARY:${title}`, `LOCATION:${g[3].replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
   return (
     <header className={shell} aria-label={tr("ticket.next")}>
-      <div className="wrap flex h-15 items-center gap-3 sm:gap-6">
-        <div className="min-w-0">
-          <p className="truncate font-disp text-base leading-tight font-medium uppercase sm:text-lg">Spurs <span className="text-mut">{sep}</span> <span className="sm:hidden">{nick(d.teams[g[1]])}</span><span className="max-sm:hidden">{d.teams[g[1]]}</span></p>
-          <p className="truncate text-xs text-mut sm:text-[13px]">{kickoff(t)}<span className="max-md:hidden"> ({tr("ticket.local")}) · {g[3]}</span></p>
-        </div>
-        <p className="flex items-center gap-2 text-[13px] text-mut max-lg:hidden"><i className={`size-2 rounded-full ${dot}`} />{tr("ticket.wemby")} <span className="text-ink">{state === "ok" ? label.toLowerCase() : tr("common.reason", { s: label.toLowerCase(), why: injury(d.wembanyama.motif) })}</span></p>
-        <div className="num ml-auto flex shrink-0 items-baseline gap-2 text-base font-medium sm:text-xl" role="timer" aria-label={tr("ticket.countdown")}>
-          {live ? <span className="flex items-center gap-2 text-sm text-teal sm:text-base"><i className="alerte size-2 rounded-full bg-teal" />{tr("ticket.live")}</span> : units.map(([n, u], i) => <span key={i} className={i === 3 ? "max-sm:hidden" : ""}>{String(n).padStart(2, "0")}<small className="ml-0.5 font-sans text-xs font-normal text-mut">{u}</small></span>)}
-        </div>
-        <span className="flex shrink-0 items-center gap-1.5 text-xs lg:hidden" title={`${tr("ticket.wemby")} ${label.toLowerCase()}`}><i className={`size-2 rounded-full ${dot}`} /><span className="max-sm:sr-only">{label}</span></span>
+      <div className="wrap flex h-16 items-center gap-2 sm:gap-3">
+        <a href="#titre" className="mr-auto shrink-0 font-disp text-xl font-semibold whitespace-nowrap uppercase max-xl:hidden">Wemby <span className="text-teal">{"//"}</span> No-fly zone</a>
+        <motion.div className="relative isolate flex h-12 min-w-0 items-center gap-2.5 px-3.5 text-[#0b1016] drop-shadow-[0_0_14px_#00B2A955] max-xl:flex-1 sm:gap-4 sm:px-5" initial={{ opacity: 0, y: -24, rotateX: 50 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
+          <span aria-hidden="true" className="ticket absolute inset-0 -z-10" />
+          <span aria-hidden="true" className={`relative size-2.5 shrink-0 rounded-full ${live ? "bg-rose text-rose" : "bg-live text-live"}`}><i className="onde" /></span>
+          <div className="min-w-0">
+            <p className="truncate font-disp text-base leading-tight font-semibold uppercase sm:text-lg"><span className="max-[419px]:hidden">Spurs</span><span className="min-[420px]:hidden">SAS</span> <span className="text-[#5b6675]">{sep}</span> <span className="min-[420px]:hidden">{g[1]}</span><span className="max-[419px]:hidden sm:hidden">{nick(d.teams[g[1]])}</span><span className="max-sm:hidden">{d.teams[g[1]]}</span></p>
+            <p className="truncate text-xs text-[#3b4555]">{kickoff(t)}<span className="max-lg:hidden"> ({tr("ticket.local")}) · {g[3]}</span></p>
+          </div>
+          <span aria-hidden="true" className="h-9 shrink-0 border-l-2 border-dashed border-[#0b1016]/30 max-sm:ml-auto max-xl:ml-auto" />
+          <div className="shrink-0">
+            <div className="num flex items-baseline gap-1.5 text-base leading-tight font-semibold sm:gap-2 sm:text-lg" role="timer" aria-label={tr("ticket.countdown")}>
+              {live ? <span className="text-sm text-[#b3123f] uppercase sm:text-base">{tr("ticket.live")}</span> : units.map(([n, u], i) => <span key={i} className={i === 3 ? "max-sm:hidden" : i === 2 && units.length === 4 ? "max-[419px]:hidden" : ""}>{String(n).padStart(2, "0")}<small className="ml-0.5 font-sans text-[11px] font-medium text-[#3b4555]">{u}</small></span>)}
+            </div>
+            <p className="flex items-center gap-1.5 text-xs text-[#3b4555]"><i className={`size-2 shrink-0 rounded-full ${dot}`} /><span className="max-md:sr-only">{tr("ticket.wemby")}</span> <span className="whitespace-nowrap max-[419px]:sr-only">{state === "ok" ? label.toLowerCase() : <>{label.toLowerCase()}<span className="max-lg:hidden">{tr("common.reason", { s: "", why: injury(d.wembanyama.motif) })}</span></>}</span></p>
+          </div>
+          <span aria-hidden="true" className="barcode h-8 w-11 shrink-0 max-lg:hidden" />
+        </motion.div>
         <div ref={box} className="relative shrink-0">
           <button className="btn w-11 px-0" aria-label={tr("ticket.add")} aria-expanded={menu} onClick={() => setMenu(!menu)}><CalendarPlus size={18} aria-hidden="true" /></button>
           {menu && (

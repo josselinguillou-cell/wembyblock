@@ -410,6 +410,7 @@
     "data": "Dados pessoais",
     "data1": "O site não pede nenhuma informação, não cria contas e não usa medição de audiência nem publicidade. Se você escolher um idioma, essa escolha fica guardada por um ano em um cookie que só serve para isso. Os jogadores que você marca como “Fora” ficam salvos apenas no seu navegador; apagar os dados do site os remove. O provedor de hospedagem pode conservar registros técnicos, incluindo o endereço IP, para operar e proteger o serviço.",
     "data2": "Abrir um vídeo do YouTube o carrega a partir do Google, que recebe seu endereço IP e pode guardar informações no seu navegador. Nada é carregado enquanto você não abrir um vídeo. Para escolher um vídeo disponível onde você está, o site usa o país deduzido do seu endereço IP e o idioma do seu navegador; não guarda nenhum dos dois.",
+    "data3": "Os retratos dos jogadores são carregados dos servidores da NBA (cdn.nba.com), que recebem seu endereço IP.",
     "brands": "Dados esportivos e marcas",
     "brands1": "As estatísticas vêm de fontes de terceiros citadas no rodapé da página inicial e são fornecidas sem garantia. As probabilidades são estimativas, não conselhos de aposta. Este site é independente: não é afiliado nem aprovado pela NBA, pelo San Antonio Spurs, por Victor Wembanyama ou pela BALLDONTLIE. Os nomes citados pertencem aos seus titulares."
   },

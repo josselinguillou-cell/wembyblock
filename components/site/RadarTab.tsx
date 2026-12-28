@@ -1,6 +1,6 @@
 "use client";
 import { RotateCcw } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { calculateBlockProbability } from "@/lib/calculateBlockProbability";
 import { key, sum } from "@/lib/format";
 import { projectMinutes } from "@/lib/projectMinutes";
@@ -9,11 +9,19 @@ import type { ScheduleRow } from "@/lib/types";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
 import { DOT } from "./TicketBar";
-import { Bar, Segmented, ShareButton, Title } from "./ui";
+import { Bar, Portrait, Segmented, ShareButton, Tilt, Title } from "./ui";
 
 const PRESETS = [[0, "Out"], [22, "Limit"], [32, "Standard"], [38, "Big"]] as const;
 const STORE = "wemby-forfaits";
 type Marks = Record<string, Record<string, boolean>>;
+
+/** Ondes autour du portrait ; plus Wembanyama joue, plus elles s'enchaînent vite (de 0,5 à 2,5 fois le rythme de base) */
+function Sonar({ minutes, color }: { minutes: number; color: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  // updatePlaybackRate change la vitesse sans faire sauter l'animation en cours.
+  useEffect(() => { for (const a of ref.current!.getAnimations({ subtree: true })) a.updatePlaybackRate(0.5 + minutes / 20); }, [minutes]);
+  return <span ref={ref} aria-hidden="true" className={`pointer-events-none absolute inset-0 ${color}`}><i className="sonar" /><i className="sonar" /><i className="sonar" /></span>;
+}
 
 export function RadarTab() {
   const { tr, rich, num, pct: percent, day, local, dist, injury, pos } = useI18n(), { d, api } = useDash();
@@ -38,6 +46,7 @@ export function RadarTab() {
   if (!g) return <Title sub={tr("radar.noneSub")}>{tr("radar.none")}</Title>;
 
   const rows = roster.map((o) => { const off = o.state === "out" || !o.x.projectedMinutes, r = calculateBlockProbability(w, o.x, foul, d.model); return { ...o, off, r, pct: off ? 0 : Math.round(r.probability) }; });
+  const peak = Math.max(...rows.map((r) => r.pct));
   const starters = new Set(rows.filter((r) => !r.off).sort((a, b) => b.x.projectedMinutes - a.x.projectedMinutes).slice(0, 5).map((r) => r.x.id));
   const total = sum(rows.filter((r) => !r.off).map((r) => r.r.expectedBlocks)), three = 1 - Math.exp(-total) * (1 + total + (total * total) / 2);
   const me = health([d.wembanyama.statut, d.wembanyama.retour], g[0]), title = `Spurs ${g[2] ? "vs" : "@"} ${d.teams[g[1]]}`, changed = Object.keys(marks[g[0]] ?? {}).length;
@@ -72,12 +81,12 @@ export function RadarTab() {
         {rows.map(({ x, p, off, pct, r, state, auto, mark: m, never }) => {
           const hot = !off && pct > 60, diff = Math.round(x.projectedMinutes) - Math.round(p.projectedMinutes);
           return (
-            <li key={x.id} className={`card p-4 transition-colors duration-200 ${hot ? "border-rose/60" : "hover:border-dim"}`} data-tip={`${x.name}\n${tr("radar.tipClose", { d: dist(3, 0), n: num(x.paintFGA_per36, 1) })}${x.partEstimee ? ` ${tr("radar.tipEstimate")}` : ""}\n${tr("radar.tipFar", { n: num(x.otherFGA_per36, 1) })}\n${tr("radar.tipBlocks", { n: x.h2hBlocks || tr("radar.tipNone") })}\n${tr("radar.tipShared", { n: Math.round(r.overlapMinutes) })}`}>
-              <div className={`flex items-start justify-between gap-3 ${off ? "opacity-45" : ""}`}><div className="min-w-0"><h3 className="truncate font-sans text-base font-semibold normal-case">{x.name}</h3><p className="text-[13px] text-mut">{pos(x.pos)}{off ? "" : <>{starters.has(x.id) && ` · ${tr("radar.starter")}`} · {tr("common.minutes", { n: Math.round(x.projectedMinutes) })}{diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}</>}</p></div><span className={`num text-3xl leading-none font-medium ${hot ? "alerte text-rose" : ""}`}>{off ? "–" : percent(pct)}</span></div>
+            <li key={x.id}><Tilt className={`h-full p-4 ${hot ? "border-rose/60! shadow-[0_0_30px_-8px_#EF426F]" : ""}`} data-tip={`${x.name}\n${tr("radar.tipClose", { d: dist(3, 0), n: num(x.paintFGA_per36, 1) })}${x.partEstimee ? ` ${tr("radar.tipEstimate")}` : ""}\n${tr("radar.tipFar", { n: num(x.otherFGA_per36, 1) })}\n${tr("radar.tipBlocks", { n: x.h2hBlocks || tr("radar.tipNone") })}\n${tr("radar.tipShared", { n: Math.round(r.overlapMinutes) })}`}>
+              <div className={`flex items-start justify-between gap-3 ${off ? "opacity-45" : ""}`}><div className="flex min-w-0 items-center gap-3"><span className="relative shrink-0">{!off && w > 0 && (hot || pct === peak) && <Sonar minutes={w} color={hot ? "text-rose" : "text-teal"} />}<span className="relative block"><Portrait name={x.name} size={46} /></span></span><div className="min-w-0"><h3 className="truncate font-sans text-base font-semibold normal-case">{x.name}</h3><p className="text-[13px] text-mut">{pos(x.pos)}{off ? "" : <>{starters.has(x.id) && ` · ${tr("radar.starter")}`} · {tr("common.minutes", { n: Math.round(x.projectedMinutes) })}{diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}</>}</p></div></div><span className={`num text-3xl leading-none font-medium ${hot ? "alerte text-rose" : ""}`}>{off ? "–" : percent(pct)}</span></div>
               <Bar pct={pct} color={hot ? "#EF426F" : pct >= 35 ? "#00B2A9" : "#7F8C99"} className={`my-3 ${hot ? "alerte" : ""}`} />
               <div className="flex min-h-8 items-center justify-between gap-2 text-[13px] text-mut"><span>{state === "out" ? (m ? tr("radar.outByYou") : tr("radar.absent", { why: injury(p.blessure?.[2]) })) : !x.projectedMinutes ? tr("radar.noMinutes") : <>{rich("radar.expected", { n: num(r.expectedBlocks, 2) }, { n: (t) => <span className="num text-ink">{t}</span> })}{state === "q" ? tr("radar.unsure", { why: injury(p.blessure?.[2]) }) : never ? tr("radar.never") : ""}</>}</span>
                 {p.projectedMinutes > 0 && <label className="flex min-h-8 shrink-0 cursor-pointer items-center gap-2">{tr("health.out")}<input type="checkbox" className="size-4.5 accent-teal" checked={state === "out"} onChange={(e) => mark(x.id, auto, e.target.checked)} aria-label={tr("radar.outAria", { name: x.name })} /></label>}</div>
-            </li>
+            </Tilt></li>
           );
         })}
       </ul>

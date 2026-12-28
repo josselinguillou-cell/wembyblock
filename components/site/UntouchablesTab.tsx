@@ -7,7 +7,7 @@ import { span } from "@/lib/stats";
 import type { Untouchable } from "@/lib/types";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
-import { Segmented, Select, Title } from "./ui";
+import { Portrait, Segmented, Select, Title } from "./ui";
 
 const POS = ["PG", "SG", "SF", "PF", "C"];
 const badge = (u: Untouchable, tr: I18n["tr"]) => (u.statut === "S" ? ["border-teal text-ink", tr("unt.survivor", { games: tr("common.games", { n: u.matchs }) })] : u.statut === "J" ? ["border-dim text-mut", tr("unt.notMet")] : u.m26 ? ["border-teal text-ink", tr("unt.met", { games: tr("common.games", { n: u.m26 }) })] : ["border-dim text-mut", tr("unt.unsure")]);
@@ -38,7 +38,7 @@ export function UntouchablesTab() {
         {list.length > 0 && (
           <table className="mt-2 w-full text-[15px]"><thead className="text-[13px] text-mut"><tr><th className="py-2 text-left font-medium">{tr("common.player")}</th>{(["colGames", "colMin", "colShots", "colPaint"] as const).map((h, i) => <th key={h} className={`py-2 pl-2 text-right font-medium ${i ? "" : "max-[359px]:hidden"}`}>{tr(`unt.${h}`)}</th>)}</tr></thead>
             <tbody>{list.slice(0, limit).map((u) => { const [c, l] = badge(u, tr); return (
-              <tr key={u.nom} className="border-t border-line transition-colors duration-200 hover:bg-line/40"><td className="py-2.5"><span className="font-medium">{u.nom}</span><span className="block text-[13px] text-mut">{posOf(u.poste)} · {u.equipe || tr("unt.noTeamLow")}</span><span className={`mt-1 inline-block rounded border px-1.5 text-xs leading-5 whitespace-nowrap ${c}`}>{l}</span></td>
+              <tr key={u.nom} className="border-t border-line transition-colors duration-200 hover:bg-line/40"><td className="py-2.5"><span className="flex items-center gap-3"><span className="max-[419px]:hidden"><Portrait name={u.nom} size={44} /></span><span className="min-w-0"><span className="font-medium">{u.nom}</span><span className="block text-[13px] text-mut">{posOf(u.poste)} · {u.equipe || tr("unt.noTeamLow")}</span><span className={`mt-1 inline-block rounded border px-1.5 text-xs leading-5 whitespace-nowrap ${c}`}>{l}</span></span></span></td>
                 {[u.matchs, Math.round(u.minutes), u.tirs, u.raquette].map((n, i) => <td key={i} className={`num pl-2 text-right ${i ? "" : "max-[359px]:hidden"}`}>{u.statut === "S" ? num(n) : "–"}</td>)}</tr>); })}</tbody></table>
         )}
       </div>

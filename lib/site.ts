@@ -16,8 +16,8 @@ export const site = {
     /** Lien vers le play-by-play officiel. Masqué par défaut : NBA.com n'accepte ces liens qu'avec son accord. */
     nba: process.env.NEXT_PUBLIC_NBA_LINKS === "1",
   },
-  /** Adresse de vos portraits sous licence, ex. "/portraits/{slug}.webp" (chet-holmgren). Vide : initiales. */
-  portraits: process.env.NEXT_PUBLIC_PORTRAITS ?? "",
+  /** Portraits : {id} est l'identifiant NBA (lib/nbaIds.json), {slug} le nom (chet-holmgren). NEXT_PUBLIC_PORTRAITS=0 : initiales. */
+  portraits: process.env.NEXT_PUBLIC_PORTRAITS === "0" ? "" : process.env.NEXT_PUBLIC_PORTRAITS || "https://cdn.nba.com/headshots/nba/latest/260x190/{id}.png",
 
   /** Mentions légales */
   editor: {

@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#090B0E", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#07090C", colorScheme: "dark" };
 
 export default async function RootLayout({ children, params }: Props & { children: React.ReactNode }) {
   const { lang } = await params;

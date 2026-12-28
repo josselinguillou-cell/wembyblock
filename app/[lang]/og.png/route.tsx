@@ -22,7 +22,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ lang: stri
   const [bold, regular, cjk] = await Promise.all([font("oswald-700.ttf"), font("oswald-400.ttf"), lang === "zh" || lang === "ja" ? font(`og-${lang}.otf`) : null]);
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#090B0E", color: "#F8FAFC", padding: "52px 64px", fontFamily: "Oswald, Noto Sans CJK", position: "relative" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#07090C", color: "#F8FAFC", padding: "52px 64px", fontFamily: "Oswald, Noto Sans CJK", position: "relative" }}>
         {["#00B2A9", "#EF426F", "#FF8200"].map((c, i) => (
           <div key={c} style={{ position: "absolute", left: 900, top: 120 + i * 34, width: 520, height: 11, background: c, transform: "rotate(-32deg)" }} />
         ))}
