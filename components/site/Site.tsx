@@ -52,7 +52,7 @@ export function Site({ data: d, error, summary, api, config }: { data: WembyData
     <MotionConfig reducedMotion="user">
       <TicketBar d={s.ticket} api={api} save={save} onAbout={() => setAbout(true)} />
       <main>
-        <Hero s={s} portraits={config.portraits} ready={!!d} onTab={(t) => show(t, true)} onMilestone={milestone} />
+        <Hero s={s} portraits={config.portraits} photo={config.hero} ready={!!d} onTab={(t) => show(t, true)} onMilestone={milestone} />
         <section id="explorer" className="scroll-mt-16 border-t border-line" aria-label={tr("tabs.explore")}>
           <div className="sticky top-16 z-20 border-b border-line bg-bg/95 backdrop-blur-sm">
             <div role="tablist" aria-label={tr("tabs.label")} onKeyDown={keys} className="wrap grid grid-cols-5 lg:flex lg:gap-2">

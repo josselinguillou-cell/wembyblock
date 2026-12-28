@@ -99,6 +99,10 @@ Sans l'offre GOAT ni le robot Python, les listes « Joueurs contrés » et « Le
 
 Le site affiche les portraits officiels, chargés depuis `cdn.nba.com`. `lib/nbaIds.json` associe chaque nom à son identifiant NBA ; un joueur absent de ce fichier, ou une image manquante, laisse place aux initiales. Ces portraits appartiennent à la NBA ou à ses agences et leur reprise demande en principe leur accord : `NEXT_PUBLIC_PORTRAITS=0` les retire partout. Pour vos propres images, indiquez leur adresse dans la même variable, par exemple `/portraits/{slug}.webp` (`{slug}` devient `chet-holmgren`, `{id}` l'identifiant NBA).
 
+## Photo de l'accueil
+
+`public/images/wemby-hero.png` est posée au centre de l'accueil. Une image transparente garde ses couleurs ; une image à fond sombre est fondue dans la page (`lib/heroImage.ts` choisit à la compilation). Sans le fichier, l'accueil s'affiche sans joueur. Le cadrage suppose que le bout des doigts est à 7 % du haut de l'image : il tombe alors sur le repère 3,96 m.
+
 ## Régler le simulateur
 
 `model.calibration` vaut 0,95 dans `wemby_data.json`. Sur 181 matchs passés, le modèle sans ce coefficient prédisait 3,44 contres par match pour 3,46 constatés : à 0,95, le total projeté est donc environ 5 % trop bas. Mettez `1` pour l'annuler.

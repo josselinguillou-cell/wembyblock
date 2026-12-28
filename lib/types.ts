@@ -123,7 +123,10 @@ export interface Summary {
 }
 export type Ticket = Pick<WembyData, "schedule" | "teams" | "wembanyama">;
 
+export interface HeroImage { src: string; width: number; height: number; cutout: boolean }
 export interface SiteConfig {
+  /** Photo de l’accueil ; null si le fichier n’est pas fourni */
+  hero: HeroImage | null;
   /** Lecteur YouTube dans le tiroir ; sinon simple lien */
   iframe: boolean;
   /** Lien vers le play-by-play NBA.com */
