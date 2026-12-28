@@ -408,7 +408,7 @@ def merge(data: dict, season: int, log: list[dict], detail: dict[str, list[dict]
     for p in data["leagueProfiles"]:
         p["h2hBlocks"] = totals.get(key(p["name"]), 0)
     data["quarters2026"] = [0, 0, 0, 0]
-    data["affrontes"] = len(totals) + sum(u["statut"] == "S" for u in data["untouchables"])
+    data["affrontes"] = len(totals) + sum(u["statut"] != "J" for u in data["untouchables"])
 
     s = lambda k: sum(g[k] for g in log)  # noqa: E731
     line = {

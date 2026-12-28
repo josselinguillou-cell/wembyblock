@@ -147,7 +147,7 @@ Le site affiche les portraits officiels, chargés depuis `cdn.nba.com`. `lib/nba
 
 - Le script a été testé avec des réponses simulées d'après la documentation, pas avec la vraie API. Surveillez la première exécution, surtout le détail des contres (offre GOAT), dont le texte exact n'est pas documenté.
 - La part des tirs pris à moins de 3 m vient des saisons précédentes, ou du poste pour les nouveaux joueurs.
-- Les minutes communes sur le terrain s'arrêtent à 2025-26. Pour 2026-27, le site compte seulement les matchs joués par les deux joueurs.
+- Minutes et tirs face à Wembanyama en 2026-27 (« Les Intouchables ») : relevé manuel `scripts/presences_2026-27.txt`, à compléter après chaque match puis à importer avec `python scripts/import_presences.py scripts/presences_2026-27.txt`. Un joueur sans détail d'entrées et de sorties est estimé au prorata et marqué « ≈ ».
 - Le script est prévu pour la saison 2026-27. Le passage à 2027-28 demandera une petite adaptation du code (`meta.saison`, `meta.exclusions` et les champs `c2026` et `quarters2026`).
 
 ## Origine des données

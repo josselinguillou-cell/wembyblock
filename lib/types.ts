@@ -33,7 +33,7 @@ export interface Milestone { n: number; date: string; opponent: string; victimNa
 /** season : nom affiché partout, ex. "2026-27" ; annee : année de début, utilisée comme clé */
 export interface Season { season: string; annee: number; matchs: number; contres: number; pts: number; reb: number; ast: number; int: number; fg: number; tp: number }
 export interface Victim { id: number; nom: string; poste: "G" | "F" | "C"; equipe: string; conf: string; total: number; c2026: number }
-export interface Untouchable { nom: string; poste: string; equipe: string | null; statut: "S" | "J" | "A"; matchs: number; minutes: number; tirs: number; raquette: number; m26?: number }
+export interface Untouchable { nom: string; poste: string; equipe: string | null; statut: "S" | "J" | "A"; matchs: number; minutes: number; tirs: number; raquette: number; m26?: number; /** Saison en cours, à part des totaux ci-dessus ; estime : au prorata du temps de jeu */ saison?: { matchs: number; minutes: number; tirs: number; estime?: boolean } }
 interface DuelTotals { matchs: number; victoires: number; wemby: number[]; rival: number[]; contresSubis?: number }
 export interface Rival { nom: string; base: DuelTotals & { jusquA: number }; saison: (DuelTotals & { annee: number }) | null }
 export interface RaceLine { nom: string; parMatch?: number[]; jalons?: [number, number][] }
@@ -41,7 +41,7 @@ export interface RaceLine { nom: string; parMatch?: number[]; jalons?: [number, 
 export interface WembyData {
   updatedAt: string;
   leagueProfiles: LeagueProfile[];
-  meta: { currentSeasonBPG: number; maj: string; saison: number; dernierMatch: string; victimesAu: string; statsAu: string; releveBlessures: string; source: string; playoffs: { contres: number; record: number } };
+  meta: { currentSeasonBPG: number; maj: string; saison: number; dernierMatch: string; victimesAu: string; presencesAu: string; statsAu: string; releveBlessures: string; source: string; playoffs: { contres: number; record: number } };
   model: BlockModel & { minutes: MinutesModel };
   wembanyama: { minutes: number; statut: string; retour: string; motif: string };
   zones: string[];

@@ -369,7 +369,7 @@ export function build(prev, raw, now) {
     D.leagueProfiles.filter((p) => p.team === team && p.projectedMinutes && !(p.blessure?.[0] === "O" && p.blessure[1] > today)).slice(0, 5).forEach((p) => (p.starter = true));
 
   D.schedule = buildSchedule(prev.schedule, raw.games, now.getTime());
-  D.affrontes = D.untouchables.filter((u) => u.statut === "S").length + blocked.size;
+  D.affrontes = D.untouchables.filter((u) => u.statut !== "J").length + blocked.size;
   derive(D, prev);
   D.meta.source = "balldontlie";
   D.meta.maj = today;
