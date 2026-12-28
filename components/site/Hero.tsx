@@ -3,7 +3,6 @@ import { motion, type MotionValue, useMotionValue, useReducedMotion, useScroll, 
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import { useEffect } from "react";
-import { COURT } from "@/lib/court";
 import type { HeroImage, Summary } from "@/lib/types";
 import { useI18n } from "./i18n";
 import { EASE } from "./ui";
@@ -11,31 +10,31 @@ import { EASE } from "./ui";
 const GROUP: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.11, delayChildren: 0.15 } } };
 const ITEM: Variants = { hidden: { opacity: 0, y: 34 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 110, damping: 17 } } };
 
-/** Panneau d'aréna : chaque chiffre a sa tuile, qui bascule en place pendant que le rouleau tourne */
+/** Compteur à volets : une tuile sombre par chiffre, charnière au milieu et ergots sur les côtés. Cotes en unités de maquette (`.scene`). */
 function Odometer({ value }: { value: number }) {
   return (
-    <div className="big flex justify-center gap-[0.09em] text-[clamp(50px,min(8vw,7svh),100px)] max-sm:text-[64px] leading-none! font-bold!" style={{ perspective: 900 }}>
+    <div className="flex justify-center gap-[calc(9*var(--u))]" style={{ perspective: 900 }}>
       <span className="sr-only">{value}</span>
       {String(value).split("").map((c, i) => (
-        <motion.span key={i} aria-hidden="true" className="led relative block overflow-hidden rounded-[0.09em] border border-white/20 px-[0.13em] py-[0.07em]" initial={{ rotateX: -95, y: -40, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 130, damping: 11, delay: 0.35 + i * 0.13 }}>
-          <span className="block h-[1em] w-[0.5em] overflow-hidden text-center">
+        <motion.span key={i} aria-hidden="true" className="volet relative grid h-[calc(97*var(--u))] w-[calc(65*var(--u))] place-items-center overflow-hidden rounded-[calc(8*var(--u))] font-sans text-[calc(92*var(--u))] leading-none font-semibold tabular-nums" initial={{ rotateX: -95, y: -40, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 130, damping: 11, delay: 0.35 + i * 0.13 }}>
+          <span className="block h-[1em] w-full overflow-hidden text-center">
             {/* 22 chiffres : le ressort dépasse sa cible avant de se caler */}
             <motion.span className="block" initial={{ y: "0em" }} animate={{ y: `${-(+c + 10)}em` }} transition={{ type: "spring", stiffness: 34, damping: 8.5, mass: 1.1, delay: 0.45 + i * 0.2 }}>
-              {Array.from({ length: 22 }, (_, n) => <span key={n} className="block h-[1em] leading-none">{n % 10}</span>)}
+              {Array.from({ length: 22 }, (_, n) => <span key={n} className="block h-[1em] bg-linear-to-b from-[#f7f7f7] to-[#c6c8ca] bg-clip-text leading-none text-transparent">{n % 10}</span>)}
             </motion.span>
           </span>
-          {/* Reflet du verre et charnière */}
-          <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-white/14 to-white/2" />
-          <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-px bg-black/70 shadow-[0_1px_0_#ffffff1a]" />
+          <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-transparent to-black/20" />
+          <span className="absolute inset-x-0 top-1/2 h-[max(1.5px,calc(1.6*var(--u)))] -translate-y-1/2 bg-[#0c0c0d] shadow-[0_1px_0_#ffffff1f]" />
+          {["left-0 rounded-r-[2px]", "right-0 rounded-l-[2px]"].map((side) => <span key={side} className={`absolute top-1/2 h-[calc(16*var(--u))] w-[calc(5*var(--u))] -translate-y-1/2 border border-black bg-linear-to-b from-[#5a5b5d] to-[#232425] ${side}`} />)}
         </motion.span>
       ))}
     </div>
   );
 }
 
-/** Zone du panneau et du joueur, centrée sur le texte : sur téléphone, la règle décale tout vers la droite */
+/** Zone du joueur, centrée sur le texte : sur téléphone, la règle décale tout vers la droite */
 const STAGE = "right-4 left-18 sm:inset-x-0";
-/** Cadre vertical commun à la règle, au panneau et au joueur : 0 m en bas, 4 m en haut */
+/** Cadre vertical de la règle : 0 m en bas, 4 m en haut */
 const FRAME = "top-[max(36px,6.5%)] bottom-9 max-sm:top-10 max-sm:bottom-auto max-sm:h-[570px]";
 const RULE = 4, RIM = 3.05, REACH = 3.96;
 /** Règle de 0 à 4 m (13 pieds en anglais) ; la jauge monte jusqu'à l'atteinte de Wembanyama */
@@ -72,8 +71,8 @@ function LaserRule() {
   );
 }
 
-/* Parallaxe : le panneau bouge peu, les rubans davantage, le joueur le plus (en pixels, souris d'un bord à l'autre) */
-const DEPTH = { board: 10, ribbons: 34, player: 78 };
+/* Parallaxe : le terrain bouge peu, les rubans davantage, le joueur le plus (en pixels, souris d'un bord à l'autre) */
+const DEPTH = { court: 10, ribbons: 34, player: 40 };
 const RIBBONS = [["0,178,169", 0.1], ["239,66,111", 0.15], ["255,130,0", 0.2]] as const;
 function Ribbon({ i, scroll }: { i: number; scroll: MotionValue<number> }) {
   const [rgb, drift] = RIBBONS[i], x = useTransform(scroll, (v) => v * drift);
@@ -89,35 +88,31 @@ function Ribbon({ i, scroll }: { i: number; scroll: MotionValue<number> }) {
 
 const draw = (delay: number) => ({ initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 2.4, delay, ease: "easeInOut" as const } });
 
-/** Tracés d'architecte : terrain vu de dessus */
-const Blueprint = () => (
-  <svg viewBox="0 0 1400 720" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" fill="none" stroke="#C4CED4" strokeOpacity=".13" strokeWidth="1.3">
-    <motion.path d={COURT} transform="matrix(0 1.2 1.2 0 112 370)" {...draw(0.1)} />
-    <motion.path d={COURT} transform="matrix(0 1.2 -1.2 0 1288 370)" {...draw(0.1)} />
-  </svg>
-);
-
 /**
- * Panneau NBA de face, à l'échelle de la règle : 1 unité = 1 cm et la hauteur du dessin vaut 4 m.
- * Panneau de 183 × 107 cm, arceau de 46 cm à 305 cm du sol, donc à y = 95.
- * Vu légèrement de côté, comme sur la photo du match : arceau 7 cm à gauche de l'axe du panneau, scène décalée de 28 cm pour rester centrée.
+ * Demi-terrain vu de dessus, relevé sur la maquette (1 unité = 1 px de la maquette, ligne de fond à gauche).
+ * Chaque moitié est calée sur son bord de page ; celle de droite est le miroir de celle de gauche.
  */
-const Board = () => (
-  <svg viewBox="-122 0 300 400" className="absolute left-1/2 h-full w-auto max-w-none -translate-x-1/2 overflow-visible opacity-[0.16]" fill="none" stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" strokeLinecap="round">
-    <rect x="-91.5" y="3" width="183" height="107" rx="3" fill="#00B2A9" fillOpacity=".22" stroke="none" />
-    <motion.path d="M-88.5 3H88.5A3 3 0 0 1 91.5 6V107A3 3 0 0 1 88.5 110H-88.5A3 3 0 0 1 -91.5 107V6A3 3 0 0 1 -88.5 3ZM-86 8.5H86V104.5H-86ZM-30.5 44H30.5V89H-30.5ZM-27.5 47H27.5V86H-27.5Z" {...draw(0.3)} />
-    <motion.path d="M-86 8.5L-30.5 44M86 8.5L30.5 44M-91.5 78H-95V114H-60M91.5 78H95V114H60" stroke="#00B2A9" strokeWidth="1.6" {...draw(0.6)} />
-    <motion.path d="M-23 95A23 4.6 0 0 0 23 95A23 4.6 0 0 0 -23 95M-8 89V93H8V89" transform="translate(-7 0)" stroke="#7FF5EE" strokeWidth="2.6" {...draw(0.5)} />
-    <motion.path d="M-23 96L-12 136M-12 98.9L-3 138M0 99.6L6 138M12 98.9L12 136M23 96L12 136M12 98.9L-3 138M0 99.6L-12 136M-12 98.9L-12 136M23 96L6 138M-23 96L-3 138M-12 136L-3 138H6L12 136" transform="translate(-7 0)" strokeWidth=".9" {...draw(0.8)} />
+const HALF = [
+  "M175.7 108H45.7V597H175.7A253.8 253.8 0 0 0 175.7 108", // ligne de fond et ligne à 3 points
+  "M45.7 271H266.3V442H45.7M45.7 232H55M45.7 473.5H55", // raquette et repères de la ligne de fond
+  "M252 289A63.7 63.7 0 0 1 266.3 287.3A63.7 63.7 0 0 1 266.3 414.7A63.7 63.7 0 0 1 252 413", // cercle des lancers, côté plein
+  "M115.7 271V262M127.7 271V262M165.3 271V262M203 271V262M115.7 442V451M127.7 442V451M165.3 442V451M203 442V451M201 299.5V308M201 394.5V403", // repères de placement
+  "M82 309.7H89A41.3 41.3 0 0 1 89 392.3H82M79.5 321V381M79.5 351H86.3", // zone sans charge et planche
+  "M86.3 351A10 10 0 0 1 106.3 351A10 10 0 0 1 86.3 351", // arceau
+];
+const HalfCourt = ({ side }: { side: "left" | "right" }) => (
+  <svg viewBox="0 0 400 680" className={`terrain absolute ${side === "left" ? "left-0" : "right-0 -scale-x-100"}`} fill="none" stroke="#C4CED4" strokeOpacity=".24" strokeWidth="1.5">
+    {HALF.map((d, i) => <motion.path key={d} d={d} {...draw(0.1 + i * 0.12)} />)}
+    <motion.path d="M241 292.6A63.7 63.7 0 0 0 241 409.4" strokeDasharray="10 9.4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 1.6 }} />
   </svg>
 );
 
-/** Photo : taille et place mesurées sur la photo du match, par rapport au panneau et à l'arceau. Le bas s'efface sous le titre. Un fond sombre disparaît dans la page ; un détourage garde ses vraies couleurs. */
+/** Photo : la tête reste devant la première ligne du titre, le buste passe derrière la seconde (voir `.joueur`). Le bas s'efface sous le compteur. */
 function Player({ photo, x, y }: { photo: HeroImage; x: MotionValue<number>; y: MotionValue<number> }) {
   return (
-    <motion.div className="absolute top-0 left-1/2 h-[87.3%]" style={{ x, y }}>
+    <motion.div className="joueur absolute left-1/2" style={{ x, y }}>
       <motion.div className="h-full drop-shadow-[0_0_1px_#ffffff80] drop-shadow-[0_0_26px_#00B2A966]" initial={{ y: 150, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 70, damping: 13, delay: 0.35 }}>
-        <Image src={photo.src} width={photo.width} height={photo.height} alt="Victor Wembanyama" preload sizes="80vh" className="h-full w-auto max-w-none -translate-x-[42.8%] [mask-image:linear-gradient(to_bottom,black_72%,transparent_100%)]" />
+        <Image src={photo.src} width={photo.width} height={photo.height} alt="Victor Wembanyama" preload sizes="80vh" className="h-full w-auto max-w-none -translate-x-[46%] [mask-image:linear-gradient(to_bottom,black_66%,transparent_98%)]" />
       </motion.div>
     </motion.div>
   );
@@ -128,9 +123,9 @@ export function Hero({ s, photo, onScroll }: { s: Summary; photo: HeroImage | nu
   const mx = useMotionValue(0), my = useMotionValue(0), top = useMotionValue(0), { scrollY } = useScroll();
   const x = useSpring(mx, { stiffness: 60, damping: 18 }), y = useSpring(my, { stiffness: 60, damping: 18 }), scroll = useSpring(top, { stiffness: 120, damping: 28 });
   // Au défilement, chaque plan s'éloigne aussi à sa propre vitesse.
-  const bx = useTransform(x, (v) => v * DEPTH.board), by = useTransform(() => y.get() * DEPTH.board * 0.5 + scroll.get() * 0.12);
+  const bx = useTransform(x, (v) => v * DEPTH.court), by = useTransform(() => y.get() * DEPTH.court * 0.5 + scroll.get() * 0.12);
   const rx = useTransform(x, (v) => v * DEPTH.ribbons), ry = useTransform(() => y.get() * DEPTH.ribbons * 0.6 + scroll.get() * 0.05);
-  const px = useTransform(x, (v) => v * DEPTH.player), py = useTransform(() => y.get() * DEPTH.player * 0.4 - scroll.get() * 0.1);
+  const px = useTransform(x, (v) => v * DEPTH.player), py = useTransform(() => y.get() * DEPTH.player * 0.2 - scroll.get() * 0.1);
   useEffect(() => {
     if (still) return;
     const off = scrollY.on("change", (v) => top.set(Math.min(v, 1200)));
@@ -141,33 +136,31 @@ export function Hero({ s, photo, onScroll }: { s: Summary; photo: HeroImage | nu
   }, [still, mx, my, top, scrollY]);
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-65px)] flex-col overflow-hidden bg-bg" aria-labelledby="titre">
-      <div className="pointer-events-none absolute inset-0 -z-10">
+    <section className="scene relative isolate overflow-hidden bg-bg" aria-labelledby="titre">
+      <div className="pointer-events-none absolute inset-0 -z-30">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_-8%,#00B2A94d,transparent_70%),radial-gradient(ellipse_40%_45%_at_0%_100%,#EF426F1f,transparent)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] bg-size-[56px_56px] opacity-[0.04]" />
-        {/* Plan arrière. Même cadre vertical que la règle : l'arceau tombe sur le repère 3,05 m. */}
-        <motion.div aria-hidden="true" className="absolute inset-0" style={{ x: bx, y: by }}><Blueprint /></motion.div>
-        <span aria-hidden="true" className={`absolute right-[calc(50%+11svh)] left-36 max-lg:hidden ${FRAME}`}><i className="absolute inset-x-0 border-t border-dashed border-ink/25" style={{ bottom: `${(RIM / RULE) * 100}%` }} /></span>
-        <motion.div aria-hidden="true" className={`absolute ${FRAME} ${STAGE}`} style={{ x: bx, y: by }}><Board /></motion.div>
-        {/* Plan intermédiaire : « screen » laisse voir les tracés du panneau à travers les rubans */}
+        <div className="absolute inset-0 bg-[linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] bg-size-[56px_56px] opacity-[0.05]" />
+        {/* Plan arrière */}
+        <motion.div aria-hidden="true" className="absolute inset-0" style={{ x: bx, y: by }}><HalfCourt side="left" /><HalfCourt side="right" /></motion.div>
+        {/* Plan intermédiaire : « screen » laisse voir le terrain à travers les rubans */}
         <motion.div aria-hidden="true" className="absolute inset-0 mix-blend-screen" style={{ x: rx, y: ry }}><div className="absolute top-[42%] left-1/2 grid w-[200vmax] -translate-1/2 rotate-[24deg] gap-[clamp(6px,0.9vw,14px)]">{RIBBONS.map((_, i) => <Ribbon key={i} i={i} scroll={scroll} />)}</div></motion.div>
-        {/* Plan avant */}
-        {photo && <div className={`absolute ${FRAME} ${STAGE} ${photo.cutout ? "" : "mix-blend-lighten"}`}><Player photo={photo} x={px} y={py} /></div>}
-        {/* Assombrit la zone de lecture, puis le bas de l'écran */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_44%_26%_at_50%_84%,#07090ce6,#07090c99_60%,transparent)] max-sm:bg-[linear-gradient(transparent_30%,#07090ccc_60%)]" />
+      </div>
+      {/* Plan avant : entre les deux lignes du titre */}
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        {photo && <div className={`absolute inset-y-0 ${STAGE} ${photo.cutout ? "" : "mix-blend-lighten"}`}><Player photo={photo} x={px} y={py} /></div>}
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-bg via-bg/75 to-transparent" />
       </div>
       <LaserRule />
-      <motion.div className="mx-auto flex w-full max-w-[1440px] grow flex-col items-center justify-end gap-3.5 pt-[290px] sm:pt-[clamp(262px,38.5svh,460px)] pr-4 pb-4 pl-18 lg:pb-[clamp(6px,1.2svh,20px)] text-center sm:px-24 lg:gap-[clamp(5px,1svh,20px)] lg:px-32" variants={GROUP} initial="hidden" animate="show">
-        <h1 id="titre" className="text-[clamp(46px,min(8vw,8.4svh),112px)] leading-[0.98]! font-bold tracking-[-0.01em] whitespace-nowrap drop-shadow-[0_6px_18px_#07090c]">
-          {["Wemby //", "No-fly zone"].map((l, i) => <motion.span key={l} className="block" variants={ITEM}><span className="inline-block -skew-x-8 bg-linear-to-b from-white from-35% to-[#aeb9c6] bg-clip-text px-[0.08em] text-transparent">{l}</span>{!i && " "}</motion.span>)}
+      <motion.div className={`absolute inset-y-0 text-center ${STAGE}`} variants={GROUP} initial="hidden" animate="show">
+        <h1 id="titre" className="titre absolute inset-x-0 font-[640] whitespace-nowrap text-white">
+          {["Wemby //", "No-fly zone"].map((l, i) => <motion.span key={l} className={`block ${i ? "" : "relative -z-20"}`} variants={ITEM}>{l}{!i && " "}</motion.span>)}
         </h1>
-        <motion.div variants={ITEM}>
+        <motion.div className="compteur absolute inset-x-0" variants={ITEM}>
           <Odometer value={s.total} />
           {/* La marge gauche compense l'espacement qui suit la dernière lettre : le mot reste centré. */}
-          <p className="mt-3 pl-[0.35em] text-[15px] font-medium tracking-[0.35em] uppercase [text-shadow:0_1px_8px_#07090c]">{tr("hero.blocks")}</p>
+          <p className="mt-[calc(10*var(--u))] pl-[0.35em] text-[15px] font-medium tracking-[0.35em] uppercase [text-shadow:0_1px_8px_#07090c]">{tr("hero.blocks")}</p>
         </motion.div>
-        <motion.div variants={ITEM}>
+        <motion.div className="absolute inset-x-0 bottom-4 flex justify-center" variants={ITEM}>
           <button aria-label={tr("hero.scroll")} onClick={onScroll} className="grid size-11 place-items-center rounded-full text-ink/60 transition-colors duration-200 hover:text-ink">
             <motion.span aria-hidden="true" animate={{ y: [0, 6, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}><ChevronDown size={24} strokeWidth={1.5} /></motion.span>
           </button>
