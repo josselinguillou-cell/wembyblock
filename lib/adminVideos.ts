@@ -9,6 +9,11 @@ export interface Edit { sources: Record<Region, string | null>; times: Record<st
 /** Match affiché dans la liste ; blocks : contres réalisés, même quand leur détail n'est pas importé */
 export interface AdminGame { key: string; date: string; team: string; blocks: number }
 
+/** « NBA Extra - beIN SPORTS France » (@nbaextra-beinsports) ; @nbaExtra est une autre chaîne, sans lien avec beIN. */
+const NBA_EXTRA = "https://www.youtube.com/channel/UCcMGbm0EYWh1SZZ8MsM75tw/search";
+/** Recherche dans la chaîne. Ses titres (« Résumé : SPURS @ KNICKS, … ») ne portent pas la date du match : l'ajouter fausserait la recherche. */
+export const nbaExtraSearch = (team: string) => `${NBA_EXTRA}?${new URLSearchParams({ query: `Résumé Spurs ${team === "Philadelphia 76ers" ? "Sixers" : team.split(" ").at(-1)}` })}`;
+
 const ID = /^[\w-]{11}$/;
 /** Identifiant YouTube tiré d'un identifiant brut ou d'une adresse (watch, youtu.be, embed, shorts, live) ; sinon null */
 export function youtubeId(text: string): string | null {

@@ -1,12 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { adminPassword, clearFailures, createSession, recordFailure, samePassword, SESSION_S, tooMany, validSession } from "../lib/adminAuth.ts";
-import { changed, draftOf, readDraft, seconds, youtubeId } from "../lib/adminVideos.ts";
+import { changed, draftOf, nbaExtraSearch, readDraft, seconds, youtubeId } from "../lib/adminVideos.ts";
 
 test("identifiant YouTube tiré d'une adresse", () => {
   const id = "jVzL9SO-Q7Q";
   for (const t of [id, ` ${id} `, `https://www.youtube.com/watch?v=${id}`, `https://youtube.com/watch?list=x&v=${id}&t=42s`, `youtube.com/watch?v=${id}`, `https://youtu.be/${id}?si=abc`, `https://m.youtube.com/shorts/${id}`, `https://www.youtube-nocookie.com/embed/${id}`, `https://www.youtube.com/live/${id}?feature=share`]) assert.equal(youtubeId(t), id, t);
   for (const t of ["", "abc", `${id}x`, `https://exemple.fr/watch?v=${id}`, `https://youtube.com.exemple.fr/watch?v=${id}`, "https://youtu.be/", "https://www.youtube.com/@NBA"]) assert.equal(youtubeId(t), null, t);
+});
+
+test("recherche du résumé sur NBA Extra", () => {
+  const words = (team) => { const u = new URL(nbaExtraSearch(team)); assert.equal(u.origin + u.pathname, "https://www.youtube.com/channel/UCcMGbm0EYWh1SZZ8MsM75tw/search"); return u.searchParams.get("query"); };
+  assert.equal(words("New York Knicks"), "Résumé Spurs Knicks");
+  assert.equal(words("Portland Trail Blazers"), "Résumé Spurs Blazers");
+  assert.equal(words("Philadelphia 76ers"), "Résumé Spurs Sixers");
 });
 
 test("temps saisi", () => {

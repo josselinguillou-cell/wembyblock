@@ -1,5 +1,5 @@
 "use client";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { youtubeId } from "@/lib/adminVideos";
 
@@ -29,12 +29,15 @@ function Preview({ id }: { id: string }) {
   );
 }
 
-export function SourceField({ region, name, value, stale, onChange }: { region: string; name: string; value: string; stale: boolean; onChange: (v: string) => void }) {
+export function SourceField({ region, name, value, stale, search, onChange }: { region: string; name: string; value: string; stale: boolean; search?: { label: string; url: string; hint: string }; onChange: (v: string) => void }) {
   const id = youtubeId(value), bad = !!value.trim() && !id;
   return (
     <div className="rounded-lg border border-line p-3">
       <label htmlFor={`source-${region}`} className="flex items-baseline gap-2 text-sm"><b className="font-mono uppercase text-teal">{region}</b><span className="text-mut">{name}</span></label>
-      <input id={`source-${region}`} className={`field num mt-2 ${bad ? "border-rose!" : ""}`} placeholder="ID ou adresse YouTube" spellCheck={false} autoComplete="off" value={value} aria-invalid={bad} onChange={(e) => onChange(youtubeId(e.target.value) ?? e.target.value)} />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input id={`source-${region}`} className={`field num min-w-40 flex-1 ${bad ? "border-rose!" : ""}`} placeholder="ID ou adresse YouTube" spellCheck={false} autoComplete="off" value={value} aria-invalid={bad} onChange={(e) => onChange(youtubeId(e.target.value) ?? e.target.value)} />
+        {search && <a className="btn px-3! text-[13px]! whitespace-nowrap max-sm:flex-1" href={search.url} title={search.hint} target="_blank" rel="noopener noreferrer"><Search size={15} aria-hidden="true" />{search.label}</a>}
+      </div>
       {bad && <p className="mt-1.5 text-xs text-rose">Aucun identifiant YouTube reconnu.</p>}
       {stale && <p className="mt-1.5 text-xs text-orange">La vidéo a changé : vérifiez les départs {region.toUpperCase()} ci-dessous.</p>}
       {id && <Preview key={id} id={id} />}
