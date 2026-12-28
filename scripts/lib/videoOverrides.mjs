@@ -1,4 +1,6 @@
 // public/data/video_overrides.json : vidéo de chaque match et départ de chaque contre, par région.
+/** Seule clé qui n'est pas un match : date du dernier test de publication */
+export const TESTED = "lastTestedAt";
 export const REGIONS = ["fr", "en", "es", "pt", "zh", "ja"];
 const FOUND = { fr: "fr", en: "us_global", es: "es", pt: "br", zh: "asia", ja: "jp" };
 const perRegion = (f) => Object.fromEntries(REGIONS.map((r) => [r, f(r) ?? null]));
@@ -36,7 +38,7 @@ export function syncOverrides(data, old = {}) {
 export function applyEdits(overrides, edits) {
   const out = { ...overrides };
   for (const [key, edit] of Object.entries(edits)) {
-    if (!Object.hasOwn(out, key)) continue;
+    if (key === TESTED || !Object.hasOwn(out, key)) continue;
     const blocks = out[key].blocks.map((b) => {
       const t = Object.hasOwn(edit.times ?? {}, b.id) ? edit.times[b.id] : null;
       return t ? { ...b, defaultStartTime: t.default ?? null, startTimes: perRegion((r) => t[r]) } : b;
@@ -50,6 +52,7 @@ export function checkOverrides(o, data) {
   const problems = [], ok = (test, text) => { if (!test) problems.push(`video_overrides.json : ${text}`); };
   const games = new Set(data.games.map((g) => `${g[0]}-${g[1]}`)), same = (x) => x && Object.keys(x).length === REGIONS.length && REGIONS.every((r) => r in x), second = (t) => t === null || (Number.isInteger(t) && t >= 0);
   for (const [key, game] of Object.entries(o)) {
+    if (key === TESTED) { ok(typeof game === "string", `${TESTED} doit être une date`); continue; }
     ok(games.has(key), `${key} n'est pas un match joué par Wembanyama`);
     ok(same(game.sources), `${key} : sources doit contenir ${REGIONS.join(", ")}`);
     for (const [r, v] of Object.entries(game.sources ?? {})) ok(v === null || /^[\w-]{11}$/.test(v), `${key} : l'identifiant YouTube « ${v} » (${r}) doit avoir 11 caractères`);
@@ -66,6 +69,6 @@ export function checkOverrides(o, data) {
 /** Une ligne pour les sources et une par contre, pour une saisie facile */
 export function stringifyOverrides(o) {
   const line = (x) => (x && typeof x === "object" ? `{ ${Object.entries(x).map(([k, v]) => `${JSON.stringify(k)}: ${line(v)}`).join(", ")} }` : JSON.stringify(x));
-  const games = Object.entries(o).map(([key, g]) => `  ${JSON.stringify(key)}: {\n    "sources": ${line(g.sources)},\n    "blocks": [${g.blocks.length ? `\n${g.blocks.map((b) => `      ${line(b)}`).join(",\n")}\n    ` : ""}]\n  }`);
+  const games = Object.entries(o).map(([key, g]) => typeof g === "string" ? `  ${JSON.stringify(key)}: ${JSON.stringify(g)}` : `  ${JSON.stringify(key)}: {\n    "sources": ${line(g.sources)},\n    "blocks": [${g.blocks.length ? `\n${g.blocks.map((b) => `      ${line(b)}`).join(",\n")}\n    ` : ""}]\n  }`);
   return `{\n${games.join(",\n")}\n}\n`;
 }

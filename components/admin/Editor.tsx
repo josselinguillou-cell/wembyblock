@@ -1,5 +1,5 @@
 "use client";
-import { Download, LogOut, Play, Undo2, Upload } from "lucide-react";
+import { Download, FlaskConical, LogOut, Play, Undo2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { type AdminGame, changed, clockText, type Draft, draftOf, type Edit, readDraft, seconds, type Slot, youtubeId } from "@/lib/adminVideos";
 import { REGIONS, type VideoOverrides } from "@/lib/videoSources";
@@ -72,17 +72,18 @@ export function Editor() {
     if (wrong) { setPicked(wrong[0]); setNotice({ ok: false, text: `${wrong[0]} : une case en rouge est mal remplie.` }); return null; }
     return Object.fromEntries(read.map(([k, x]) => [k, x.edit]));
   };
-  const publish = async () => {
-    const edits = collect();
-    if (!edits) return;
+  const publish = async (test = false) => {
+    const edits = test ? null : collect();
+    if (!test && !edits) return;
     setBusy(true);
     setNotice(null);
     try {
-      const r = await fetch("/api/admin/save-videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edits }) });
+      const r = await fetch("/api/admin/save-videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(test ? { test } : { edits }) });
       if (r.status === 401) setExpired(true);
       else {
         const x = await r.json();
         if (!r.ok) setNotice({ ok: false, text: x.error });
+        else if (test) setNotice({ ok: true, text: "Test réussi : lecture et écriture sur GitHub. Aucune vidéo n'a changé.", url: x.commit });
         else {
           setData({ ...data, overrides: x.overrides });
           setDrafts({});
@@ -178,8 +179,9 @@ export function Editor() {
           <p role="status" className={`mr-auto text-sm whitespace-pre-line ${notice ? (notice.ok ? "text-teal" : "text-rose") : "text-mut"}`}>
             {notice ? <>{notice.text} {notice.url && <a className="underline" href={notice.url} target="_blank" rel="noopener noreferrer">Voir le commit</a>}</> : dirty.length ? `${dirty.length} match${dirty.length > 1 ? "s" : ""} modifié${dirty.length > 1 ? "s" : ""}, non publié${dirty.length > 1 ? "s" : ""}.` : "Aucune modification."}
           </p>
+          <button className="btn disabled:opacity-45" disabled={busy || !data.canSave} title="Crée un vrai commit qui ne change que la date du test" onClick={() => publish(true)}><FlaskConical size={16} aria-hidden="true" />Tester la publication</button>
           <button className="btn" onClick={exportJson}><Download size={16} aria-hidden="true" />Exporter le JSON</button>
-          <button className="btn btn-on disabled:opacity-45" disabled={busy || !dirty.length || !data.canSave} onClick={publish}><Upload size={16} aria-hidden="true" />{busy ? "Publication…" : "Enregistrer et Publier"}</button>
+          <button className="btn btn-on disabled:opacity-45" disabled={busy || !dirty.length || !data.canSave} onClick={() => publish()}><Upload size={16} aria-hidden="true" />{busy ? "Publication…" : "Enregistrer et Publier"}</button>
         </div>
       </div>
       {expired && <div className="fixed inset-0 z-20 grid place-items-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Reconnexion"><Login expired onDone={() => { setExpired(false); setNotice({ ok: true, text: "Reconnecté. Vous pouvez publier." }); }} /></div>}

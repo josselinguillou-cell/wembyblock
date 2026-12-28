@@ -48,6 +48,9 @@ test("synchronisation : rien de saisi n'est perdu", () => {
   assert.equal(again[key].blocks[1].defaultStartTime, 4);
   assert.deepEqual(JSON.parse(stringifyOverrides(again)), again);
   assert.deepEqual(checkOverrides(again, data), []);
+  const dated = { ...again, lastTestedAt: "2026-12-28T10:00:00.000Z" };
+  assert.deepEqual(JSON.parse(stringifyOverrides(syncOverrides(data, dated))), dated);
+  assert.deepEqual(checkOverrides(dated, data), []);
   again[key].sources.fr = "trop-court"; again[key].blocks[0].startTimes.fr = -5;
   assert.equal(checkOverrides(again, data).length, 2);
 });

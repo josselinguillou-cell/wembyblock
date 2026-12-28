@@ -5,7 +5,7 @@ import type { GameRow } from "@/lib/types";
 import type { VideoOverrides } from "@/lib/videoSources";
 import rawLocal from "@/public/data/video_overrides.json";
 import raw from "@/public/data/wemby_data.json";
-import { applyEdits, checkOverrides, stringifyOverrides } from "@/scripts/lib/videoOverrides.mjs";
+import { applyEdits, checkOverrides, stringifyOverrides, TESTED } from "@/scripts/lib/videoOverrides.mjs";
 
 const PATH = "public/data/video_overrides.json", MAX_BODY = 1_000_000;
 const teams: Record<string, string> = raw.teams, rows = raw.games as unknown as GameRow[], local = rawLocal as unknown as VideoOverrides;
@@ -13,10 +13,20 @@ const teams: Record<string, string> = raw.teams, rows = raw.games as unknown as 
 /** Erreur dont le texte peut être montré */
 class Shown extends Error { constructor(message: string, readonly status = 502) { super(message); } }
 
-function github() {
-  const token = process.env.GITHUB_TOKEN?.trim(), repo = process.env.GITHUB_REPO?.trim().replace(/^https:\/\/github\.com\//, "").replace(/(\.git|\/)$/, "");
-  if (!token || !repo) return null;
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Shown("GITHUB_REPO doit avoir la forme propriétaire/dépôt.", 503);
+/** Accepte propriétaire/dépôt, une adresse GitHub ou le dépôt seul : le propriétaire vient alors de Vercel, sinon du compte du jeton. */
+async function fullName(value: string, token: string) {
+  const repo = value.replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "").replace(/\.git$/, "");
+  if (/^[\w.-]+\/[\w.-]+$/.test(repo)) return repo;
+  if (!/^[\w.-]+$/.test(repo)) throw new Shown("GITHUB_REPO doit avoir la forme propriétaire/dépôt.", 503);
+  const owner = process.env.VERCEL_GIT_REPO_OWNER || (await fetch("https://api.github.com/user", { cache: "no-store", signal: AbortSignal.timeout(15_000), headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "User-Agent": "admin-videos" } }).then((r) => (r.ok ? r.json() : null)))?.login;
+  if (!owner) throw new Shown("Propriétaire du dépôt inconnu : écrivez GITHUB_REPO sous la forme propriétaire/dépôt.", 503);
+  return `${owner}/${repo}`;
+}
+
+async function github() {
+  const token = process.env.GITHUB_TOKEN?.trim(), value = process.env.GITHUB_REPO?.trim();
+  if (!token || !value) return null;
+  const repo = await fullName(value, token);
   const branch = process.env.GITHUB_BRANCH?.trim() || "main", url = `https://api.github.com/repos/${repo}/contents/${PATH}`;
   const call = async (init?: RequestInit) => {
     const r = await fetch(init ? url : `${url}?ref=${encodeURIComponent(branch)}`, { ...init, cache: "no-store", signal: AbortSignal.timeout(15_000), headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "admin-videos" } });
@@ -53,25 +63,38 @@ const guarded = (f: (request: NextRequest) => Promise<Response>) => async (reque
 export const GET = guarded(async () => {
   let overrides = local, warning = "";
   try {
-    const hub = github();
+    const hub = await github();
     if (hub) overrides = (await hub.read()).overrides;
     else warning = "GITHUB_TOKEN ou GITHUB_REPO manque sur le serveur : la publication est désactivée, l'export reste possible.";
   } catch (e) {
     warning = `${e instanceof Shown ? e.message : "GitHub ne répond pas."} La publication est désactivée, l'export reste possible.`;
   }
   const count = new Map(rows.map((g) => [`${g[0]}-${g[1]}`, g[2]]));
-  const games = Object.keys(overrides).sort().reverse().map((key): AdminGame => { const opponent = key.slice(11); return { key, date: key.slice(0, 10), team: teams[opponent] ?? opponent, blocks: count.get(key) ?? overrides[key].blocks.length }; });
+  const games = Object.keys(overrides).filter((k) => k !== TESTED).sort().reverse().map((key): AdminGame => { const opponent = key.slice(11); return { key, date: key.slice(0, 10), team: teams[opponent] ?? opponent, blocks: count.get(key) ?? overrides[key].blocks.length }; });
   return reply({ overrides, games, canSave: !warning, warning });
 });
+
+/** Vrai commit sans effet sur les vidéos : seule la date du test change dans le fichier. */
+async function testPublication() {
+  const hub = await github();
+  if (!hub) return reply({ error: "GITHUB_TOKEN ou GITHUB_REPO manque sur le serveur." }, 503);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { sha, overrides } = await hub.read(), commit = await hub.write(sha, { ...overrides, [TESTED]: new Date().toISOString() } as unknown as VideoOverrides, "Vidéos : test de publication");
+    if (commit) return reply({ overrides, commit });
+  }
+  return reply({ error: "Le fichier vient de changer sur GitHub. Réessayez." }, 409);
+}
 
 /** Enregistre les matchs modifiés dans un commit. Les autres matchs gardent leur version la plus récente sur GitHub. */
 export const POST = guarded(async (request) => {
   const text = await request.text();
   if (text.length > MAX_BODY) return reply({ error: "Envoi trop volumineux." }, 413);
-  let edits: Record<string, Edit>;
-  try { edits = JSON.parse(text).edits; } catch { return reply({ error: "Envoi illisible." }, 400); }
+  let body: { edits?: Record<string, Edit>; test?: boolean };
+  try { body = JSON.parse(text) ?? {}; } catch { return reply({ error: "Envoi illisible." }, 400); }
+  if (body.test === true) return testPublication();
+  const { edits } = body;
   if (!edits || typeof edits !== "object" || Array.isArray(edits) || Object.values(edits).some((e) => !e || typeof e !== "object")) return reply({ error: "Envoi illisible." }, 400);
-  const keys = Object.keys(edits), hub = github();
+  const keys = Object.keys(edits), hub = await github();
   if (!keys.length) return reply({ error: "Rien à enregistrer." }, 400);
   if (!hub) return reply({ error: "GITHUB_TOKEN ou GITHUB_REPO manque sur le serveur." }, 503);
   for (let attempt = 0; attempt < 3; attempt++) {

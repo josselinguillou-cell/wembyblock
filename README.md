@@ -80,9 +80,9 @@ Page privée, absente du menu et de `sitemap.xml`, et refusée aux moteurs de re
 |---|---|
 | `ADMIN_PASSWORD` | 12 caractères au moins, sinon la connexion est refusée. La changer ferme les sessions ouvertes, qui durent 12 heures. |
 | `GITHUB_TOKEN` | Jeton GitHub *fine-grained* limité à ce dépôt, avec le seul droit *Contents : Read and write*. |
-| `GITHUB_REPO` | `propriétaire/dépôt`. La branche est `main`, sauf si `GITHUB_BRANCH` en indique une autre. |
+| `GITHUB_REPO` | `propriétaire/dépôt`, ou le nom du dépôt seul. La branche est `main`, sauf si `GITHUB_BRANCH` en indique une autre. |
 
-« Enregistrer et Publier » relit le fichier sur GitHub, y reporte les seuls matchs modifiés, le contrôle, puis crée un commit ; Vercel redéploie. « Exporter le JSON » fonctionne sans jeton. En local, mettez ces variables dans `.env.local`.
+« Enregistrer et Publier » relit le fichier sur GitHub, y reporte les seuls matchs modifiés, le contrôle, puis crée un commit ; Vercel redéploie. « Tester la publication » crée un vrai commit qui ne change que `lastTestedAt`. « Exporter le JSON » fonctionne sans jeton. En local, mettez ces variables dans `.env.local`.
 
 ## Vidéothèque et robot Python
 
