@@ -69,16 +69,14 @@
     "joueurs": "Jugadores taponados",
     "intouchables": "Los Intocables",
     "radar": "Radar del próximo partido",
-    "terrain": "Pista y videoteca",
-    "top10": "Top 10"
+    "terrain": "Pista y videoteca"
   },
   "tabsShort": {
     "saisons": "Temp.",
     "joueurs": "Víctimas",
     "intouchables": "Intocab.",
     "radar": "Radar",
-    "terrain": "Pista",
-    "top10": "Top 10"
+    "terrain": "Pista"
   },
   "site": {
     "loading": "Cargando",
@@ -355,43 +353,6 @@
     "unreachable": "{site} no responde desde tu conexión.",
     "query": "Victor Wembanyama tapón {name} {date}",
     "queryGame": "San Antonio Spurs {team} resumen {date}"
-  },
-  "top10": {
-    "kicker": "Clasificación editorial",
-    "heading": "Top 10 Blocks <t>// Breakdown</t>",
-    "teaser": "Sus diez mejores tapones, del primero en la NBA al más emblemático, analizados uno a uno.",
-    "open": "Ver la clasificación",
-    "sub": "Diez tapones, del #10 al #1. Abre un análisis para revivir la jugada en un esquema animado.",
-    "why": "Por qué este tapón es legendario",
-    "analyse": "Ver el análisis",
-    "hide": "Cerrar el análisis",
-    "studio": "Análisis técnico",
-    "play": "Iniciar el análisis",
-    "replay": "Repetir el análisis",
-    "pause": "Pausa",
-    "resume": "Reanudar",
-    "slow": "Cámara lenta 0,25x",
-    "phaseShot": "Salida del tiro",
-    "phaseRun": "Carrera de cierre",
-    "phaseSpan": "Envergadura de {d}",
-    "phaseImpact": "Impacto",
-    "reach": "Altura del impacto",
-    "reaction": "Tiempo de reacción",
-    "speed": "Velocidad de cierre",
-    "leap": "Salto vertical",
-    "estimate": "Esquema reconstruido. El momento, el jugador y la posición del tiro vienen de los datos del partido. La carrera de Wembanyama y las cuatro medidas son estimaciones de la redacción, no registros oficiales.",
-    "soundOn": "Sonido activado",
-    "soundOff": "Sonido desactivado",
-    "voice": "Comentario de voz",
-    "noVoice": "No hay voz en español en este dispositivo",
-    "videoClip": "Ver la repetición real (-5 s)",
-    "videoRecap": "Ver el vídeo del partido",
-    "videoFind": "Buscar la repetición",
-    "diagram": "Esquema animado visto desde arriba: el tiro de {name}, la carrera de Wembanyama y el punto de impacto",
-    "wemby": "Wembanyama",
-    "rankOf": "Número {n}",
-    "voiceText": "Número {n}. {title}. Tapón a {name}. Según nuestras estimaciones, velocidad de cierre: {speed}. Tiempo de reacción: {reaction}. Altura del impacto: {reach}. Salto vertical: {leap}.",
-    "loadError": "No se pudo cargar la clasificación. Vuelve a cargar la página."
   },
   "share": {
     "button": "Compartir como imagen",

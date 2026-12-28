@@ -69,16 +69,14 @@
     "joueurs": "Jogadores bloqueados",
     "intouchables": "Os Intocáveis",
     "radar": "Radar do próximo jogo",
-    "terrain": "Quadra e videoteca",
-    "top10": "Top 10"
+    "terrain": "Quadra e videoteca"
   },
   "tabsShort": {
     "saisons": "Temp.",
     "joueurs": "Vítimas",
     "intouchables": "Intocáv.",
     "radar": "Radar",
-    "terrain": "Quadra",
-    "top10": "Top 10"
+    "terrain": "Quadra"
   },
   "site": {
     "loading": "Carregando",
@@ -355,43 +353,6 @@
     "unreachable": "O {site} não responde na sua conexão.",
     "query": "Victor Wembanyama toco {name} {date}",
     "queryGame": "San Antonio Spurs {team} melhores momentos {date}"
-  },
-  "top10": {
-    "kicker": "Ranking editorial",
-    "heading": "Top 10 Blocks <t>// Breakdown</t>",
-    "teaser": "Seus dez maiores tocos, do primeiro na NBA ao mais marcante, analisados um a um.",
-    "open": "Ver o ranking",
-    "sub": "Dez tocos, do #10 ao #1. Abra uma análise para rever o lance em um esquema animado.",
-    "why": "Por que este toco é lendário",
-    "analyse": "Ver a análise",
-    "hide": "Fechar a análise",
-    "studio": "Análise técnica",
-    "play": "Iniciar a análise",
-    "replay": "Repetir a análise",
-    "pause": "Pausar",
-    "resume": "Retomar",
-    "slow": "Câmera lenta 0,25x",
-    "phaseShot": "Saída do arremesso",
-    "phaseRun": "Corrida de aproximação",
-    "phaseSpan": "Envergadura de {d}",
-    "phaseImpact": "Impacto",
-    "reach": "Altura do impacto",
-    "reaction": "Tempo de reação",
-    "speed": "Velocidade de aproximação",
-    "leap": "Impulsão vertical",
-    "estimate": "Esquema reconstituído. O momento, o jogador e a posição do arremesso vêm dos dados do jogo. A corrida de Wembanyama e as quatro medidas são estimativas da redação, não registros oficiais.",
-    "soundOn": "Som ligado",
-    "soundOff": "Som desligado",
-    "voice": "Comentário em voz",
-    "noVoice": "Nenhuma voz em português neste aparelho",
-    "videoClip": "Ver o replay real (-5 s)",
-    "videoRecap": "Ver o vídeo do jogo",
-    "videoFind": "Procurar o replay",
-    "diagram": "Esquema animado visto de cima: o arremesso de {name}, a corrida de Wembanyama e o ponto de impacto",
-    "wemby": "Wembanyama",
-    "rankOf": "Número {n}",
-    "voiceText": "Número {n}. {title}. Toco em {name}. Segundo nossas estimativas, velocidade de aproximação: {speed}. Tempo de reação: {reaction}. Altura do impacto: {reach}. Impulsão vertical: {leap}.",
-    "loadError": "Não foi possível carregar o ranking. Recarregue a página."
   },
   "share": {
     "button": "Compartilhar como imagem",

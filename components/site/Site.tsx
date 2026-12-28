@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion, MotionConfig, type Variants } from "framer-motion";
-import { ChartColumn, Crosshair, Play, ShieldCheck, Trophy, Users } from "lucide-react";
+import { ChartColumn, Crosshair, Play, ShieldCheck, Users } from "lucide-react";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useSave } from "@/lib/save";
 import type { SeasonFilter } from "@/lib/stats";
@@ -18,14 +18,12 @@ import { PlayersTab } from "./PlayersTab";
 import { RadarTab } from "./RadarTab";
 import { SeasonTab } from "./SeasonTab";
 import { TicketBar } from "./TicketBar";
-import { Top10Tab } from "./Top10Tab";
-import { Top10Teaser } from "./Top10Teaser";
 import { EASE, Tip } from "./ui";
 import { UntouchablesTab } from "./UntouchablesTab";
 
 const TABS = [
   ["saisons", ChartColumn, SeasonTab], ["joueurs", Users, PlayersTab], ["intouchables", ShieldCheck, UntouchablesTab],
-  ["radar", Crosshair, RadarTab], ["terrain", Play, CourtTab], ["top10", Trophy, Top10Tab],
+  ["radar", Crosshair, RadarTab], ["terrain", Play, CourtTab],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 const order = (t: Tab) => TABS.findIndex((x) => x[0] === t);
@@ -58,12 +56,11 @@ export function Site({ data: d, error, summary, api, config }: { data: WembyData
       <main>
         <Hero s={s} photo={config.hero} onScroll={() => scrollToId("reperes")} />
         <Highlights s={s} portraits={config.portraits} ready={!!d} onMilestone={milestone} />
-        <Top10Teaser onOpen={() => show("top10", true)} />
         <section id="explorer" className="scroll-mt-16 border-t border-line" aria-label={tr("tabs.explore")}>
           <div className="sticky top-16 z-20 border-b border-line bg-bg/95 backdrop-blur-sm">
-            <div role="tablist" aria-label={tr("tabs.label")} onKeyDown={keys} className="wrap grid grid-cols-6 lg:flex lg:gap-1 xl:gap-2">
+            <div role="tablist" aria-label={tr("tabs.label")} onKeyDown={keys} className="wrap grid grid-cols-5 lg:flex lg:gap-2">
               {TABS.map(([id, Icon]) => (
-                <button key={id} id={`onglet-${id}`} role="tab" aria-selected={tab === id} aria-controls="vue" aria-label={tr(`tabs.${id}`)} tabIndex={tab === id ? 0 : -1} onClick={() => { show(id); const y = document.getElementById("explorer")!.offsetTop - 64; if (scrollY > y) scrollTo({ top: y }); }} className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-200 sm:text-[13px] lg:flex-row lg:gap-2 lg:px-2.5 lg:text-sm xl:px-4 xl:text-[15px] ${tab === id ? "text-ink" : "text-mut hover:text-ink"}`}>
+                <button key={id} id={`onglet-${id}`} role="tab" aria-selected={tab === id} aria-controls="vue" aria-label={tr(`tabs.${id}`)} tabIndex={tab === id ? 0 : -1} onClick={() => { show(id); const y = document.getElementById("explorer")!.offsetTop - 64; if (scrollY > y) scrollTo({ top: y }); }} className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-200 sm:text-[13px] lg:flex-row lg:gap-2 lg:px-4 lg:text-[15px] ${tab === id ? "text-ink" : "text-mut hover:text-ink"}`}>
                   <Icon size={18} aria-hidden="true" className={`relative z-1 ${tab === id ? "text-teal" : ""}`} /><span className="relative z-1 lg:hidden">{tr(`tabsShort.${id}`)}</span><span className="relative z-1 max-lg:hidden">{tr(`tabs.${id}`)}</span>
                   {tab === id && <motion.span layoutId="activeTab" className="absolute inset-x-1 inset-y-0 border-b-[3px] border-teal bg-linear-to-t from-teal/22 to-transparent shadow-[0_10px_22px_-10px_#00B2A9]" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
                 </button>
