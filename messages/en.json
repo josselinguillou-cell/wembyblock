@@ -69,14 +69,16 @@
     "joueurs": "Blocked players",
     "intouchables": "The Untouchables",
     "radar": "Next game radar",
-    "terrain": "Court & video library"
+    "terrain": "Court & video library",
+    "top10": "Top 10"
   },
   "tabsShort": {
     "saisons": "Seasons",
     "joueurs": "Blocked",
     "intouchables": "Untouch.",
     "radar": "Radar",
-    "terrain": "Court"
+    "terrain": "Court",
+    "top10": "Top 10"
   },
   "site": {
     "loading": "Loading",
@@ -353,6 +355,43 @@
     "unreachable": "{site} is not responding from your connection.",
     "query": "Victor Wembanyama block {name} {date}",
     "queryGame": "San Antonio Spurs {team} highlights {date}"
+  },
+  "top10": {
+    "kicker": "Editorial ranking",
+    "heading": "Top 10 Blocks <t>// Breakdown</t>",
+    "teaser": "His ten greatest blocks, from his first in the NBA to his signature moment, broken down one by one.",
+    "open": "See the ranking",
+    "sub": "Ten blocks, from #10 to #1. Open a breakdown to replay the action as an animated diagram.",
+    "why": "Why this block is legendary",
+    "analyse": "See the breakdown",
+    "hide": "Close the breakdown",
+    "studio": "Technical breakdown",
+    "play": "Play the breakdown",
+    "replay": "Replay the breakdown",
+    "pause": "Pause",
+    "resume": "Resume",
+    "slow": "Slow motion 0.25x",
+    "phaseShot": "Shot release",
+    "phaseRun": "Closing run",
+    "phaseSpan": "{d} wingspan",
+    "phaseImpact": "Impact",
+    "reach": "Contact height",
+    "reaction": "Reaction time",
+    "speed": "Closing speed",
+    "leap": "Vertical leap",
+    "estimate": "Reconstructed diagram. The time, the player and the shot location come from game data. Wembanyama’s run and the four measurements are editorial estimates, not official tracking.",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "voice": "Voice commentary",
+    "noVoice": "No English voice on this device",
+    "videoClip": "Watch the real replay (-5 s)",
+    "videoRecap": "Watch the game video",
+    "videoFind": "Find the replay",
+    "diagram": "Animated top-down diagram: the shot by {name}, Wembanyama’s run and the point of impact",
+    "wemby": "Wembanyama",
+    "rankOf": "Number {n}",
+    "voiceText": "Number {n}. {title}. Block on {name}. By our estimates, closing speed: {speed}. Reaction time: {reaction}. Contact height: {reach}. Vertical leap: {leap}.",
+    "loadError": "The ranking could not be loaded. Reload the page."
   },
   "share": {
     "button": "Share as image",

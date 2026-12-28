@@ -1,0 +1,452 @@
+[
+  {
+    "rank": 10,
+    "title": {
+      "fr": "Le tout premier contre en NBA",
+      "en": "His very first NBA block",
+      "es": "Su primer tapón en la NBA",
+      "pt": "O primeiro toco na NBA",
+      "zh": "NBA生涯首个盖帽",
+      "ja": "NBA初ブロック"
+    },
+    "victim": "Kyrie Irving",
+    "victimId": 202681,
+    "opponent": "DAL",
+    "date": "2023-10-25",
+    "quarter": 1,
+    "clock": "11:22",
+    "category": {
+      "fr": "Tir à mi-distance",
+      "en": "Mid-range shot",
+      "es": "Tiro de media distancia",
+      "pt": "Arremesso de média distância",
+      "zh": "中距离出手",
+      "ja": "ミドルシュート"
+    },
+    "whyChosen": {
+      "fr": "Le début d’une ère. Dès les premières minutes de son match inaugural, il ferme l’angle sur un tir à mi-distance de Kyrie Irving, l’un des meilleurs finisseurs de l’histoire.",
+      "en": "The start of an era. Minutes into his NBA debut, he closes the angle on a mid-range shot by Kyrie Irving, one of the best finishers the game has seen.",
+      "es": "El inicio de una era. En los primeros minutos de su debut, cierra el ángulo a un tiro de media distancia de Kyrie Irving, uno de los mejores finalizadores de la historia.",
+      "pt": "O início de uma era. Logo nos primeiros minutos da estreia, ele fecha o ângulo de um arremesso de média distância de Kyrie Irving, um dos melhores finalizadores da história.",
+      "zh": "一个时代的开端。生涯首战开场没几分钟，他就封住了凯里·欧文的中距离出手，而欧文是史上最出色的终结者之一。",
+      "ja": "新時代の幕開け。デビュー戦の開始早々、史上屈指のフィニッシャー、カイリー・アービングのミドルシュートのコースを塞いだ。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.68,
+      "reactionTime": 0.25,
+      "closingSpeed": 19.4,
+      "verticalLeap": 71,
+      "tacticalCoordinates": {
+        "shooter": [-45, 162],
+        "wembyStart": [10, 95]
+      }
+    },
+    "videoOverrideKey": "2023-10-25-DAL"
+  },
+  {
+    "rank": 9,
+    "title": {
+      "fr": "Giannis stoppé dans la dernière minute",
+      "en": "Giannis stopped in the final minute",
+      "es": "Giannis, frenado en el último minuto",
+      "pt": "Giannis parado no último minuto",
+      "zh": "最后一分钟封盖字母哥",
+      "ja": "残り1分、ヤニスを止める"
+    },
+    "victim": "Giannis Antetokounmpo",
+    "victimId": 203507,
+    "opponent": "MIL",
+    "date": "2024-01-04",
+    "quarter": 4,
+    "clock": "0:24",
+    "category": {
+      "fr": "Protection du cercle",
+      "en": "Rim protection",
+      "es": "Protección del aro",
+      "pt": "Proteção do aro",
+      "zh": "护筐",
+      "ja": "リムプロテクト"
+    },
+    "whyChosen": {
+      "fr": "Puissance pure et équilibre. À 24 secondes de la fin, avec trois points de retard, il repousse au cercle le double MVP lancé à pleine vitesse.",
+      "en": "Pure power and balance. With 24 seconds left and the Spurs down three, he turns away the two-time MVP at the rim, coming at full speed.",
+      "es": "Potencia pura y equilibrio. A 24 segundos del final y tres puntos abajo, rechaza en el aro al doble MVP lanzado a toda velocidad.",
+      "pt": "Potência pura e equilíbrio. A 24 segundos do fim e três pontos atrás, ele rejeita no aro o bicampeão do prêmio de MVP, lançado em alta velocidade.",
+      "zh": "纯粹的力量与平衡。终场前24秒，马刺落后3分，他在篮筐前挡下全速冲来的两届MVP。",
+      "ja": "純粋なパワーとバランス。残り24秒、3点を追う場面で、全速力で飛び込んできた2度のMVPをリムで退けた。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.74,
+      "reactionTime": 0.21,
+      "closingSpeed": 20.1,
+      "verticalLeap": 76,
+      "tacticalCoordinates": {
+        "shooter": [0, 16],
+        "wembyStart": [72, 62]
+      }
+    },
+    "videoOverrideKey": "2024-01-04-MIL"
+  },
+  {
+    "rank": 8,
+    "title": {
+      "fr": "LeBron James, la nuit du 5x5",
+      "en": "LeBron James, on 5x5 night",
+      "es": "LeBron James, la noche del 5x5",
+      "pt": "LeBron James, na noite do 5x5",
+      "zh": "5x5之夜封盖詹姆斯",
+      "ja": "レブロンを止めた5x5の夜"
+    },
+    "victim": "LeBron James",
+    "victimId": 2544,
+    "opponent": "LAL",
+    "date": "2024-02-23",
+    "quarter": 4,
+    "clock": "4:21",
+    "category": {
+      "fr": "Tir en suspension arrière",
+      "en": "Turnaround fadeaway",
+      "es": "Tiro en suspensión hacia atrás",
+      "pt": "Arremesso girando para trás",
+      "zh": "转身后仰跳投",
+      "ja": "ターンアラウンド・フェイドアウェイ"
+    },
+    "whyChosen": {
+      "fr": "Presque personne ne contre le tir en reculant de LeBron James. Wembanyama le fait à Los Angeles, le soir où il devient le plus jeune joueur à réussir un 5x5 : 27 points, 10 rebonds, 8 passes, 5 interceptions et 5 contres.",
+      "en": "Hardly anyone blocks LeBron James’s fadeaway. Wembanyama does it in Los Angeles, on the night he becomes the youngest player with a 5x5: 27 points, 10 rebounds, 8 assists, 5 steals and 5 blocks.",
+      "es": "Casi nadie tapona el tiro hacia atrás de LeBron James. Wembanyama lo hace en Los Ángeles, la noche en que se convierte en el más joven con un 5x5: 27 puntos, 10 rebotes, 8 asistencias, 5 robos y 5 tapones.",
+      "pt": "Quase ninguém bloqueia o arremesso para trás de LeBron James. Wembanyama consegue em Los Angeles, na noite em que se torna o mais jovem com um 5x5: 27 pontos, 10 rebotes, 8 assistências, 5 roubos e 5 tocos.",
+      "zh": "很少有人能盖到勒布朗·詹姆斯的后仰跳投。文班亚马在洛杉矶做到了，当晚他还成为史上最年轻的5x5球员：27分、10篮板、8助攻、5抢断、5盖帽。",
+      "ja": "レブロン・ジェームズのフェイドアウェイを止められる選手はほとんどいない。ウェンバンヤマはロサンゼルスでそれをやってのけた。27得点、10リバウンド、8アシスト、5スティール、5ブロックで史上最年少の5x5を達成した夜だった。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.84,
+      "reactionTime": 0.23,
+      "closingSpeed": 21.0,
+      "verticalLeap": 81,
+      "tacticalCoordinates": {
+        "shooter": [-129, 140],
+        "wembyStart": [-50, 70]
+      }
+    },
+    "videoOverrideKey": "2024-02-23-LAL"
+  },
+  {
+    "rank": 7,
+    "title": {
+      "fr": "La nuit à 52 points et 24 rebonds",
+      "en": "The 52-point, 24-rebound night",
+      "es": "La noche de 52 puntos y 24 rebotes",
+      "pt": "A noite de 52 pontos e 24 rebotes",
+      "zh": "52分24篮板之夜",
+      "ja": "52得点24リバウンドの夜"
+    },
+    "victim": "Naji Marshall",
+    "victimId": 1630230,
+    "opponent": "DAL",
+    "date": "2026-11-04",
+    "quarter": 4,
+    "clock": "4:50",
+    "category": {
+      "fr": "Fin de match serrée",
+      "en": "Clutch time",
+      "es": "Final apretado",
+      "pt": "Final apertado",
+      "zh": "关键时刻",
+      "ja": "クラッチタイム"
+    },
+    "whyChosen": {
+      "fr": "52 points, 24 rebonds et 8 contres : du jamais vu en NBA depuis 50 ans à ce niveau. Touché à la cheville, il revient et signe ce huitième contre une minute plus tard. Les Spurs gagnent d’un point.",
+      "en": "52 points, 24 rebounds and 8 blocks: a stat line the NBA had not seen the like of in 50 years. He returns from an ankle injury and gets this eighth block a minute later. The Spurs win by one.",
+      "es": "52 puntos, 24 rebotes y 8 tapones: la NBA no veía algo así desde hacía 50 años. Vuelve tras lastimarse el tobillo y, un minuto después, pone este octavo tapón. Los Spurs ganan por uno.",
+      "pt": "52 pontos, 24 rebotes e 8 tocos: a NBA não via algo assim havia 50 anos. Ele volta depois de machucar o tornozelo e, um minuto depois, dá este oitavo toco. Os Spurs vencem por um ponto.",
+      "zh": "52分、24篮板、8盖帽：NBA已有50年未见如此数据。他脚踝受伤后重返赛场，一分钟后送出全场第8个盖帽，马刺最终以1分险胜。",
+      "ja": "52得点、24リバウンド、8ブロック。NBAで50年間見られなかった水準の記録だ。足首を痛めながらコートに戻り、その約1分後に8本目のブロック。スパーズは1点差で勝利した。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.76,
+      "reactionTime": 0.24,
+      "closingSpeed": 18.9,
+      "verticalLeap": 74,
+      "tacticalCoordinates": {
+        "shooter": [5, 40],
+        "wembyStart": [84, 22]
+      }
+    },
+    "videoOverrideKey": "2026-11-04-DAL"
+  },
+  {
+    "rank": 6,
+    "title": {
+      "fr": "Nikola Jokić stoppé dans l’argent-time",
+      "en": "Nikola Jokić stopped in crunch time",
+      "es": "Nikola Jokić, frenado en el momento clave",
+      "pt": "Nikola Jokić parado na hora decisiva",
+      "zh": "关键时刻盖掉约基奇",
+      "ja": "勝負どころでヨキッチを止める"
+    },
+    "victim": "Nikola Jokić",
+    "victimId": 203999,
+    "opponent": "DEN",
+    "date": "2024-04-12",
+    "quarter": 4,
+    "clock": "1:58",
+    "category": {
+      "fr": "Fin de match serrée",
+      "en": "Clutch time",
+      "es": "Final apretado",
+      "pt": "Final apertado",
+      "zh": "关键时刻",
+      "ja": "クラッチタイム"
+    },
+    "whyChosen": {
+      "fr": "Les Spurs ont compté 23 points de retard sur Denver. À moins de deux minutes de la fin, il repousse Nikola Jokić sous le panier. San Antonio gagne d’un point, 121 à 120, et lui finit avec 34 points.",
+      "en": "The Spurs had trailed Denver by 23. With under two minutes left, he turns away Nikola Jokić right at the basket. San Antonio wins by one, 121-120, and he finishes with 34 points.",
+      "es": "Los Spurs llegaron a perder por 23 ante Denver. A menos de dos minutos del final, frena a Nikola Jokić bajo el aro. San Antonio gana por uno, 121-120, y él termina con 34 puntos.",
+      "pt": "Os Spurs chegaram a perder por 23 pontos para Denver. A menos de dois minutos do fim, ele barra Nikola Jokić embaixo da cesta. San Antonio vence por um, 121 a 120, e ele termina com 34 pontos.",
+      "zh": "马刺一度落后掘金23分。终场前不到两分钟，他在篮下盖掉了尼古拉·约基奇。马刺最终以121比120险胜，他拿下34分。",
+      "ja": "一時はデンバーに23点差をつけられた試合。残り2分を切り、ゴール下でニコラ・ヨキッチを止めた。スパーズは121対120の1点差で勝利し、自身は34得点。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.79,
+      "reactionTime": 0.19,
+      "closingSpeed": 22.6,
+      "verticalLeap": 77,
+      "tacticalCoordinates": {
+        "shooter": [1, 4],
+        "wembyStart": [66, 60]
+      }
+    },
+    "videoOverrideKey": "2024-04-12-DEN"
+  },
+  {
+    "rank": 5,
+    "title": {
+      "fr": "Contre d’un côté, dunk de l’autre",
+      "en": "Block at one end, dunk at the other",
+      "es": "Tapón en un aro, mate en el otro",
+      "pt": "Toco de um lado, enterrada do outro",
+      "zh": "这边盖帽，那边扣篮",
+      "ja": "守ってブロック、攻めてダンク"
+    },
+    "victim": "Dennis Schröder",
+    "victimId": 203471,
+    "opponent": "BKN",
+    "date": "2024-03-17",
+    "quarter": 5,
+    "clock": "0:25",
+    "category": {
+      "fr": "Prolongation",
+      "en": "Overtime",
+      "es": "Prórroga",
+      "pt": "Prorrogação",
+      "zh": "加时赛",
+      "ja": "オーバータイム"
+    },
+    "whyChosen": {
+      "fr": "Prolongation contre Brooklyn, Spurs menés d’un point. Il plaque le double-pas de Dennis Schröder contre la planche, puis conclut un alley-oop qui fait passer San Antonio devant. Bilan : 33 points, 16 rebonds et 7 contres.",
+      "en": "Overtime against Brooklyn, Spurs down one. He pins Dennis Schröder’s layup against the glass, then finishes an alley-oop that puts San Antonio ahead. His night: 33 points, 16 rebounds and 7 blocks.",
+      "es": "Prórroga ante Brooklyn, Spurs un punto abajo. Clava contra el tablero la bandeja de Dennis Schröder y luego culmina un alley-oop que adelanta a San Antonio. Su noche: 33 puntos, 16 rebotes y 7 tapones.",
+      "pt": "Prorrogação contra o Brooklyn, Spurs um ponto atrás. Ele prende a bandeja de Dennis Schröder na tabela e depois completa uma ponte aérea que põe San Antonio na frente. A noite dele: 33 pontos, 16 rebotes e 7 tocos.",
+      "zh": "对阵篮网的加时赛，马刺落后1分。他把丹尼斯·施罗德的上篮按在篮板上，随后空接扣篮帮助球队反超。全场33分、16篮板、7盖帽。",
+      "ja": "ブルックリンとの延長戦、1点を追う場面。デニス・シュルーダーのレイアップをボードに押さえつけ、続くアリウープで逆転。この夜は33得点、16リバウンド、7ブロック。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.82,
+      "reactionTime": 0.22,
+      "closingSpeed": 20.5,
+      "verticalLeap": 79,
+      "tacticalCoordinates": {
+        "shooter": [-10, 13],
+        "wembyStart": [-70, 58]
+      }
+    },
+    "videoOverrideKey": "2024-03-17-BKN"
+  },
+  {
+    "rank": 4,
+    "title": {
+      "fr": "Le contre qui sauve la victoire",
+      "en": "The block that saves the win",
+      "es": "El tapón que salva la victoria",
+      "pt": "O toco que salva a vitória",
+      "zh": "保住胜利的一帽",
+      "ja": "勝利を守り抜いた一本"
+    },
+    "victim": "Herb Jones",
+    "victimId": 1630529,
+    "opponent": "NOP",
+    "date": "2024-04-05",
+    "quarter": 4,
+    "clock": "0:12",
+    "category": {
+      "fr": "Contre décisif",
+      "en": "Game-saving block",
+      "es": "Tapón decisivo",
+      "pt": "Toco decisivo",
+      "zh": "制胜盖帽",
+      "ja": "勝利を守るブロック"
+    },
+    "whyChosen": {
+      "fr": "Les Spurs mènent d’un point, il reste 12 secondes. Herb Jones entre dans la raquette pour donner l’avantage aux Pelicans : Wembanyama lui prend le tir. San Antonio, mené de 10 points à la pause, gagne 111 à 109.",
+      "en": "The Spurs lead by one with 12 seconds left. Herb Jones drives into the paint to put the Pelicans ahead: Wembanyama wipes the shot away. San Antonio, down 10 at halftime, wins 111-109.",
+      "es": "Los Spurs ganan por uno y quedan 12 segundos. Herb Jones entra en la zona para adelantar a los Pelicans: Wembanyama le borra el tiro. San Antonio, que perdía por 10 al descanso, gana 111-109.",
+      "pt": "Os Spurs vencem por um ponto e restam 12 segundos. Herb Jones entra no garrafão para colocar os Pelicans na frente: Wembanyama apaga o arremesso. San Antonio, que perdia por 10 no intervalo, vence por 111 a 109.",
+      "zh": "终场前12秒，马刺仅领先1分。赫伯特·琼斯杀入禁区，想为鹈鹕反超比分，却被文班亚马盖掉。半场落后10分的马刺最终以111比109获胜。",
+      "ja": "残り12秒、スパーズのリードは1点。逆転を狙ってペイントに切り込んだハーブ・ジョーンズのシュートを、ウェンバンヤマが止めた。前半を10点ビハインドで終えたスパーズが111対109で勝利。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.86,
+      "reactionTime": 0.2,
+      "closingSpeed": 23.1,
+      "verticalLeap": 82,
+      "tacticalCoordinates": {
+        "shooter": [-28, 112],
+        "wembyStart": [40, 60]
+      }
+    },
+    "videoOverrideKey": "2024-04-05-NOP"
+  },
+  {
+    "rank": 3,
+    "title": {
+      "fr": "Chet Holmgren, tir attrapé en plein vol",
+      "en": "Chet Holmgren, shot caught in mid-air",
+      "es": "Chet Holmgren, tiro atrapado en el aire",
+      "pt": "Chet Holmgren, arremesso agarrado no ar",
+      "zh": "空中直接抓下霍姆格伦的投篮",
+      "ja": "ホルムグレンのシュートを空中でキャッチ"
+    },
+    "victim": "Chet Holmgren",
+    "victimId": 1631096,
+    "opponent": "OKC",
+    "date": "2024-02-29",
+    "quarter": 4,
+    "clock": "1:50",
+    "category": {
+      "fr": "Contre attrapé à la main",
+      "en": "Caught block",
+      "es": "Tapón atrapado con la mano",
+      "pt": "Toco agarrado com a mão",
+      "zh": "单手抓帽",
+      "ja": "キャッチブロック"
+    },
+    "whyChosen": {
+      "fr": "Le duel des licornes, version fin de match. Vingt secondes après avoir marqué à 3 points, il contre Chet Holmgren en tête de raquette et garde le ballon dans la main. Les Spurs battent le Thunder 132 à 118.",
+      "en": "The battle of the unicorns, closing-time edition. Twenty seconds after hitting a three, he blocks Chet Holmgren at the top of the key and keeps the ball in his hand. The Spurs beat the Thunder 132-118.",
+      "es": "El duelo de los unicornios, en pleno final de partido. Veinte segundos después de meter un triple, tapona a Chet Holmgren en la cabecera de la zona y se queda el balón en la mano. Los Spurs ganan al Thunder 132-118.",
+      "pt": "O duelo dos unicórnios, na reta final do jogo. Vinte segundos depois de acertar uma bola de três, ele bloqueia Chet Holmgren na cabeça do garrafão e fica com a bola na mão. Os Spurs vencem o Thunder por 132 a 118.",
+      "zh": "独角兽之争的末节篇。刚命中三分20秒后，他在弧顶附近盖下切特·霍姆格伦的投篮，并把球直接抓在手中。马刺以132比118击败雷霆。",
+      "ja": "ユニコーン対決、終盤の一幕。3Pを決めた20秒後、トップ付近でチェット・ホルムグレンのシュートをブロックし、そのままボールを手に収めた。スパーズはサンダーに132対118で勝利。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.88,
+      "reactionTime": 0.21,
+      "closingSpeed": 24.2,
+      "verticalLeap": 83,
+      "tacticalCoordinates": {
+        "shooter": [26, 190],
+        "wembyStart": [-40, 110]
+      }
+    },
+    "videoOverrideKey": "2024-02-29-OKC"
+  },
+  {
+    "rank": 2,
+    "title": {
+      "fr": "Le contre sans regarder",
+      "en": "The no-look block",
+      "es": "El tapón sin mirar",
+      "pt": "O toco sem olhar",
+      "zh": "不看人盖帽",
+      "ja": "ノールックブロック"
+    },
+    "victim": "Tari Eason",
+    "victimId": 1631106,
+    "opponent": "HOU",
+    "date": "2026-03-08",
+    "quarter": 2,
+    "clock": "7:04",
+    "category": {
+      "fr": "Contre sans regarder",
+      "en": "No-look block",
+      "es": "Tapón sin mirar",
+      "pt": "Toco sem olhar",
+      "zh": "不看人盖帽",
+      "ja": "ノールック"
+    },
+    "whyChosen": {
+      "fr": "Un piège tactique. Les yeux fixés sur son vis-à-vis, il laisse croire que la voie est libre. Tari Eason, parti en transition après son rebond, y croit et se fait contrer.",
+      "en": "A tactical trap. Eyes locked on his own man, he makes the lane look open. Tari Eason, off in transition after his own rebound, takes the bait and gets blocked.",
+      "es": "Una trampa táctica. Con la mirada fija en su par, hace creer que el camino está libre. Tari Eason, en transición tras su propio rebote, pica y se lleva el tapón.",
+      "pt": "Uma armadilha tática. De olhos fixos no seu marcador, ele faz parecer que o caminho está livre. Tari Eason, em transição após o próprio rebote, cai na isca e leva o toco.",
+      "zh": "一个战术陷阱。他双眼紧盯自己的对位球员，让人以为内线空无一人。塔里·伊森抢下篮板后推进反击，信以为真，随即被盖。",
+      "ja": "戦術的な罠。視線を自分のマークマンに向けたまま、レーンが空いていると思わせる。リバウンドから速攻に出たタリ・イーソンは誘いに乗り、ブロックされた。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.9,
+      "reactionTime": 0.2,
+      "closingSpeed": 22.8,
+      "verticalLeap": 84,
+      "tacticalCoordinates": {
+        "shooter": [10, 53],
+        "wembyStart": [-80, 66]
+      }
+    },
+    "videoOverrideKey": "2026-03-08-HOU"
+  },
+  {
+    "rank": 1,
+    "title": {
+      "fr": "Deux contres en huit secondes",
+      "en": "Two blocks in eight seconds",
+      "es": "Dos tapones en ocho segundos",
+      "pt": "Dois tocos em oito segundos",
+      "zh": "8秒内连盖两帽",
+      "ja": "8秒間で2本のブロック"
+    },
+    "victim": "Jabari Smith Jr.",
+    "victimId": 1631095,
+    "opponent": "HOU",
+    "date": "2023-10-27",
+    "quarter": 4,
+    "clock": "2:11",
+    "category": {
+      "fr": "Double effort",
+      "en": "Double effort",
+      "es": "Doble esfuerzo",
+      "pt": "Esforço duplo",
+      "zh": "连续封盖",
+      "ja": "連続ブロック"
+    },
+    "whyChosen": {
+      "fr": "Le contre signature de l’« Alien ». Jabari Smith Jr. monte au dunk : contré. Il reprend le ballon et retente sa chance : contré encore, de l’autre main. Les Spurs reviennent et offrent à Wemby sa première victoire en NBA.",
+      "en": "The signature block of the “Alien.” Jabari Smith Jr. goes up to dunk: blocked. He grabs the ball and tries again: blocked again, with the other hand. The Spurs rally and give Wemby his first NBA win.",
+      "es": "El tapón insignia del «Alien». Jabari Smith Jr. sube a machacar: tapón. Recupera el balón y lo intenta otra vez: otro tapón, con la otra mano. Los Spurs remontan y le dan a Wemby su primera victoria en la NBA.",
+      "pt": "O toco que é a marca do “Alien”. Jabari Smith Jr. sobe para enterrar: toco. Pega a bola e tenta de novo: outro toco, com a outra mão. Os Spurs reagem e dão a Wemby sua primeira vitória na NBA.",
+      "zh": "“外星人”的招牌封盖。小贾巴里·史密斯起跳扣篮：被盖。他捡回球再次出手：又被盖，这次用的是另一只手。马刺随后完成追赶，为文班亚马带来NBA首胜。",
+      "ja": "「エイリアン」の代名詞といえるブロック。ジャバリ・スミスJr.のダンクを阻止。拾って打ち直したシュートも、逆の手でまたブロック。スパーズは追い上げ、ウェンビーにNBA初勝利をもたらした。"
+    },
+    "biomechanics": {
+      "estimated": true,
+      "maxReach": 3.96,
+      "reactionTime": 0.18,
+      "closingSpeed": 24.8,
+      "verticalLeap": 86,
+      "tacticalCoordinates": {
+        "shooter": [-13, 22],
+        "wembyStart": [78, 72]
+      }
+    },
+    "videoOverrideKey": "2023-10-27-HOU"
+  }
+]

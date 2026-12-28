@@ -69,14 +69,16 @@
     "joueurs": "Joueurs contrés",
     "intouchables": "Les Intouchables",
     "radar": "Radar prochain match",
-    "terrain": "Terrain et vidéothèque"
+    "terrain": "Terrain et vidéothèque",
+    "top10": "Top 10"
   },
   "tabsShort": {
     "saisons": "Saisons",
     "joueurs": "Contrés",
     "intouchables": "Intouch.",
     "radar": "Radar",
-    "terrain": "Terrain"
+    "terrain": "Terrain",
+    "top10": "Top 10"
   },
   "site": {
     "loading": "Chargement",
@@ -353,6 +355,43 @@
     "unreachable": "{site} ne répond pas depuis votre connexion.",
     "query": "Victor Wembanyama contre {name} {date}",
     "queryGame": "San Antonio Spurs {team} résumé {date}"
+  },
+  "top10": {
+    "kicker": "Classement éditorial",
+    "heading": "Top 10 Blocks <t>// Breakdown</t>",
+    "teaser": "Ses dix plus grands contres, du premier en NBA au contre signature, décortiqués un par un.",
+    "open": "Découvrir le classement",
+    "sub": "Dix contres, du #10 au #1. Ouvrez une analyse pour revoir l’action en schéma animé.",
+    "why": "Pourquoi ce contre est légendaire",
+    "analyse": "Voir l’analyse",
+    "hide": "Fermer l’analyse",
+    "studio": "Analyse technique",
+    "play": "Lancer l’analyse",
+    "replay": "Rejouer l’analyse",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "slow": "Ralenti 0,25x",
+    "phaseShot": "Déclenchement",
+    "phaseRun": "Course de fermeture",
+    "phaseSpan": "Envergure de {d}",
+    "phaseImpact": "Impact",
+    "reach": "Hauteur d’impact",
+    "reaction": "Temps de réaction",
+    "speed": "Vitesse de fermeture",
+    "leap": "Détente verticale",
+    "estimate": "Schéma reconstitué. L’instant, le joueur et la position du tir viennent des données de match. La course de Wembanyama et les quatre mesures sont des estimations de la rédaction, pas des relevés officiels.",
+    "soundOn": "Son activé",
+    "soundOff": "Son coupé",
+    "voice": "Commentaire vocal",
+    "noVoice": "Aucune voix française sur cet appareil",
+    "videoClip": "Voir le vrai replay vidéo (-5 s)",
+    "videoRecap": "Voir la vidéo du match",
+    "videoFind": "Chercher le replay",
+    "diagram": "Schéma animé vu de dessus : le tir de {name}, la course de Wembanyama et le point d’impact",
+    "wemby": "Wembanyama",
+    "rankOf": "Numéro {n}",
+    "voiceText": "Numéro {n}. {title}. Contre sur {name}. Selon nos estimations, vitesse de fermeture : {speed}. Temps de réaction : {reaction}. Hauteur d’impact : {reach}. Détente verticale : {leap}.",
+    "loadError": "Le classement n’a pas pu être chargé. Rechargez la page."
   },
   "share": {
     "button": "Partager en image",

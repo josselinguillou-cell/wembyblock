@@ -69,14 +69,16 @@
     "joueurs": "ブロックされた選手",
     "intouchables": "アンタッチャブル",
     "radar": "次戦レーダー",
-    "terrain": "コートと動画"
+    "terrain": "コートと動画",
+    "top10": "トップ10"
   },
   "tabsShort": {
     "saisons": "シーズン",
     "joueurs": "選手",
     "intouchables": "無傷",
     "radar": "次戦",
-    "terrain": "コート"
+    "terrain": "コート",
+    "top10": "TOP10"
   },
   "site": {
     "loading": "読み込み中",
@@ -353,6 +355,43 @@
     "unreachable": "お使いの接続では{site}に接続できません。",
     "query": "ウェンバンヤマ ブロック {name} {date}",
     "queryGame": "スパーズ {team} ハイライト {date}"
+  },
+  "top10": {
+    "kicker": "編集部ランキング",
+    "heading": "Top 10 Blocks <t>// Breakdown</t>",
+    "teaser": "NBA初ブロックから代名詞の一本まで、歴代最高の10ブロックをひとつずつ徹底解剖。",
+    "open": "ランキングを見る",
+    "sub": "10位から1位までの10本。分析を開くと、プレーをアニメーション図解で振り返れます。",
+    "why": "このブロックが伝説である理由",
+    "analyse": "分析を見る",
+    "hide": "分析を閉じる",
+    "studio": "テクニカル分析",
+    "play": "分析を再生",
+    "replay": "もう一度再生",
+    "pause": "一時停止",
+    "resume": "再開",
+    "slow": "スロー 0.25倍",
+    "phaseShot": "シュートリリース",
+    "phaseRun": "クローズアウト",
+    "phaseSpan": "ウイングスパン {d}",
+    "phaseImpact": "インパクト",
+    "reach": "ブロックの高さ",
+    "reaction": "反応時間",
+    "speed": "クローズアウト速度",
+    "leap": "垂直跳び",
+    "estimate": "図は再現イメージです。時間、選手、シュート位置は試合データに基づきます。ウェンバンヤマの動きと4つの数値は編集部の推定で、公式計測ではありません。",
+    "soundOn": "サウンドオン",
+    "soundOff": "サウンドオフ",
+    "voice": "音声解説",
+    "noVoice": "この端末には日本語の音声がありません",
+    "videoClip": "実際のリプレイを見る（5秒前から）",
+    "videoRecap": "試合動画を見る",
+    "videoFind": "リプレイを探す",
+    "diagram": "上から見たアニメーション図解：{name}のシュート、ウェンバンヤマの動き、ブロック地点",
+    "wemby": "ウェンバンヤマ",
+    "rankOf": "第{n}位",
+    "voiceText": "第{n}位。{title}。相手は{name}。編集部の推定で、クローズアウト速度{speed}、反応時間{reaction}、ブロックの高さ{reach}、垂直跳び{leap}。",
+    "loadError": "ランキングを読み込めませんでした。ページを再読み込みしてください。"
   },
   "share": {
     "button": "画像で共有",

@@ -69,14 +69,16 @@
     "joueurs": "被盖球员",
     "intouchables": "从未被盖",
     "radar": "下一场雷达",
-    "terrain": "球场与视频库"
+    "terrain": "球场与视频库",
+    "top10": "十大盖帽"
   },
   "tabsShort": {
     "saisons": "赛季",
     "joueurs": "被盖",
     "intouchables": "未被盖",
     "radar": "雷达",
-    "terrain": "球场"
+    "terrain": "球场",
+    "top10": "十大"
   },
   "site": {
     "loading": "加载中",
@@ -353,6 +355,43 @@
     "unreachable": "您的网络无法连接{site}。",
     "query": "文班亚马 盖帽 {name} {date}",
     "queryGame": "马刺 {team} 集锦 {date}"
+  },
+  "top10": {
+    "kicker": "编辑评选",
+    "heading": "Top 10 Blocks <t>// Breakdown</t>",
+    "teaser": "从NBA首帽到招牌之作，逐一解析他生涯最伟大的十个盖帽。",
+    "open": "查看榜单",
+    "sub": "十个盖帽，从第10名到第1名。打开解析，用动画示意图重温每个瞬间。",
+    "why": "这个盖帽为何堪称传奇",
+    "analyse": "查看解析",
+    "hide": "收起解析",
+    "studio": "技术解析",
+    "play": "播放解析",
+    "replay": "重播解析",
+    "pause": "暂停",
+    "resume": "继续",
+    "slow": "0.25倍慢放",
+    "phaseShot": "投篮出手",
+    "phaseRun": "补防冲刺",
+    "phaseSpan": "臂展{d}",
+    "phaseImpact": "封盖瞬间",
+    "reach": "触球高度",
+    "reaction": "反应时间",
+    "speed": "补防速度",
+    "leap": "垂直弹跳",
+    "estimate": "示意图为重建画面。时间、球员和出手位置来自比赛数据；文班亚马的跑动路线和四项数值均为编辑估算，并非官方测量。",
+    "soundOn": "声音已开",
+    "soundOff": "声音已关",
+    "voice": "语音解说",
+    "noVoice": "此设备没有中文语音",
+    "videoClip": "观看真实回放（提前5秒）",
+    "videoRecap": "观看比赛视频",
+    "videoFind": "搜索回放",
+    "diagram": "俯视动画示意图：{name}的出手、文班亚马的跑动路线和封盖点",
+    "wemby": "文班亚马",
+    "rankOf": "第{n}名",
+    "voiceText": "第{n}名。{title}。被盖球员：{name}。据我们估算，补防速度{speed}，反应时间{reaction}，触球高度{reach}，垂直弹跳{leap}。",
+    "loadError": "榜单加载失败，请刷新页面。"
   },
   "share": {
     "button": "分享图片",
