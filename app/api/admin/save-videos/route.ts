@@ -13,6 +13,9 @@ const teams: Record<string, string> = raw.teams, rows = raw.games as unknown as 
 /** Erreur dont le texte peut être montré */
 class Shown extends Error { constructor(message: string, readonly status = 502) { super(message); } }
 
+/** Dit laquelle des deux variables manque, sans jamais montrer leur valeur */
+const absent = () => `${["GITHUB_TOKEN", "GITHUB_REPO"].filter((k) => !process.env[k]?.trim()).join(" et ")} : absent du serveur. Dans Vercel, vérifiez le nom exact et l'environnement Production, puis redéployez.`;
+
 /** Accepte propriétaire/dépôt, une adresse GitHub ou le dépôt seul : le propriétaire vient alors de Vercel, sinon du compte du jeton. */
 async function fullName(value: string, token: string) {
   const repo = value.replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "").replace(/\.git$/, "");
@@ -32,7 +35,7 @@ async function github() {
     const r = await fetch(init ? url : `${url}?ref=${encodeURIComponent(branch)}`, { ...init, cache: "no-store", signal: AbortSignal.timeout(15_000), headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "admin-videos" } });
     if (r.ok || r.status === 409) return r;
     console.error("github", r.status, (await r.text()).slice(0, 300));
-    throw new Shown(r.status === 401 ? "GitHub refuse GITHUB_TOKEN : il est faux ou expiré." : r.status === 403 || r.status === 404 ? "GitHub refuse l'accès : vérifiez GITHUB_REPO et le droit « Contents : Read and write » du jeton." : `GitHub a répondu par une erreur ${r.status}.`);
+    throw new Shown(r.status === 401 ? "GitHub refuse GITHUB_TOKEN : il est faux ou expiré." : r.status === 404 ? `GitHub ne trouve pas ${repo} avec ce jeton : vérifiez GITHUB_REPO, et que ce dépôt est bien sélectionné dans le jeton.` : r.status === 403 ? `Le jeton n'a pas le droit d'écrire dans ${repo} : donnez-lui « Contents : Read and write ».` : `GitHub a répondu par une erreur ${r.status}.`);
   };
   return {
     async read(): Promise<{ sha: string; overrides: VideoOverrides }> {
@@ -65,9 +68,9 @@ export const GET = guarded(async () => {
   try {
     const hub = await github();
     if (hub) overrides = (await hub.read()).overrides;
-    else warning = "GITHUB_TOKEN ou GITHUB_REPO manque sur le serveur : la publication est désactivée, l'export reste possible.";
+    else warning = `${absent()} L'export reste possible.`;
   } catch (e) {
-    warning = `${e instanceof Shown ? e.message : "GitHub ne répond pas."} La publication est désactivée, l'export reste possible.`;
+    warning = `${e instanceof Shown ? e.message : "GitHub ne répond pas."} L'export reste possible.`;
   }
   const count = new Map(rows.map((g) => [`${g[0]}-${g[1]}`, g[2]]));
   const games = Object.keys(overrides).filter((k) => k !== TESTED).sort().reverse().map((key): AdminGame => { const opponent = key.slice(11); return { key, date: key.slice(0, 10), team: teams[opponent] ?? opponent, blocks: count.get(key) ?? overrides[key].blocks.length }; });
@@ -77,7 +80,7 @@ export const GET = guarded(async () => {
 /** Vrai commit sans effet sur les vidéos : seule la date du test change dans le fichier. */
 async function testPublication() {
   const hub = await github();
-  if (!hub) return reply({ error: "GITHUB_TOKEN ou GITHUB_REPO manque sur le serveur." }, 503);
+  if (!hub) return reply({ error: absent() }, 503);
   for (let attempt = 0; attempt < 3; attempt++) {
     const { sha, overrides } = await hub.read(), commit = await hub.write(sha, { ...overrides, [TESTED]: new Date().toISOString() } as unknown as VideoOverrides, "Vidéos : test de publication");
     if (commit) return reply({ overrides, commit });
@@ -96,7 +99,7 @@ export const POST = guarded(async (request) => {
   if (!edits || typeof edits !== "object" || Array.isArray(edits) || Object.values(edits).some((e) => !e || typeof e !== "object")) return reply({ error: "Envoi illisible." }, 400);
   const keys = Object.keys(edits), hub = await github();
   if (!keys.length) return reply({ error: "Rien à enregistrer." }, 400);
-  if (!hub) return reply({ error: "GITHUB_TOKEN ou GITHUB_REPO manque sur le serveur." }, 503);
+  if (!hub) return reply({ error: absent() }, 503);
   for (let attempt = 0; attempt < 3; attempt++) {
     const { sha, overrides } = await hub.read(), missing = keys.find((k) => !Object.hasOwn(overrides, k));
     if (missing) return reply({ error: `Match inconnu : ${missing.slice(0, 20)}.` }, 400);

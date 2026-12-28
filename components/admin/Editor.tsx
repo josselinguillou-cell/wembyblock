@@ -177,9 +177,9 @@ export function Editor() {
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg/95 backdrop-blur-sm">
         <div className="wrap flex flex-wrap items-center justify-end gap-2.5 py-3">
           <p role="status" className={`mr-auto text-sm whitespace-pre-line ${notice ? (notice.ok ? "text-teal" : "text-rose") : "text-mut"}`}>
-            {notice ? <>{notice.text} {notice.url && <a className="underline" href={notice.url} target="_blank" rel="noopener noreferrer">Voir le commit</a>}</> : dirty.length ? `${dirty.length} match${dirty.length > 1 ? "s" : ""} modifié${dirty.length > 1 ? "s" : ""}, non publié${dirty.length > 1 ? "s" : ""}.` : "Aucune modification."}
+            {notice ? <>{notice.text} {notice.url && <a className="underline" href={notice.url} target="_blank" rel="noopener noreferrer">Voir le commit</a>}</> : dirty.length ? `${dirty.length} match${dirty.length > 1 ? "s" : ""} modifié${dirty.length > 1 ? "s" : ""}, non publié${dirty.length > 1 ? "s" : ""}.` : data.canSave ? "Aucune modification." : "Publication désactivée : le message orange en haut de la page dit pourquoi."}
           </p>
-          <button className="btn disabled:opacity-45" disabled={busy || !data.canSave} title="Crée un vrai commit qui ne change que la date du test" onClick={() => publish(true)}><FlaskConical size={16} aria-hidden="true" />Tester la publication</button>
+          <button className="btn disabled:opacity-45" disabled={busy} title="Crée un vrai commit qui ne change que la date du test" onClick={() => publish(true)}><FlaskConical size={16} aria-hidden="true" />Tester la publication</button>
           <button className="btn" onClick={exportJson}><Download size={16} aria-hidden="true" />Exporter le JSON</button>
           <button className="btn btn-on disabled:opacity-45" disabled={busy || !dirty.length || !data.canSave} onClick={() => publish()}><Upload size={16} aria-hidden="true" />{busy ? "Publication…" : "Enregistrer et Publier"}</button>
         </div>
