@@ -89,7 +89,7 @@ Page privée, absente du menu et de `sitemap.xml`, et refusée aux moteurs de re
 
 Le bouton « Auto-détecter les 6 vidéos » (route `/api/admin/auto-find-videos`, réservée à la session admin) et la tâche du matin partagent `scripts/lib/autoFind.mjs` :
 
-- **YouTube** : chaînes officielles NBA Extra, NBA, NBA En Español, NBA Brasil et NBA Japan. Avec `YOUTUBE_API_KEY`, par l'API Data v3 (101 unités par région, sur 10 000 par jour par défaut). Sans clé, par les pages publiques, que YouTube peut refuser aux serveurs.
+- **YouTube** : chaînes officielles NBA Extra, NBA, NBA En Español, NBA Brasil et NBA Japan. Avec `YOUTUBE_API_KEY`, par l'API Data v3 (101 unités par région, sur 10 000 par jour par défaut). Sans clé, par les pages publiques : essai du 28 décembre 2026 concluant depuis GitHub pour `en`, `es`, `pt` et `ja` sur Spurs-Knicks, mais pas pour `fr`, dont les vidéos ne sont pas montrées hors de France, et sans lecture des chapitres.
 - **Bilibili** : recherche publique, limitée au compte officiel NBA. Bilibili refuse parfois les demandes automatiques (erreur 412) : le script le signale et n'insiste pas.
 - **Choix** : vidéo publiée dans les 5 jours, titre qui cite les Spurs ou Wembanyama et l'adversaire (à défaut, dans la description). Sans vidéo sûre, la case reste vide.
 - **Départs** : un chapitre horodaté qui nomme un contre de Wembanyama donne son départ, moins 5 secondes.

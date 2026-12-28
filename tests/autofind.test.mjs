@@ -57,6 +57,7 @@ test("API YouTube et Bilibili", async () => {
   assert.deepEqual([found.en.id, found.en.starts, found.zh.id, found.zh.title], [id("e"), { a: 55 }, BV, "统治攻防！文班亚马爆砍41分带领马刺复仇尼克斯"]);
   assert.ok(calls.every(([u]) => !u.href.includes("cle")), "la clé ne doit pas figurer dans l'adresse");
   assert.equal(calls.find(([u]) => u.pathname.endsWith("/search"))[0].searchParams.get("channelId"), "UCWJ2lWNubArHWmf3FIHbfcQ");
+  assert.equal(calls.find(([u]) => u.pathname.endsWith("/search"))[0].searchParams.get("regionCode"), "US");
 });
 
 test("sans clé : pages publiques de YouTube", async () => {
