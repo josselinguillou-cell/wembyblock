@@ -24,10 +24,10 @@
 ["2027-01-30T22:30Z","GSW",0,"Chase Center, San Francisco"]
 ],
 "seasons":[
-{"annee":2023,"matchs":71,"contres":254,"pts":21.4,"reb":10.6,"int":1.2,"fg":46.5,"tp":32.5},
-{"annee":2024,"matchs":46,"contres":176,"pts":24.3,"reb":11,"int":1.1,"fg":47.6,"tp":35.2},
-{"annee":2025,"matchs":64,"contres":197,"pts":25,"reb":11.5,"int":1,"fg":51.2,"tp":34.9},
-{"annee":2026,"matchs":30,"contres":109,"pts":31.9,"reb":12.7,"int":1.4,"fg":52.2,"tp":33.5}
+{"season":"2023-24","annee":2023,"matchs":71,"contres":254,"pts":21.4,"reb":10.6,"ast":3.9,"int":1.2,"fg":46.5,"tp":32.5},
+{"season":"2024-25","annee":2024,"matchs":46,"contres":176,"pts":24.3,"reb":11,"ast":3.7,"int":1.1,"fg":47.6,"tp":35.2},
+{"season":"2025-26","annee":2025,"matchs":64,"contres":197,"pts":25,"reb":11.5,"ast":3.1,"int":1,"fg":51.2,"tp":34.9},
+{"season":"2026-27","annee":2026,"matchs":30,"contres":109,"pts":31.9,"reb":12.7,"ast":2.9,"int":1.4,"fg":52.2,"tp":33.5}
 ],
 "quarters2026":[20,34,33,22],
 "minutesByQuarter":{"2023":[480.6,530,516.4,549.2],"2024":[347.5,386.3,377.9,405.5],"2025":[418.3,528.1,491.6,422]},

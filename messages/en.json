@@ -123,6 +123,10 @@
     "raceTitle": "The race for blocks",
     "profileTitle": "Profile and quarters",
     "tabSeasons": "Seasons",
+    "live": "In progress",
+    "recap": "Season summary",
+    "recapNote": "Points, rebounds and assists are per-game averages.",
+    "ast": "Assists",
     "tabRace": "Vs the legends",
     "tabProfile": "Profile",
     "current": "(in progress)",
@@ -174,7 +178,9 @@
     "total": "Total",
     "per36": "Per 36 min",
     "clutch": "clutch blocks",
-    "clutchNote": "Last 5 minutes or overtime, score within 5 points. {s}."
+    "clutchNote": "Last 5 minutes or overtime, score within 5 points. {s}.",
+    "clutchNone": "Block-by-block detail for {s} has not been imported yet.",
+    "noRank": "{s}, in progress: per-game averages. NBA ranks have not been imported for this season yet."
   },
   "players": {
     "asOf": "Blocked-player list current through {date}.",

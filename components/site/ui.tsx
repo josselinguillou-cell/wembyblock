@@ -4,7 +4,7 @@ import { Share2 } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { SeasonFilter } from "@/lib/stats";
 import type { Card } from "@/lib/share";
-import { initials, key, slug, sn } from "@/lib/format";
+import { initials, key, slug } from "@/lib/format";
 import ids from "@/lib/nbaIds.json";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
@@ -27,7 +27,7 @@ export function Segmented<T extends string | number>({ value, onChange, options,
 
 export function SeasonPicker() {
   const { d, season, setSeason } = useDash(), { tr } = useI18n();
-  return <Segmented<SeasonFilter> label={tr("common.season")} value={season} onChange={setSeason} options={[["all", tr("common.career")], ...d.seasons.map((s): [SeasonFilter, string] => [s.annee, sn(s.annee)])]} />;
+  return <Segmented<SeasonFilter> label={tr("common.season")} value={season} onChange={setSeason} options={[["all", tr("common.career")], ...d.seasons.map((s): [SeasonFilter, string] => [s.annee, s.season])]} />;
 }
 
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {

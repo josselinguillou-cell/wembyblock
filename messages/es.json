@@ -123,6 +123,10 @@
     "raceTitle": "La carrera por los tapones",
     "profileTitle": "Perfil y cuartos",
     "tabSeasons": "Temporadas",
+    "live": "En curso",
+    "recap": "Resumen por temporada",
+    "recapNote": "Puntos, rebotes y asistencias: promedios por partido.",
+    "ast": "Asistencias",
     "tabRace": "Ante las leyendas",
     "tabProfile": "Perfil",
     "current": "(en curso)",
@@ -174,7 +178,9 @@
     "total": "Total",
     "per36": "Por 36 min",
     "clutch": "tapones en el clutch",
-    "clutchNote": "Últimos 5 minutos o prórroga, diferencia de 5 puntos como máximo. {s}."
+    "clutchNote": "Últimos 5 minutos o prórroga, diferencia de 5 puntos como máximo. {s}.",
+    "clutchNone": "El detalle de los tapones de {s} aún no se ha importado.",
+    "noRank": "{s}, en curso: promedios por partido. Los puestos en la NBA aún no se han importado para esta temporada."
   },
   "players": {
     "asOf": "Lista de taponados actualizada al {date}.",

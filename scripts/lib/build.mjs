@@ -91,13 +91,16 @@ function totals(rows) {
   for (const r of rows) {
     const m = minutes(r.min);
     if (!m) continue;
-    const t = by.get(r.player.id) ?? { id: r.player.id, gp: 0, min: 0, pts: 0, reb: 0, blk: 0, stl: 0, fga: 0, fgm: 0, a3: 0, m3: 0 };
-    t.gp++; t.min += m; t.pts += r.pts ?? 0; t.reb += r.reb ?? 0; t.blk += r.blk ?? 0; t.stl += r.stl ?? 0;
+    const t = by.get(r.player.id) ?? { id: r.player.id, gp: 0, min: 0, pts: 0, reb: 0, ast: 0, blk: 0, stl: 0, fga: 0, fgm: 0, a3: 0, m3: 0 };
+    t.gp++; t.min += m; t.pts += r.pts ?? 0; t.reb += r.reb ?? 0; t.ast += r.ast ?? 0; t.blk += r.blk ?? 0; t.stl += r.stl ?? 0;
     t.fga += r.fga ?? 0; t.fgm += r.fgm ?? 0; t.a3 += r.fg3a ?? 0; t.m3 += r.fg3m ?? 0;
     by.set(r.player.id, t);
   }
   return by;
 }
+
+/** Nom d'une saison, partout sous la forme 2026-27 */
+const seasonName = (y) => `${y}-${String(y + 1).slice(2)}`;
 
 /** Rang et percentile parmi les joueurs qualifiés */
 function percentiles(by, meId, maxGames) {
@@ -209,8 +212,8 @@ export function build(prev, raw, now) {
   if (before && (tot.gp < before.matchs || tot.blk < before.contres))
     throw new Error(`Régression : ${tot.gp} matchs et ${tot.blk} contres reçus, ${before.matchs} et ${before.contres} déjà publiés`);
   const line = {
-    annee: season, matchs: tot.gp, contres: tot.blk, pts: round(tot.pts / tot.gp, 1), reb: round(tot.reb / tot.gp, 1),
-    int: round(tot.stl / tot.gp, 1), fg: round((100 * tot.fgm) / tot.fga, 1), tp: round((100 * tot.m3) / Math.max(1, tot.a3), 1),
+    season: seasonName(season), annee: season, matchs: tot.gp, contres: tot.blk, pts: round(tot.pts / tot.gp, 1), reb: round(tot.reb / tot.gp, 1),
+    ast: round(tot.ast / tot.gp, 1), int: round(tot.stl / tot.gp, 1), fg: round((100 * tot.fgm) / tot.fga, 1), tp: round((100 * tot.m3) / Math.max(1, tot.a3), 1),
   };
   D.seasons = [...prev.seasons.filter((s) => s.annee !== season), line];
   const oldGames = prev.games.filter((g) => g[3] !== season);
@@ -450,6 +453,8 @@ export function check(D) {
   ok(!Number.isNaN(Date.parse(D.updatedAt)), "updatedAt invalide");
   for (const s of D.seasons) {
     const g = D.games.filter((x) => x[3] === s.annee);
+    ok(s.season === seasonName(s.annee), `${s.annee} : season doit valoir "${seasonName(s.annee)}"`);
+    ok(["pts", "reb", "ast", "int", "fg", "tp"].every((k) => Number.isFinite(s[k])), `${s.annee} : une moyenne manque`);
     ok(g.length === s.matchs, `${s.annee} : ${g.length} matchs listés pour ${s.matchs}`);
     ok(sum(g.map((x) => x[2])) === s.contres, `${s.annee} : les contres par match ne donnent pas ${s.contres}`);
     const d = D.blocks.filter((b) => D.games[b[0]]?.[3] === s.annee);
@@ -460,6 +465,7 @@ export function check(D) {
   const seen = new Map();
   for (const b of D.blocks) seen.set(b[6], (seen.get(b[6]) ?? 0) + 1);
   ok(D.victims.every((v) => v.total === (seen.get(v.id) ?? 0) + v.c2026), "totaux de victims incohérents");
+  ok(D.seasons.at(-1).annee === D.meta.saison, "la saison en cours manque dans seasons");
   ok(D.clips.length === D.blocks.length, `${D.clips.length} clips pour ${D.blocks.length} contres`);
   ok(D.clips.every((c, i) => { const b = D.blocks[i]; return b && c.date === D.games[b[0]][0] && c.quarter === b[1] && c.clock === clock(b[2]) && c.victimName === D.victims[b[6]].nom; }), "clips et contres décalés");
   ok(D.clips.every((c) => c.youtubeId == null || /^[\w-]{11}$/.test(c.youtubeId)), "identifiant YouTube inattendu");

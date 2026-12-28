@@ -123,6 +123,10 @@
     "raceTitle": "A corrida pelos tocos",
     "profileTitle": "Perfil e quartos",
     "tabSeasons": "Temporadas",
+    "live": "Em andamento",
+    "recap": "Resumo por temporada",
+    "recapNote": "Pontos, rebotes e assistências: médias por jogo.",
+    "ast": "Assistências",
     "tabRace": "Contra as lendas",
     "tabProfile": "Perfil",
     "current": "(em andamento)",
@@ -174,7 +178,9 @@
     "total": "Total",
     "per36": "Por 36 min",
     "clutch": "tocos no clutch",
-    "clutchNote": "5 minutos finais ou prorrogação, diferença de até 5 pontos. {s}."
+    "clutchNote": "5 minutos finais ou prorrogação, diferença de até 5 pontos. {s}.",
+    "clutchNone": "O detalhe dos tocos de {s} ainda não foi importado.",
+    "noRank": "{s}, em andamento: médias por jogo. As posições na NBA ainda não foram importadas para esta temporada."
   },
   "players": {
     "asOf": "Lista de jogadores bloqueados atualizada até {date}.",

@@ -368,8 +368,8 @@ def merge(data: dict, season: int, log: list[dict], detail: dict[str, list[dict]
 
     s = lambda k: sum(g[k] for g in log)  # noqa: E731
     line = {
-        "annee": season, "matchs": len(log), "contres": total, "pts": round(s("pts") / len(log), 1), "reb": round(s("reb") / len(log), 1),
-        "int": round(s("stl") / len(log), 1), "fg": round(100 * s("fgm") / s("fga"), 1), "tp": round(100 * s("fg3m") / max(1, s("fg3a")), 1),
+        "season": f"{season}-{(season + 1) % 100:02d}", "annee": season, "matchs": len(log), "contres": total, "pts": round(s("pts") / len(log), 1), "reb": round(s("reb") / len(log), 1),
+        "ast": round(s("ast") / len(log), 1), "int": round(s("stl") / len(log), 1), "fg": round(100 * s("fgm") / s("fga"), 1), "tp": round(100 * s("fg3m") / max(1, s("fg3a")), 1),
     }
     data["seasons"] = [x for x in data["seasons"] if x["annee"] != season] + [line]
     last = log[-1]["date"]
@@ -418,7 +418,7 @@ class Nba:
             rows.append({
                 "gameId": str(r["Game_ID"]), "date": datetime.strptime(r["GAME_DATE"].title(), "%b %d, %Y").strftime("%Y-%m-%d"),
                 "opponent": r["MATCHUP"].split()[-1], "win": int(r["WL"] == "W"),
-                **{k: number(r[k.upper()]) for k in ("pts", "reb", "stl", "blk", "fgm", "fga", "fg3m", "fg3a")},
+                **{k: number(r[k.upper()]) for k in ("pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a")},
             })
         return rows
 

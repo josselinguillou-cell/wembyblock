@@ -123,6 +123,10 @@
     "raceTitle": "La course aux contres",
     "profileTitle": "Profil et quart-temps",
     "tabSeasons": "Saisons",
+    "live": "En cours",
+    "recap": "Récapitulatif par saison",
+    "recapNote": "Points, rebonds et passes : moyennes par match.",
+    "ast": "Passes",
     "tabRace": "Face aux légendes",
     "tabProfile": "Profil",
     "current": "(en cours)",
@@ -174,7 +178,9 @@
     "total": "Total",
     "per36": "Pour 36 min",
     "clutch": "contres dans le clutch",
-    "clutchNote": "5 dernières minutes ou prolongation, écart de 5 points au plus. {s}."
+    "clutchNote": "5 dernières minutes ou prolongation, écart de 5 points au plus. {s}.",
+    "clutchNone": "Le détail des contres {s} n’est pas encore importé.",
+    "noRank": "{s}, en cours : moyennes par match. Les rangs NBA ne sont pas encore importés pour cette saison."
   },
   "players": {
     "asOf": "Victimes à jour au {date}.",

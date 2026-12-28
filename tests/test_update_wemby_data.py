@@ -18,7 +18,7 @@ SEASON = DATA["meta"]["saison"]
 def fake_season():
     """Une saison entière au même format que NBA.com, plus un match à 3 contres."""
     games = [g for g in DATA["games"] if g[3] == SEASON] + [["2027-04-01", "MEM", 3, SEASON]]
-    line = dict(pts=30, reb=12, stl=1, fgm=11, fga=22, fg3m=2, fg3a=6, win=1)
+    line = dict(pts=30, reb=12, ast=3, stl=1, fgm=11, fga=22, fg3m=2, fg3a=6, win=1)
     log = [dict(gameId=f"00226{n:05d}", date=g[0], opponent=g[1], blk=g[2], **line) for n, g in enumerate(games)]
     detail = {
         g["gameId"]: [dict(eventId=100 + k, period=k % 4 + 1, secs=300 - k, x=0, y=250 if k == 0 else 10, zone=3 if k == 0 else 0, victimId=1 + k % 2, clutch=0) for k in range(g["blk"])]

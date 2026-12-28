@@ -171,3 +171,12 @@ test("client : pagination, attente et offre insuffisante", async () => {
   const denied = createClient("cle", { fetchImpl: async () => ({ ok: false, status: 401 }), sleep, perMinute: 1e9 });
   await assert.rejects(denied.all("/v1/stats"), TierError);
 });
+
+test("saisons : les quatre saisons, dont celle en cours, avec leur nom et leurs moyennes", () => {
+  assert.deepEqual(prev.seasons.slice(0, 4).map((s) => s.season), ["2023-24", "2024-25", "2025-26", "2026-27"]);
+  assert.equal(prev.seasons.at(-1).annee, prev.meta.saison);
+  const broken = structuredClone(prev);
+  broken.seasons.at(-1).season = "2026-2027";
+  assert.ok(check(broken).some((p) => p.includes('"2026-27"')));
+  assert.ok(check({ ...structuredClone(prev), seasons: prev.seasons.slice(0, -1) }).some((p) => p.includes("saison en cours")));
+});

@@ -123,6 +123,10 @@
     "raceTitle": "盖帽竞赛",
     "profileTitle": "技术特点与各节数据",
     "tabSeasons": "赛季",
+    "live": "进行中",
+    "recap": "各赛季汇总",
+    "recapNote": "得分、篮板和助攻均为场均数据。",
+    "ast": "助攻",
     "tabRace": "对比传奇",
     "tabProfile": "特点",
     "current": "（进行中）",
@@ -174,7 +178,9 @@
     "total": "总数",
     "per36": "每36分钟",
     "clutch": "关键时刻盖帽",
-    "clutchNote": "最后5分钟或加时赛，分差不超过5分。{s}。"
+    "clutchNote": "最后5分钟或加时赛，分差不超过5分。{s}。",
+    "clutchNone": "{s}赛季的逐次盖帽数据尚未导入。",
+    "noRank": "{s}赛季进行中：场均数据。本赛季的联盟排名尚未导入。"
   },
   "players": {
     "asOf": "被盖球员名单更新至{date}。",
