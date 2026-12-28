@@ -2,14 +2,14 @@
 
 Site Next.js : contres de Victor Wembanyama par saison et par joueur, joueurs jamais contrés, probabilités pour le prochain match des Spurs.
 
-## Mettre en ligne (wembyblock.com)
+## Mise en ligne (wembyblock.com)
 
-1. **Contact** : ajouter une adresse dans `lib/site.ts` (`editor.email`), puis `npm run check:site`.
-2. **GitHub** : `gh auth login`, puis `gh repo create wembyblock --public --source=. --push`.
-3. **Actions** : dans le dépôt, *Settings > Secrets and variables > Actions*, ajouter le secret `BDL_API_KEY` (clé créée sur https://app.balldontlie.io). Avec l'offre GOAT, ajouter aussi la variable `BDL_REQUESTS_PER_MINUTE` à `300`.
-4. **Première mise à jour** : *Actions > Mise à jour des statistiques > Run workflow* (voir « Origine des données »). Si l'enregistrement échoue avec une erreur 403, choisir *Read and write permissions* dans *Settings > Actions > General > Workflow permissions*.
-5. **Vercel** : `npx vercel login`, `npx vercel link`, `npx vercel git connect`, `npx vercel env add BDL_API_KEY production`, puis `npx vercel --prod`.
-6. **Domaine** : `npx vercel domains add wembyblock.com` et `npx vercel domains add www.wembyblock.com`. Copier dans la zone DNS d'OVHcloud les valeurs affichées par Vercel, et retirer les anciens enregistrements A et AAAA du domaine nu et de `www`. Ne pas toucher aux enregistrements MX.
+Le dépôt GitHub est relié au projet Vercel `wembyblock` : chaque envoi sur `main` redéploie le site. Il reste à :
+
+1. **DNS** : dans la zone OVHcloud, copier les valeurs affichées par `npx vercel domains verify wembyblock.com` et `npx vercel domains verify www.wembyblock.com`, après avoir retiré les enregistrements A, AAAA et TXT d'accueil d'OVH. Ne pas toucher aux MX.
+2. **Clé BALLDONTLIE** (https://app.balldontlie.io) : l'ajouter dans GitHub (*Settings > Secrets and variables > Actions*, secret `BDL_API_KEY`) et dans Vercel (*Settings > Environment Variables*, même nom). Avec l'offre GOAT, ajouter dans GitHub la variable `BDL_REQUESTS_PER_MINUTE` à `300`.
+3. **Première mise à jour** : *Actions > Mise à jour des statistiques > Run workflow* (voir « Origine des données »). En cas d'erreur 403 à l'enregistrement, choisir *Read and write permissions* dans *Settings > Actions > General > Workflow permissions*.
+4. **Contact** : ajouter une adresse dans `lib/site.ts` (`editor.email`).
 
 `www` renvoie vers `https://wembyblock.com` (`next.config.mjs`). Chaque jour, GitHub reconstruit `wemby_data.json` et l'enregistre ; le dépôt étant relié à Vercel, le site se redéploie seul.
 
