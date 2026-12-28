@@ -125,7 +125,7 @@
     ]
   },
   "2026-11-15-UTA": {
-    "sources": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": null, "en": "8npj6HXy63Y", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q1-8:29", "quarter": 1, "clock": "8:29", "victimName": "Keyonte George", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q1-8:24", "quarter": 1, "clock": "8:24", "victimName": "Josh Green", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
@@ -135,14 +135,14 @@
     ]
   },
   "2026-11-13-GSW": {
-    "sources": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": null, "en": "0cL2tTuLJJk", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q2-8:15", "quarter": 2, "clock": "8:15", "victimName": "Brandin Podziemski", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q3-5:27", "quarter": 3, "clock": "5:27", "victimName": "Yaxel Lendeborg", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
     ]
   },
   "2026-11-11-CHI": {
-    "sources": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": "QGAX5KXH5IM", "en": "nU68AjSMkYE", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q2-7:22", "quarter": 2, "clock": "7:22", "victimName": "Isaac Okoro", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q2-2:04", "quarter": 2, "clock": "2:04", "victimName": "Tre Jones", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
@@ -152,7 +152,7 @@
     ]
   },
   "2026-11-09-PHX": {
-    "sources": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": null, "en": "fZRq0ZJQa2I", "es": "Sj4ox6qbzms", "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q2-9:42", "quarter": 2, "clock": "9:42", "victimName": "Jalen Green", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q2-9:05", "quarter": 2, "clock": "9:05", "victimName": "Oso Ighodaro", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
@@ -165,7 +165,7 @@
     ]
   },
   "2026-11-07-POR": {
-    "sources": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": "m4nakkeq6zU", "en": "RSMUC3aHIIk", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q2-3:15", "quarter": 2, "clock": "3:15", "victimName": "Toumani Camara", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q3-9:24", "quarter": 3, "clock": "9:24", "victimName": "Damian Lillard", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
@@ -179,7 +179,7 @@
     ]
   },
   "2026-11-04-DAL": {
-    "sources": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": null, "en": "CGMqqffvAZw", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q1-11:22", "quarter": 1, "clock": "11:22", "victimName": "Cooper Flagg", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q1-1:28", "quarter": 1, "clock": "1:28", "victimName": "Cooper Flagg", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
