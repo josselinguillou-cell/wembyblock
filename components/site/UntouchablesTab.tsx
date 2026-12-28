@@ -15,7 +15,7 @@ const az = (a: Faced, b: Faced) => a.nom.localeCompare(b.nom, "fr");
 const SORTS: Record<string, (a: Faced, b: Faced) => number> = { m: (a, b) => b.min - a.min || az(a, b), t: (a, b) => b.shots - a.shots || b.min - a.min || az(a, b), g: (a, b) => b.games - a.games || b.min - a.min || az(a, b), a: az };
 
 function Card({ u, next }: { u: Faced; next?: ScheduleRow }) {
-  const { tr, day, num, pos: posOf } = useI18n(), { d } = useDash(), c = u.cats.includes("elite") ? "elite" : u.cats[0], about = u.approx ? "≈ " : "";
+  const { tr, local, num, pos: posOf } = useI18n(), { d } = useDash(), c = u.cats.includes("elite") ? "elite" : u.cats[0], about = u.approx ? "≈ " : "";
   return (
     <li className={`card flex flex-col overflow-hidden ${c === "elite" ? "border-gold/60!" : ""}`}>
       <div className="flex items-center gap-4 p-4">
@@ -25,7 +25,7 @@ function Card({ u, next }: { u: Faced; next?: ScheduleRow }) {
       <dl className="mt-auto grid grid-cols-3 border-t border-line">
         {([["min", u.min ? about + num(Math.round(u.min)) : 0], ["games", num(u.games)], ["shots", u.shots ? about + num(u.shots) : 0]] as const).map(([k, v]) => <div key={k} className="flex flex-col-reverse justify-end border-line px-2 py-3 text-center not-first:border-l"><dt className="text-xs leading-snug text-mut">{tr(`unt.${k}`)}</dt><dd className="num text-xl font-medium">{v}</dd></div>)}
       </dl>
-      {next && <p className="flex items-center gap-2 border-t border-orange/30 bg-orange/10 px-4 py-2 text-[13px]"><Crosshair size={15} aria-hidden="true" className="shrink-0 text-orange" /><span>{tr("unt.nextTarget")}<span className="text-mut"> · {day(next[0])}</span></span></p>}
+      {next && <p className="flex items-center gap-2 border-t border-orange/30 bg-orange/10 px-4 py-2 text-[13px]"><Crosshair size={15} aria-hidden="true" className="shrink-0 text-orange" /><span>{tr("unt.nextTarget")}<span className="text-mut"> · {local(next[0], { weekday: "short", day: "numeric", month: "short" })}</span></span></p>}
     </li>
   );
 }
