@@ -101,7 +101,7 @@ Le site affiche les portraits officiels, chargés depuis `cdn.nba.com`. `lib/nba
 
 ## Photo de l'accueil
 
-`public/images/wemby-hero.png` est posée au centre de l'accueil. Une image transparente garde ses couleurs ; une image à fond sombre est fondue dans la page (`lib/heroImage.ts` choisit à la compilation). Sans le fichier, l'accueil s'affiche sans joueur. Le cadrage suppose que le bout des doigts est à 7 % du haut de l'image : il tombe alors sur le repère 3,96 m.
+`public/images/wemby-hero.png` est posée au centre de l'accueil. Une image transparente garde ses couleurs ; une image à fond sombre est fondue dans la page (`lib/heroImage.ts` choisit à la compilation). Sans le fichier, l'accueil s'affiche sans joueur. Sa taille et sa place par rapport au panneau reprennent la photo du match (`Player` et `Board`, dans `components/site/Hero.tsx`) : elles sont à revoir si l'image change.
 
 ## Régler le simulateur
 

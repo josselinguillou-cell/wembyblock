@@ -100,23 +100,24 @@ const Blueprint = () => (
 /**
  * Panneau NBA de face, à l'échelle de la règle : 1 unité = 1 cm et la hauteur du dessin vaut 4 m.
  * Panneau de 183 × 107 cm, arceau de 46 cm à 305 cm du sol, donc à y = 95.
+ * Vu légèrement de côté, comme sur la photo du match : arceau 7 cm à gauche de l'axe du panneau, scène décalée de 28 cm pour rester centrée.
  */
 const Board = () => (
-  <svg viewBox="-150 0 300 400" className="absolute left-1/2 h-full w-auto max-w-none -translate-x-1/2 overflow-visible opacity-[0.16]" fill="none" stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" strokeLinecap="round">
+  <svg viewBox="-122 0 300 400" className="absolute left-1/2 h-full w-auto max-w-none -translate-x-1/2 overflow-visible opacity-[0.16]" fill="none" stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" strokeLinecap="round">
     <rect x="-91.5" y="3" width="183" height="107" rx="3" fill="#00B2A9" fillOpacity=".22" stroke="none" />
     <motion.path d="M-88.5 3H88.5A3 3 0 0 1 91.5 6V107A3 3 0 0 1 88.5 110H-88.5A3 3 0 0 1 -91.5 107V6A3 3 0 0 1 -88.5 3ZM-86 8.5H86V104.5H-86ZM-30.5 44H30.5V89H-30.5ZM-27.5 47H27.5V86H-27.5Z" {...draw(0.3)} />
     <motion.path d="M-86 8.5L-30.5 44M86 8.5L30.5 44M-91.5 78H-95V114H-60M91.5 78H95V114H60" stroke="#00B2A9" strokeWidth="1.6" {...draw(0.6)} />
-    <motion.path d="M-23 95A23 4.6 0 0 0 23 95A23 4.6 0 0 0 -23 95M-8 89V93H8V89" stroke="#7FF5EE" strokeWidth="2.6" {...draw(0.5)} />
-    <motion.path d="M-23 96L-12 136M-12 98.9L-3 138M0 99.6L6 138M12 98.9L12 136M23 96L12 136M12 98.9L-3 138M0 99.6L-12 136M-12 98.9L-12 136M23 96L6 138M-23 96L-3 138M-12 136L-3 138H6L12 136" strokeWidth=".9" {...draw(0.8)} />
+    <motion.path d="M-23 95A23 4.6 0 0 0 23 95A23 4.6 0 0 0 -23 95M-8 89V93H8V89" transform="translate(-7 0)" stroke="#7FF5EE" strokeWidth="2.6" {...draw(0.5)} />
+    <motion.path d="M-23 96L-12 136M-12 98.9L-3 138M0 99.6L6 138M12 98.9L12 136M23 96L12 136M12 98.9L-3 138M0 99.6L-12 136M-12 98.9L-12 136M23 96L6 138M-23 96L-3 138M-12 136L-3 138H6L12 136" transform="translate(-7 0)" strokeWidth=".9" {...draw(0.8)} />
   </svg>
 );
 
-/** Photo : cadrée pour que le bout des doigts (7,1 % sous le bord haut du fichier) touche le repère 3,96 m. Le bas s'efface sous le titre. Un fond sombre disparaît dans la page ; un détourage garde ses vraies couleurs. */
+/** Photo : taille et place mesurées sur la photo du match, par rapport au panneau et à l'arceau. Le bas s'efface sous le titre. Un fond sombre disparaît dans la page ; un détourage garde ses vraies couleurs. */
 function Player({ photo, x, y }: { photo: HeroImage; x: MotionValue<number>; y: MotionValue<number> }) {
   return (
-    <motion.div className="absolute -top-[5.8%] left-1/2 h-[96%]" style={{ x, y }}>
+    <motion.div className="absolute top-0 left-1/2 h-[87.3%]" style={{ x, y }}>
       <motion.div className="h-full drop-shadow-[0_0_1px_#ffffff80] drop-shadow-[0_0_26px_#00B2A966]" initial={{ y: 150, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 70, damping: 13, delay: 0.35 }}>
-        <Image src={photo.src} width={photo.width} height={photo.height} alt="Victor Wembanyama" preload sizes="80vh" className="h-full w-auto max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_72%,transparent_100%)]" />
+        <Image src={photo.src} width={photo.width} height={photo.height} alt="Victor Wembanyama" preload sizes="80vh" className="h-full w-auto max-w-none -translate-x-[42.8%] [mask-image:linear-gradient(to_bottom,black_72%,transparent_100%)]" />
       </motion.div>
     </motion.div>
   );
@@ -147,7 +148,7 @@ export function Hero({ s, portraits, photo, onTab, onMilestone, ready }: { s: Su
         <div className="absolute inset-0 bg-[linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] bg-size-[56px_56px] opacity-[0.04]" />
         {/* Plan arrière. Même cadre vertical que la règle : l'arceau tombe sur le repère 3,05 m. */}
         <motion.div aria-hidden="true" className="absolute inset-0" style={{ x: bx, y: by }}><Blueprint /></motion.div>
-        <span aria-hidden="true" className={`absolute right-1/2 left-36 max-lg:hidden ${FRAME}`}><i className="absolute inset-x-0 border-t border-dashed border-ink/25" style={{ bottom: `${(RIM / RULE) * 100}%` }} /></span>
+        <span aria-hidden="true" className={`absolute right-[calc(50%+11svh)] left-36 max-lg:hidden ${FRAME}`}><i className="absolute inset-x-0 border-t border-dashed border-ink/25" style={{ bottom: `${(RIM / RULE) * 100}%` }} /></span>
         <motion.div aria-hidden="true" className={`absolute ${FRAME} ${STAGE}`} style={{ x: bx, y: by }}><Board /></motion.div>
         {/* Plan intermédiaire : « screen » laisse voir les tracés du panneau à travers les rubans */}
         <motion.div aria-hidden="true" className="absolute inset-0 mix-blend-screen" style={{ x: rx, y: ry }}><div className="absolute top-[42%] left-1/2 grid w-[200vmax] -translate-1/2 rotate-[24deg] gap-[clamp(6px,0.9vw,14px)]">{RIBBONS.map((_, i) => <Ribbon key={i} i={i} scroll={scroll} />)}</div></motion.div>
