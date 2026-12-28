@@ -41,7 +41,8 @@ export function CourtChart({ list }: { list: number[] }) {
   const running = playing && steps && !ended;
 
   const placed = useMemo(() => order.filter((i) => d.clips[i].x != null), [d, order]);
-  const shown = useMemo(() => (steps ? order.slice(0, at).filter((i) => d.clips[i].x != null) : [...placed]).sort((a, b) => +(d.clips[a].shotType === "3PT") - +(d.clips[b].shotType === "3PT")), [d, order, placed, steps, at]);
+  // Tracé du plus récent au plus ancien, les 3 points par-dessus.
+  const shown = useMemo(() => (steps ? order.slice(0, at).filter((i) => d.clips[i].x != null) : [...placed]).reverse().sort((a, b) => +(d.clips[a].shotType === "3PT") - +(d.clips[b].shotType === "3PT")), [d, order, placed, steps, at]);
   const hex = useMemo(() => (mode === "hex" ? hexbins(shown.map((i) => [d.clips[i].x!, d.clips[i].y!])) : []), [d, mode, shown]), most = Math.max(1, ...hex.map((h) => h.n));
   const shots = useMemo(() => placed.map((i) => ({ x: d.clips[i].x!, y: d.clips[i].y!, three: d.clips[i].shotType === "3PT" })), [d, placed]);
   const zones = useMemo(() => { const z = [0, 0, 0, 0]; for (const i of shown) z[d.blocks[i][5]!]++; return z; }, [d, shown]);
@@ -54,7 +55,7 @@ export function CourtChart({ list }: { list: number[] }) {
   const play = () => { if (running) return setPlaying(false); go(ended ? 1 : at); setPlaying(true); };
   const board = [isoPoint(-30, -12, 95), isoPoint(30, -12, 95), isoPoint(30, -12, 130), isoPoint(-30, -12, 130)], foot = isoPoint(0, -40), neck = isoPoint(0, -12, 100), rim = isoPoint(0, 0, 100);
   return (
-    <div className="card p-4 sm:p-5">
+    <div className="card bg-card! bg-none! p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
         <Segmented label={tr("court.view")} value={view} onChange={(v) => { setPlaying(false); setView(v); }} options={[["steps", tr("court.progressive")], ["all", tr("court.showAll")]]} />
         <Segmented label={tr("court.display")} value={mode} onChange={setMode} options={[["pts", tr("court.dots")], ["hex", tr("court.density")]]} />
@@ -63,7 +64,6 @@ export function CourtChart({ list }: { list: number[] }) {
       <svg viewBox={VIEW} className="mt-4 block w-full" role="group" aria-label={tr("court.aria")}>
         <g style={{ transform: iso ? `matrix(${ISO.join(",")})` : "matrix(1,0,0,1,0,0)", transition: "transform .35s var(--ease-out)" }}>
           <path d="M-250 -52H250V298H-250Z" fill={iso ? "#0c1015" : "none"} />
-          <path d="M-80 -52H80V138H-80Z" fill="#00B2A9" fillOpacity=".09" />
           <path d={COURT} fill="none" stroke="#4A5666" strokeWidth="1.6" />
           <circle r="7.5" fill="none" stroke="#FF8200" strokeWidth="2.4" opacity={iso ? 0.35 : 1} />
           {mode === "pts" ? shown.map((i) => <Dot key={i} i={i} land={fresh.has(i) ? 0.75 * pace : null} onOpen={show} />)
