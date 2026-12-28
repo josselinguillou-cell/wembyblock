@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { adminPassword, clearFailures, createSession, recordFailure, samePassword, SESSION_S, tooMany, validSession } from "../lib/adminAuth.ts";
-import { changed, draftOf, nbaExtraSearch, readDraft, seconds, youtubeId } from "../lib/adminVideos.ts";
+import { changed, draftOf, readDraft, seconds, videoSearch, youtubeId } from "../lib/adminVideos.ts";
 
 test("identifiant YouTube tiré d'une adresse", () => {
   const id = "jVzL9SO-Q7Q";
@@ -9,11 +10,20 @@ test("identifiant YouTube tiré d'une adresse", () => {
   for (const t of ["", "abc", `${id}x`, `https://exemple.fr/watch?v=${id}`, `https://youtube.com.exemple.fr/watch?v=${id}`, "https://youtu.be/", "https://www.youtube.com/@NBA"]) assert.equal(youtubeId(t), null, t);
 });
 
-test("recherche du résumé sur NBA Extra", () => {
-  const words = (team) => { const u = new URL(nbaExtraSearch(team)); assert.equal(u.origin + u.pathname, "https://www.youtube.com/channel/UCcMGbm0EYWh1SZZ8MsM75tw/search"); return u.searchParams.get("query"); };
-  assert.equal(words("New York Knicks"), "Résumé Spurs Knicks");
-  assert.equal(words("Portland Trail Blazers"), "Résumé Spurs Blazers");
-  assert.equal(words("Philadelphia 76ers"), "Résumé Spurs Sixers");
+test("recherche de la vidéo d'un match, par région", () => {
+  const words = (region, team, date = "2026-12-25") => { const u = new URL(videoSearch(region, team, date).url); return [u.origin + u.pathname, u.searchParams.get(region === "zh" ? "search_query" : "query")]; };
+  const channel = (id) => `https://www.youtube.com/channel/${id}/search`, knicks = "New York Knicks";
+  assert.deepEqual(words("fr", knicks), [channel("UCcMGbm0EYWh1SZZ8MsM75tw"), "Résumé Spurs Knicks"]);
+  assert.deepEqual(words("en", knicks), [channel("UCWJ2lWNubArHWmf3FIHbfcQ"), "Spurs Knicks Full Game Highlights December 25, 2026"]);
+  assert.deepEqual(words("es", knicks), [channel("UCaAliIxQQlrKfrkYucaScYw"), "Spurs Knicks"]);
+  assert.deepEqual(words("pt", knicks), [channel("UCsiCOcr5SZAWlJMfcw9P__w"), "Spurs Knicks"]);
+  assert.deepEqual(words("ja", knicks), [channel("UCPVpbXIiIDwDKVvu68-Vb-A"), "スパーズ ニックス"]);
+  assert.deepEqual(words("zh", knicks), ["https://www.youtube.com/results", "NBA 馬刺 尼克 文班亞馬 精華 2026年12月26日"]);
+  assert.match(words("zh", knicks, "2026-12-31")[1], /2027年1月1日$/);
+  assert.equal(words("fr", "Portland Trail Blazers")[1], "Résumé Spurs Blazers");
+  assert.equal(words("fr", "Philadelphia 76ers")[1], "Résumé Spurs Sixers");
+  const { teams } = JSON.parse(readFileSync(new URL("../public/data/wemby_data.json", import.meta.url), "utf8"));
+  for (const [code, team] of Object.entries(teams)) if (code !== "SAS") for (const region of ["ja", "zh"]) assert.doesNotMatch(words(region, team)[1].replace("NBA", ""), /[a-z]/i, `${team} sans nom ${region}`);
 });
 
 test("temps saisi", () => {

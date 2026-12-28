@@ -1,7 +1,7 @@
 "use client";
 import { Download, FlaskConical, LogOut, Play, Undo2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { type AdminGame, changed, clockText, type Draft, draftOf, type Edit, nbaExtraSearch, readDraft, seconds, type Slot, youtubeId } from "@/lib/adminVideos";
+import { type AdminGame, changed, clockText, type Draft, draftOf, type Edit, readDraft, seconds, type Slot, videoSearch, youtubeId } from "@/lib/adminVideos";
 import { REGIONS, type VideoOverrides } from "@/lib/videoSources";
 import { applyEdits, stringifyOverrides } from "@/scripts/lib/videoOverrides.mjs";
 import { Login } from "./Login";
@@ -142,7 +142,7 @@ export function Editor() {
                 {dirty.includes(picked) && <button className="btn min-h-9! px-3!" onClick={() => setDrafts((all) => { const { [picked]: _, ...rest } = all; return rest; })}><Undo2 size={14} aria-hidden="true" />Annuler les modifications</button>}
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {REGIONS.map((r) => <SourceField key={`${picked}-${r}`} region={r} name={NAMES[r]} value={now.sources[r]} stale={(saved(picked).sources[r] ?? "") !== now.sources[r] && !!youtubeId(now.sources[r]) && blocks.some((b) => b.startTimes[r] != null)} search={r === "fr" ? { label: "Chercher sur NBA Extra", url: nbaExtraSearch(game.team), hint: `Match du ${day(game.date)} (date américaine) : le résumé est en général en ligne le lendemain` } : undefined} onChange={(v) => change((d) => ({ ...d, sources: { ...d.sources, [r]: v } }))} />)}
+                {REGIONS.map((r) => <SourceField key={`${picked}-${r}`} region={r} name={NAMES[r]} value={now.sources[r]} stale={(saved(picked).sources[r] ?? "") !== now.sources[r] && !!youtubeId(now.sources[r]) && blocks.some((b) => b.startTimes[r] != null)} search={{ ...videoSearch(r, game.team, game.date), hint: `Match du ${day(game.date)} (date américaine) : le résumé est en général en ligne le lendemain` }} onChange={(v) => change((d) => ({ ...d, sources: { ...d.sources, [r]: v } }))} />)}
               </div>
             </section>
 
