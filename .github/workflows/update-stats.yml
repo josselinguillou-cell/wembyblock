@@ -1,0 +1,37 @@
+name: Mise à jour des statistiques
+on:
+  schedule:
+    - cron: "17 10 * * *" # 11 h 17 à Paris en hiver, 12 h 17 en été, après les matchs de la nuit
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Reconstruire wemby_data.json
+        run: node scripts/update-data.mjs
+        env:
+          BDL_API_KEY: ${{ secrets.BDL_API_KEY }}
+          # 50 pour l'offre ALL-STAR (60 maximum), 300 pour l'offre GOAT (600 maximum)
+          BDL_REQUESTS_PER_MINUTE: ${{ vars.BDL_REQUESTS_PER_MINUTE || '50' }}
+      - run: node scripts/check-data.mjs
+      - name: Enregistrer le fichier
+        run: |
+          if git diff --quiet -- public/data/wemby_data.json; then
+            echo "Aucun changement"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/wemby_data.json
+          git commit -m "Statistiques du $(date -u +%F)"
+          git push

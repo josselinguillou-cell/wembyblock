@@ -1,0 +1,130 @@
+/** [coup d'envoi UTC, adversaire, 1 = domicile, salle] */
+export type ScheduleRow = [string, string, number, string];
+/** [date, adversaire, contres, saison] */
+export type GameRow = [string, string, number, number];
+/** [index du match, période, secondes restantes, x, y, zone, index du joueur, 1 = clutch] */
+export type BlockRow = [number, number, number, number | null, number | null, number | null, number, number];
+
+export interface Clip {
+  gameId: string | null;
+  eventId: number | null;
+  date: string;
+  opponent: string;
+  quarter: number;
+  clock: string;
+  victimName: string;
+  shotType: "2PT" | "3PT";
+  x: number | null;
+  y: number | null;
+  youtubeId: string | null;
+  /** Contre moins 5 secondes ; null si l'instant n'est pas repéré */
+  startTime: number | null;
+  fallbackSearchUrl: string;
+  nbaPlayByPlayUrl: string | null;
+}
+
+export interface Milestone { n: number; date: string; opponent: string; victimName: string | null; clip: number | null; youtubeId: string | null; startTime: number | null }
+export interface Season { annee: number; matchs: number; contres: number; pts: number; reb: number; int: number; fg: number; tp: number }
+export interface Victim { id: number; nom: string; poste: "G" | "F" | "C"; equipe: string; conf: string; total: number; c2026: number }
+export interface Untouchable { nom: string; poste: string; equipe: string | null; statut: "S" | "J" | "A"; matchs: number; minutes: number; tirs: number; raquette: number; m26?: number }
+interface DuelTotals { matchs: number; victoires: number; wemby: number[]; rival: number[]; contresSubis?: number }
+export interface Rival { nom: string; base: DuelTotals & { jusquA: number }; saison: (DuelTotals & { annee: number }) | null }
+export interface RaceLine { nom: string; parMatch?: number[]; jalons?: [number, number][] }
+
+export interface WembyData {
+  updatedAt: string;
+  leagueProfiles: LeagueProfile[];
+  meta: { currentSeasonBPG: number; maj: string; saison: number; dernierMatch: string; victimesAu: string; statsAu: string; releveBlessures: string; source: string; playoffs: { contres: number; record: number } };
+  model: BlockModel & { minutes: MinutesModel };
+  wembanyama: { minutes: number; statut: string; retour: string; motif: string };
+  zones: string[];
+  teams: Record<string, string>;
+  teamGames: Record<string, number>;
+  schedule: ScheduleRow[];
+  seasons: Season[];
+  quarters2026: number[];
+  minutesByQuarter: Record<string, number[]>;
+  /** [valeur, rang, percentile, joueurs qualifiés] */
+  percentiles: Record<string, Record<string, [number, number, number, number]>>;
+  victims: Victim[];
+  untouchables: Untouchable[];
+  games: GameRow[];
+  blocks: BlockRow[];
+  clips: Clip[];
+  threePointBlocks: { total: number; parSaison: Record<string, number>; jusquAu: string };
+  careerHighGames: { date: string; opponent: string; blocks: number }[];
+  rivals: Rival[];
+  milestones: Milestone[];
+  blockRace: RaceLine[];
+}
+
+export interface Player {
+  id: string;
+  name: string;
+  pos: string;
+  /** Minutes prévues pour ce match (après projectMinutes) */
+  projectedMinutes: number;
+  /** Tirs à moins de 3 m, pour 36 min */
+  paintFGA_per36: number;
+  /** Tirs plus lointains, pour 36 min */
+  otherFGA_per36: number;
+  /** Part des tirs proches contrés par Wembanyama, historique compris */
+  blockVulnerabilityRate: number;
+  /** Correction liée à l'historique du duel (1 = neutre) */
+  h2hFactor: number;
+  h2hBlocks: number;
+}
+
+export interface LeagueProfile extends Player {
+  /** Sigle de l'équipe, ex. "ATL" */
+  team: string;
+  starter: boolean;
+  gamesPlayed: number;
+  partEstimee?: boolean;
+  /** [O forfait / Q incertain, retour estimé, motif] */
+  blessure?: ["O" | "Q", string, string];
+}
+
+export interface RosterEntry { id: string; pos: string; projectedMinutes: number; gamesPlayed: number; absent: boolean }
+export interface MinutesModel { total: number; rotation: number; plafond: number; croissance: number; marge: number; memePoste: number }
+
+export interface BlockModel {
+  tauxProche: number;
+  tauxLoin: number;
+  fatigueSeuil: number;
+  fatigueParMinute: number;
+  fautes: number;
+  /** Coefficient appliqué aux contres attendus (1 = sans effet) */
+  calibration: number;
+  plafond: number;
+}
+
+export interface NextGame {
+  date: string; // ISO UTC
+  opponent: string; // sigle, ex. "ATL"
+  home: boolean;
+  venue: string;
+  /** Horaire affichable, Europe/Paris */
+  kickoffParis: string;
+}
+
+/** Ce que la page d'accueil affiche avant le chargement du fichier complet */
+export interface Summary {
+  total: number;
+  games: number;
+  record: number;
+  streak: number;
+  threes: number;
+  milestones: Milestone[];
+}
+
+export interface SiteConfig {
+  /** Lecteur YouTube dans le tiroir ; sinon simple lien */
+  iframe: boolean;
+  /** Lien vers le play-by-play NBA.com */
+  nba: boolean;
+  /** Modèle d'adresse des portraits, ex. "/portraits/{slug}.webp". Vide : initiales. */
+  portraits: string;
+  /** Adresse de la page des mentions légales complètes ; vide : pas de lien */
+  legal: string;
+}

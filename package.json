@@ -1,0 +1,40 @@
+{
+  "name": "wembyblock",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/data.test.mjs",
+    "check:data": "node scripts/check-data.mjs",
+    "check:site": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-site.mjs",
+    "data:update": "node --env-file-if-exists=.env.local scripts/update-data.mjs",
+    "test:python": "python3 -m unittest discover -s tests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/oswald": "^6.0.1",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.96.0",
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

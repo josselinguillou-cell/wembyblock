@@ -1,0 +1,117 @@
+# Wemby // No-Fly Zone
+
+Site Next.js : contres de Victor Wembanyama par saison et par joueur, joueurs jamais contrés, probabilités pour le prochain match des Spurs.
+
+## Mettre en ligne (wembyblock.com)
+
+1. **Contact** : ajouter une adresse dans `lib/site.ts` (`editor.email`), puis `npm run check:site`.
+2. **GitHub** : `gh auth login`, puis `gh repo create wembyblock --public --source=. --push`.
+3. **Actions** : dans le dépôt, *Settings > Secrets and variables > Actions*, ajouter le secret `BDL_API_KEY` (clé créée sur https://app.balldontlie.io). Avec l'offre GOAT, ajouter aussi la variable `BDL_REQUESTS_PER_MINUTE` à `300`.
+4. **Première mise à jour** : *Actions > Mise à jour des statistiques > Run workflow* (voir « Origine des données »). Si l'enregistrement échoue avec une erreur 403, choisir *Read and write permissions* dans *Settings > Actions > General > Workflow permissions*.
+5. **Vercel** : `npx vercel login`, `npx vercel link`, `npx vercel git connect`, `npx vercel env add BDL_API_KEY production`, puis `npx vercel --prod`.
+6. **Domaine** : `npx vercel domains add wembyblock.com` et `npx vercel domains add www.wembyblock.com`. Copier dans la zone DNS d'OVHcloud les valeurs affichées par Vercel, et retirer les anciens enregistrements A et AAAA du domaine nu et de `www`. Ne pas toucher aux enregistrements MX.
+
+`www` renvoie vers `https://wembyblock.com` (`next.config.mjs`). Chaque jour, GitHub reconstruit `wemby_data.json` et l'enregistre ; le dépôt étant relié à Vercel, le site se redéploie seul.
+
+## Travailler sur votre ordinateur
+
+Node.js 22 ou plus récent.
+
+```bash
+npm install
+cp .env.example .env.local     # puis collez votre clé
+npm run dev                    # http://localhost:3000
+```
+
+| Commande | Rôle |
+|---|---|
+| `npm run data:update` | Reconstruit `wemby_data.json` |
+| `npm run check:data` | Contrôle la cohérence du fichier |
+| `npm run check:site` | Liste ce qui reste à compléter |
+| `npm run test:python` | Tests du robot Python, sans réseau |
+| `npm test` | Tests du script, sans clé ni réseau |
+| `npm run lint` | Contrôle le code |
+| `npm run build` | Compile le site |
+
+## Vidéothèque et robot Python
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r scripts/requirements.txt
+python scripts/update_wemby_data.py                                    # tout, avec 40 matchs cherchés sur YouTube
+python scripts/update_wemby_data.py --videos-seules --max-videos 200   # rattraper les anciens matchs
+npm run check:data
+```
+
+- **À lancer sur votre ordinateur.** NBA.com ne répond pas aux serveurs de GitHub, d'où l'absence de tâche automatique. Enregistrez ensuite le fichier dans le dépôt.
+- **NBA.com (`nba_api`).** Contres de la saison (`PlayByPlayV3`), tirs à 3 points (`ShotChartDetail`, `SHOT_ZONE_BASIC`), duels et courbes historiques match par match (`PlayerGameLog`). Au premier passage, les courbes d'Olajuwon, Mutombo et Bol remplacent les estimations tirées des totaux de saison.
+- **YouTube (`yt-dlp`, sans téléchargement).** Le robot cherche le résumé du match sur la chaîne officielle NBA, vérifie la date et le droit d'intégration, puis lit les chapitres. Les paliers et les matchs récents passent d'abord. Une vidéo bloquée dans votre pays est ignorée. Pour relancer la recherche d'un match, supprimez sa date dans `videos`.
+
+### Caler une vidéo sur un contre
+
+Si un chapitre nomme un contre de Wembanyama, `startTime` vaut le début du chapitre moins 5 secondes. Beaucoup de résumés n'ont pas de chapitre par action : la vidéo démarre alors au début. Pour caler un contre, notez la seconde où il a lieu dans `scripts/timecodes.json`, avec la clé `gameId-eventId` du clip :
+
+```json
+{ "0022300073-11": { "contre": 42 } }
+```
+
+`python scripts/update_wemby_data.py --videos-seules --max-videos 0` applique le fichier : la vidéo démarrera à 37 secondes. Ajoutez `"youtubeId": "…"` pour utiliser une autre vidéo que celle du match.
+
+### Avant la mise en ligne
+
+- **NBA.com** (https://www.nba.com/termsofuse, consulté le 28 décembre 2026) : sans autorisation, un site ne peut créer de lien que vers les pages d'accueil. Le lien vers le play-by-play est donc masqué ; `NEXT_PUBLIC_NBA_LINKS=1` l'affiche. Une base de statistiques complète et mise à jour régulièrement demande aussi l'accord de la NBA.
+- **YouTube** : l'intégration de vidéos est prévue par la plateforme quand la chaîne l'autorise. Ses conditions restreignent en revanche les accès automatisés, donc `yt-dlp`. Gardez un usage ponctuel, ou passez à l'API officielle YouTube Data.
+- `NEXT_PUBLIC_YOUTUBE=0` remplace le lecteur par un lien.
+
+## Ce que chaque offre BALLDONTLIE met à jour
+
+Tarifs relevés le 28 décembre 2026, par mois et pour la NBA.
+
+| | Gratuite | ALL-STAR (9,99 $) | GOAT (39,99 $) |
+|---|---|---|---|
+| Prochain match et calendrier | oui | oui | oui |
+| Totaux de Wembanyama, quart-temps, rangs NBA | | oui | oui |
+| Effectifs, temps de jeu, tirs, blessures | | oui | oui |
+| Qui s'est fait contrer, où et quand | | | oui |
+
+Sans l'offre GOAT ni le robot Python, les listes « Joueurs contrés » et « Les Intouchables » restent au 25 décembre 2026 : un joueur contré depuis peut encore apparaître comme jamais contré. Le site affiche la date de cette liste.
+
+## Portraits des joueurs
+
+Le site affiche les initiales. Les portraits officiels appartiennent à la NBA ou à ses agences : leur reprise demande une licence. Si vous en avez une, hébergez les images et indiquez leur adresse dans `NEXT_PUBLIC_PORTRAITS`, par exemple `/portraits/{slug}.webp`. `{slug}` devient `chet-holmgren`. Une image absente laisse place aux initiales.
+
+## Régler le simulateur
+
+`model.calibration` vaut 0,95 dans `wemby_data.json`. Sur 181 matchs passés, le modèle sans ce coefficient prédisait 3,44 contres par match pour 3,46 constatés : à 0,95, le total projeté est donc environ 5 % trop bas. Mettez `1` pour l'annuler.
+
+## Sécurités du script
+
+- Le fichier n'est remplacé que si tous les contrôles passent. Sinon, l'ancien reste en ligne et GitHub signale l'échec.
+- Un total de contres ou de matchs qui baisse bloque la publication.
+- Si un seul contre ne peut pas être attribué avec certitude, la liste des victimes n'est pas modifiée.
+
+## Limites connues
+
+- Le script a été testé avec des réponses simulées d'après la documentation, pas avec la vraie API. Surveillez la première exécution, surtout le détail des contres (offre GOAT), dont le texte exact n'est pas documenté.
+- La part des tirs pris à moins de 3 m vient des saisons précédentes, ou du poste pour les nouveaux joueurs.
+- Les minutes communes sur le terrain s'arrêtent à 2025-26. Pour 2026-27, le site compte seulement les matchs joués par les deux joueurs.
+- Le script est prévu pour la saison 2026-27. Le passage à 2027-28 demandera une petite adaptation du code (`meta.saison`, `meta.exclusions` et les champs `c2026` et `quarters2026`).
+
+## Origine des données
+
+- Le fichier fourni a été assemblé à la main à partir de Basketball-Reference, ESPN, StatMuse, Air Alamo et du play-by-play archivé par nba_data. Sports Reference demande de ne pas créer de site à partir de données aspirées chez eux : la première mise à jour remplace les effectifs et statistiques de la saison en cours par ceux de BALLDONTLIE.
+- Les conditions de BALLDONTLIE autorisent le stockage et l'affichage public. Elles interdisent de partager la clé ou de laisser croire à un site officiel.
+- Le site n'est affilié ni à la NBA ni aux Spurs. N'ajoutez ni logo ni photo sans autorisation.
+
+## Où se trouve quoi
+
+- `public/data/wemby_data.json` : toutes les données, avec leur date dans `updatedAt`.
+- `scripts/update-data.mjs` et `scripts/lib/` : mise à jour quotidienne automatique.
+- `scripts/update_wemby_data.py` : détail des contres, vidéos, duels et courbes, depuis votre ordinateur. `scripts/timecodes.json` : moments relevés à la main.
+- `app/api/next-game/route.ts` : prochain match, clé gardée côté serveur.
+- `hooks/useNextSpursGame.ts` : lecture de cette route, avec repli sur le calendrier local.
+- `lib/calculateBlockProbability.ts`, `lib/projectMinutes.ts` : moteur de probabilité.
+- `components/site/` : affichage. `Site.tsx` assemble la page, `Hero.tsx` l'accueil, un fichier par onglet, `ClipDrawer.tsx` le tiroir vidéo, `About.tsx` la fenêtre « À propos et méthodologie », `Footer.tsx` le pied de page.
+- `lib/stats.ts` : calculs communs. `lib/share.ts` : cartes à partager. `lib/court.ts` : terrain.
+- `app/globals.css` : couleurs, polices et styles de base (Tailwind CSS 4).
+- `.github/workflows/` : vérifications et mise à jour quotidienne.
