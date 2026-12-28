@@ -37,7 +37,9 @@
   },
   "2026-11-29-BOS": {
     "sources": { "fr": null, "en": "jVzL9SO-Q7Q", "es": "yTLxMVcOgdE", "pt": "Cs_qKY8KDJk", "zh": null, "ja": null },
-    "blocks": []
+    "blocks": [
+      { "id": "palier-700", "quarter": null, "clock": null, "victimName": null, "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
+    ]
   },
   "2026-11-27-LAL": {
     "sources": { "fr": null, "en": "L_lhywuFSXs", "es": "U-ezvwPOPg0", "pt": "2ceMXS1Vk9I", "zh": null, "ja": null },

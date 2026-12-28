@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { playlist, regionOrder, sourcesOf } from "../lib/videoSources.ts";
-import { checkOverrides, stringifyOverrides, syncOverrides } from "../scripts/lib/videoOverrides.mjs";
+import { applyEdits, checkOverrides, stringifyOverrides, syncOverrides } from "../scripts/lib/videoOverrides.mjs";
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../public/data/${name}`, import.meta.url), "utf8"));
 const id = (c) => c.repeat(11), per = (x = {}) => ({ fr: null, en: null, es: null, pt: null, zh: null, ja: null, ...x });
@@ -56,4 +56,17 @@ test("video_overrides.json couvre tous les matchs et tous les contres", async ()
   const [data, o] = await Promise.all([read("wemby_data.json"), read("video_overrides.json")]);
   assert.deepEqual(checkOverrides(o, data), []);
   for (const c of data.clips) assert.ok(o[`${c.date}-${c.opponent}`]?.blocks.some((b) => b.id === `${c.gameId}-${c.eventId}`), `${c.date} ${c.gameId}-${c.eventId}`);
+});
+
+test("palier non détaillé : ligne provisoire, puis report sur le vrai contre", () => {
+  const data = { games: [["2026-11-29", "BOS", 1, 2026]], clips: [], milestones: [{ n: 700, date: "2026-11-29", opponent: "BOS", clip: null }], videos: {} }, key = "2026-11-29-BOS";
+  const first = syncOverrides(data);
+  assert.deepEqual(first[key].blocks.map((b) => b.id), ["palier-700"]);
+  const edited = applyEdits(first, { [key]: { sources: per({ en: id("a") }), times: { "palier-700": { ...per({ en: 37 }), default: null }, inconnu: per() } }, "2020-01-01-XXX": { sources: per(), times: {} } });
+  assert.deepEqual(Object.keys(edited), [key]);
+  assert.equal(first[key].sources.en, null, "l'original ne change pas");
+  assert.equal(sourcesOf({ overrides: edited }, { n: 700, date: "2026-11-29", opponent: "BOS" })[0].start, 37);
+  assert.deepEqual(syncOverrides(data, edited), edited);
+  const detailed = { ...data, clips: [{ gameId: "002", eventId: 5, date: "2026-11-29", opponent: "BOS", quarter: 2, clock: "3:10", victimName: "X", youtubeId: null, startTime: null }], milestones: [{ ...data.milestones[0], clip: 0 }] };
+  assert.deepEqual(syncOverrides(detailed, edited)[key].blocks.map((b) => [b.id, b.startTimes.en]), [["002-5", 37]]);
 });

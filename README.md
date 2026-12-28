@@ -72,6 +72,18 @@ Fonctionnement :
 
 Le robot range ses trouvailles dans `videos[date].videoSources` de `wemby_data.json`, et seulement si la date de mise en ligne et les équipes du titre correspondent au match : `us_global` (NBA, flux `en`), `fr` (Prime Video Sport France, beIN SPORTS France), `es` (NBA En Español, NBA Spain, ESPN Deportes), `br` (NBA Brasil, flux `pt`), `jp` (NBA Japan, flux `ja`), `asia` (Spurs, flux `zh`) et `europe` (NBA Europe, sinon Spurs).
 
+### Remplir le fichier depuis le navigateur : `/admin-videos`
+
+Page privée, absente du menu et de `sitemap.xml`, et refusée aux moteurs de recherche. Le dépôt étant public, son adresse n'est pas un secret : c'est le mot de passe qui la protège. Trois variables à ajouter dans Vercel (*Environment Variables*, environnement Production), puis redéployer :
+
+| Variable | Valeur |
+|---|---|
+| `ADMIN_PASSWORD` | 12 caractères au moins, sinon la connexion est refusée. La changer ferme les sessions ouvertes, qui durent 12 heures. |
+| `GITHUB_TOKEN` | Jeton GitHub *fine-grained* limité à ce dépôt, avec le seul droit *Contents : Read and write*. |
+| `GITHUB_REPO` | `propriétaire/dépôt`. La branche est `main`, sauf si `GITHUB_BRANCH` en indique une autre. |
+
+« Enregistrer et Publier » relit le fichier sur GitHub, y reporte les seuls matchs modifiés, le contrôle, puis crée un commit ; Vercel redéploie. « Exporter le JSON » fonctionne sans jeton. En local, mettez ces variables dans `.env.local`.
+
 ## Vidéothèque et robot Python
 
 ```bash

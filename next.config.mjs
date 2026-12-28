@@ -3,11 +3,11 @@ const dev = process.env.NODE_ENV === "development";
 // Même valeur par défaut que dans lib/site.ts
 const portraits = process.env.NEXT_PUBLIC_PORTRAITS || "https://cdn.nba.com/";
 
-const csp = [
+const csp = (images = "") => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${/^https:\/\//.test(portraits) ? ` ${new URL(portraits).origin}` : ""}`,
+  `img-src 'self' data: blob:${/^https:\/\//.test(portraits) ? ` ${new URL(portraits).origin}` : ""}${images}`,
   "font-src 'self'",
   `connect-src 'self'${dev ? " ws:" : ""}`,
   process.env.NEXT_PUBLIC_YOUTUBE === "0" ? "frame-src 'none'" : "frame-src https://www.youtube-nocookie.com",
@@ -16,6 +16,7 @@ const csp = [
   "form-action 'self'",
   "frame-ancestors 'none'",
 ].join("; ");
+const cspHeader = (images) => ({ key: "Content-Security-Policy", value: csp(images) });
 
 /** @type {import('next').NextConfig} */
 const config = {
@@ -29,14 +30,18 @@ const config = {
       {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: csp },
+          cspHeader(),
           { key: "Strict-Transport-Security", value: "max-age=63072000" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // Page privée : miniatures YouTube autorisées, jamais référencée. Elle n'est pas citée dans robots.txt, qui la rendrait publique.
+      { source: "/admin-videos", headers: [cspHeader(" https://i.ytimg.com"), { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/data/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }] },
+      // Une vidéo publiée depuis /admin-videos est visible dès la fin du déploiement.
+      { source: "/data/video_overrides.json", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },
     ];
   },
 };

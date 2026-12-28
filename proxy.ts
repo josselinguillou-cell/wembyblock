@@ -12,4 +12,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url, { status: 307, headers: { Vary: "Accept-Language, Cookie", "Cache-Control": "private, no-store" } });
 }
 
-export const config = { matcher: ["/((?!api/|_next/|_vercel/|data/|.*\\..*).*)"] };
+export const config = { matcher: ["/((?!api/|admin-videos$|_next/|_vercel/|data/|.*\\..*).*)"] };

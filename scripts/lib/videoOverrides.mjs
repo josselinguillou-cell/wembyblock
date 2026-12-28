@@ -3,6 +3,8 @@ export const REGIONS = ["fr", "en", "es", "pt", "zh", "ja"];
 const FOUND = { fr: "fr", en: "us_global", es: "es", pt: "br", zh: "asia", ja: "jp" };
 const perRegion = (f) => Object.fromEntries(REGIONS.map((r) => [r, f(r) ?? null]));
 
+const timed = (b) => b.defaultStartTime != null || Object.values(b.startTimes ?? {}).some((t) => t != null);
+
 /** Ajoute les matchs et les contres manquants, et remplit les cases vides avec ce que le robot a trouvé. Une valeur déjà saisie n'est jamais changée. */
 export function syncOverrides(data, old = {}) {
   const clips = Map.groupBy(data.clips, (c) => `${c.date}-${c.opponent}`), out = {};
@@ -12,18 +14,36 @@ export function syncOverrides(data, old = {}) {
     const found = data.videos?.[date]?.videoSources ?? [], robot = (r) => found.find((s) => s.source === FOUND[r]);
     const list = [...(clips.get(key) ?? [])].sort((a, b) => a.quarter - b.quarter || b.clock.padStart(5, "0").localeCompare(a.clock.padStart(5, "0")));
     const sources = perRegion((r) => before?.sources?.[r] ?? robot(r)?.youtubeId ?? (r === "en" ? list.find((c) => c.youtubeId)?.youtubeId : null));
+    // Palier dont le contre n'est pas encore détaillé : une ligne provisoire, dont le calage passe ensuite au vrai contre.
+    const paliers = (data.milestones ?? []).filter((m) => m.date === date && m.opponent === opponent), provisional = (m) => `palier-${m.n}`;
     const blocks = list.map((c) => {
-      const id = `${c.gameId}-${c.eventId}`, was = before?.blocks?.find((b) => b.id === id);
+      const id = `${c.gameId}-${c.eventId}`, palier = paliers.find((m) => m.clip != null && data.clips[m.clip] === c);
+      const was = before?.blocks?.find((b) => b.id === id && timed(b)) ?? (palier && before?.blocks?.find((b) => b.id === provisional(palier)));
       // Un départ trouvé par le robot ne vaut que pour la vidéo où il a été repéré.
       const start = (r) => (r === "en" && c.startTime != null && c.youtubeId === sources.en ? c.startTime : robot(r)?.youtubeId === sources[r] ? robot(r)?.starts?.[id] : null);
       return { id, quarter: c.quarter, clock: c.clock, victimName: c.victimName, defaultStartTime: was?.defaultStartTime ?? null, startTimes: perRegion((r) => was?.startTimes?.[r] ?? start(r)) };
     });
+    for (const m of paliers) if (m.clip == null) blocks.push(before?.blocks?.find((b) => b.id === provisional(m)) ?? { id: provisional(m), quarter: null, clock: null, victimName: null, defaultStartTime: null, startTimes: perRegion(() => null) });
     // Un contre calé à la main dont l'identifiant a disparu reste dans le fichier.
-    const timed = (b) => b.defaultStartTime != null || Object.values(b.startTimes ?? {}).some((t) => t != null);
-    out[key] = { sources, blocks: [...blocks, ...(before?.blocks ?? []).filter((b) => timed(b) && !blocks.some((x) => x.id === b.id))] };
+    const known = new Set([...blocks.map((b) => b.id), ...paliers.map(provisional)]);
+    out[key] = { sources, blocks: [...blocks, ...(before?.blocks ?? []).filter((b) => timed(b) && !known.has(b.id))] };
   }
   for (const key of Object.keys(old)) out[key] ??= old[key];
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? 1 : -1)));
+}
+
+/** Reporte la saisie de /admin-videos (sources et times de chaque match) sans toucher au reste. Un match ou un contre inconnu est ignoré. */
+export function applyEdits(overrides, edits) {
+  const out = { ...overrides };
+  for (const [key, edit] of Object.entries(edits)) {
+    if (!Object.hasOwn(out, key)) continue;
+    const blocks = out[key].blocks.map((b) => {
+      const t = Object.hasOwn(edit.times ?? {}, b.id) ? edit.times[b.id] : null;
+      return t ? { ...b, defaultStartTime: t.default ?? null, startTimes: perRegion((r) => t[r]) } : b;
+    });
+    out[key] = { ...out[key], sources: perRegion((r) => edit.sources?.[r]), blocks };
+  }
+  return out;
 }
 
 export function checkOverrides(o, data) {

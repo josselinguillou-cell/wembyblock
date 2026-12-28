@@ -1,0 +1,188 @@
+"use client";
+import { Download, LogOut, Play, Undo2, Upload } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { type AdminGame, changed, clockText, type Draft, draftOf, type Edit, readDraft, seconds, type Slot, youtubeId } from "@/lib/adminVideos";
+import { REGIONS, type VideoOverrides } from "@/lib/videoSources";
+import { applyEdits, stringifyOverrides } from "@/scripts/lib/videoOverrides.mjs";
+import { Login } from "./Login";
+import { SourceField } from "./SourceField";
+
+const NAMES = { fr: "France", en: "États-Unis, monde", es: "Espagne, Amérique latine", pt: "Brésil, Portugal", zh: "Chine, Taïwan", ja: "Japon" };
+const LEAD = 5;
+const FILTERS = [["all", "Tous"], ["todo", "À compléter"], ["done", "Avec vidéo"]] as const;
+const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+interface Loaded { overrides: VideoOverrides; games: AdminGame[]; canSave: boolean; warning: string }
+type Notice = { ok: boolean; text: string; url?: string };
+
+function TimeCell({ value, label, video, onChange }: { value: string; label: string; video: string | null; onChange: (v: string) => void }) {
+  const s = seconds(value), bad = !!value.trim() && s === null, small = "grid h-9 shrink-0 place-items-center rounded-md border border-line px-1.5 text-xs text-mut hover:border-dim hover:text-ink disabled:opacity-35";
+  return (
+    <div>
+      <div className="flex items-center gap-1">
+        <input aria-label={label} aria-invalid={bad} inputMode="numeric" autoComplete="off" placeholder="s" className={`num h-9 w-16 rounded-md border bg-bg px-2 text-sm ${bad ? "border-rose" : "border-line"}`} value={value} onChange={(e) => onChange(e.target.value)} onBlur={() => { if (s !== null && String(s) !== value) onChange(String(s)); }} />
+        <button type="button" className={small} disabled={s === null} aria-label={`${label} : décaler de moins ${LEAD} secondes`} title="Décaler -5s : à utiliser si vous avez collé l'instant exact du contre" onClick={() => onChange(String(Math.max(0, s! - LEAD)))}>-5s</button>
+        {video && s !== null && <a className={small} href={`https://www.youtube.com/watch?v=${video}&t=${s}s`} target="_blank" rel="noopener noreferrer" aria-label={`${label} : vérifier sur YouTube`}><Play size={13} aria-hidden="true" /></a>}
+      </div>
+      <span className={`mt-0.5 block h-4 text-[11px] ${bad ? "text-rose" : "text-mut"}`}>{bad ? "83 ou 1:23" : s !== null ? clockText(s) : ""}</span>
+    </div>
+  );
+}
+
+export function Editor() {
+  const [data, setData] = useState<Loaded | null>(null), [drafts, setDrafts] = useState<Record<string, Draft>>({}), [picked, setPicked] = useState(""), [search, setSearch] = useState(""), [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
+  const [notice, setNotice] = useState<Notice | null>(null), [busy, setBusy] = useState(false), [expired, setExpired] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch("/api/admin/save-videos", { cache: "no-store" });
+      if (r.status === 401) return setExpired(true);
+      const x = await r.json();
+      if (!r.ok) throw new Error(x.error);
+      setData(x);
+      setPicked((k) => k || x.games[0]?.key || "");
+    } catch (e) {
+      setNotice({ ok: false, text: e instanceof Error && e.message ? e.message : "Chargement impossible." });
+    }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  const dirty = useMemo(() => Object.keys(drafts).filter((k) => data && changed(data.overrides[k], drafts[k])), [data, drafts]);
+  useEffect(() => {
+    if (!dirty.length) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [dirty.length]);
+
+  if (expired && !data) return <main className="grid min-h-dvh place-items-center p-4"><Login /></main>;
+  if (!data) return <main className="grid min-h-dvh place-items-center p-4 text-mut" role="status">{notice ? <span>{notice.text} <button className="btn ml-2" onClick={() => { setNotice(null); void load(); }}>Réessayer</button></span> : "Chargement…"}</main>;
+
+  const saved = (k: string) => data.overrides[k], draft = (k: string) => drafts[k] ?? draftOf(saved(k));
+  const hasVideo = (k: string) => Object.values(draft(k).sources).some((v) => youtubeId(v));
+  const words = search.trim().toLowerCase(), done = data.games.filter((g) => hasVideo(g.key)).length;
+  const list = data.games.filter((g) => (filter === "all" || hasVideo(g.key) === (filter === "done")) && (!words || `${g.team} ${g.key} ${day(g.date)}`.toLowerCase().includes(words)));
+  const game = data.games.find((g) => g.key === picked), now = game && draft(picked), blocks = game ? saved(picked).blocks : [];
+  const change = (f: (d: Draft) => Draft) => { setNotice(null); setDrafts((all) => ({ ...all, [picked]: f(all[picked] ?? draftOf(saved(picked))) })); };
+  const setTime = (id: string, slot: Slot, v: string) => change((d) => ({ ...d, times: { ...d.times, [id]: { ...d.times[id], [slot]: v } } }));
+  const active = now ? REGIONS.filter((r) => youtubeId(now.sources[r])) : [];
+
+  /** Matchs modifiés, ou null s'il reste une case mal remplie */
+  const collect = (): Record<string, Edit> | null => {
+    const read = dirty.map((k) => [k, readDraft(drafts[k])] as const), wrong = read.find(([, x]) => x.errors);
+    if (wrong) { setPicked(wrong[0]); setNotice({ ok: false, text: `${wrong[0]} : une case en rouge est mal remplie.` }); return null; }
+    return Object.fromEntries(read.map(([k, x]) => [k, x.edit]));
+  };
+  const publish = async () => {
+    const edits = collect();
+    if (!edits) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const r = await fetch("/api/admin/save-videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edits }) });
+      if (r.status === 401) setExpired(true);
+      else {
+        const x = await r.json();
+        if (!r.ok) setNotice({ ok: false, text: x.error });
+        else {
+          setData({ ...data, overrides: x.overrides });
+          setDrafts({});
+          setNotice(x.commit ? { ok: true, text: "Enregistré. Vercel met le site à jour, en général en une à deux minutes.", url: x.commit } : { ok: true, text: "Ces valeurs étaient déjà enregistrées." });
+        }
+      }
+    } catch {
+      setNotice({ ok: false, text: "Le serveur ne répond pas. Votre saisie est conservée." });
+    }
+    setBusy(false);
+  };
+  const exportJson = () => {
+    const edits = collect();
+    if (!edits) return;
+    const url = URL.createObjectURL(new Blob([stringifyOverrides(applyEdits(data.overrides, edits))], { type: "application/json" })), a = document.createElement("a");
+    a.href = url;
+    a.download = "video_overrides.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  const logout = async () => {
+    if (dirty.length && !confirm("Des modifications ne sont pas publiées. Se déconnecter quand même ?")) return;
+    setDrafts({});
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    location.reload();
+  };
+
+  return (
+    <main className="wrap pb-32">
+      <header className="flex items-center justify-between gap-4 py-5">
+        <div><h1 className="font-disp text-2xl font-medium uppercase">Gestion des vidéos</h1><p className="note">{done} matchs sur {data.games.length} ont au moins une vidéo.</p></div>
+        <button className="btn" onClick={logout}><LogOut size={16} aria-hidden="true" />Quitter</button>
+      </header>
+      {data.warning && <p role="status" className="mb-4 rounded-lg border border-orange/50 p-3 text-sm text-orange">{data.warning}</p>}
+      <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
+        <section aria-label="Matchs" className="card p-3 lg:sticky lg:top-4">
+          <input type="search" aria-label="Chercher un match" className="field" placeholder="Équipe ou date" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <div className="mt-2 flex gap-1.5" role="group" aria-label="Filtrer">{FILTERS.map(([k, label]) => <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)} className={`min-h-9 flex-1 rounded-md border px-1.5 text-xs font-medium ${filter === k ? "border-teal text-ink" : "border-line text-mut hover:text-ink"}`}>{label}</button>)}</div>
+          <ul className="mt-2 max-h-64 overflow-y-auto lg:max-h-[calc(100dvh-240px)]">
+            {list.map((g) => (
+              <li key={g.key}><button aria-current={g.key === picked} onClick={() => setPicked(g.key)} className={`flex min-h-12 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm ${g.key === picked ? "bg-teal/15" : "hover:bg-line/60"}`}>
+                <span role="img" aria-label={hasVideo(g.key) ? "Avec vidéo" : "À compléter"}>{hasVideo(g.key) ? "✅" : "⏳"}</span>
+                <span className="min-w-0 flex-1"><span className="block truncate">{g.team}</span><span className="block text-xs text-mut">{day(g.date)}, {g.blocks} contre{g.blocks > 1 ? "s" : ""}</span></span>
+                {dirty.includes(g.key) && <span className="size-2 rounded-full bg-orange" role="img" aria-label="Modifié, non publié" />}
+              </button></li>
+            ))}
+            {!list.length && <li className="p-3 text-sm text-mut">Aucun match.</li>}
+          </ul>
+        </section>
+
+        {game && now && (
+          <div className="grid min-w-0 gap-5">
+            <section className="card p-4 sm:p-5" aria-labelledby="match">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="match" className="font-disp text-xl font-medium">{game.team}, {day(game.date)}</h2>
+                {dirty.includes(picked) && <button className="btn min-h-9! px-3!" onClick={() => setDrafts((all) => { const { [picked]: _, ...rest } = all; return rest; })}><Undo2 size={14} aria-hidden="true" />Annuler les modifications</button>}
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {REGIONS.map((r) => <SourceField key={`${picked}-${r}`} region={r} name={NAMES[r]} value={now.sources[r]} stale={(saved(picked).sources[r] ?? "") !== now.sources[r] && !!youtubeId(now.sources[r]) && blocks.some((b) => b.startTimes[r] != null)} onChange={(v) => change((d) => ({ ...d, sources: { ...d.sources, [r]: v } }))} />)}
+              </div>
+            </section>
+
+            <section className="card p-4 sm:p-5" aria-labelledby="contres">
+              <h2 id="contres" className="font-disp text-xl font-medium">Contres du match</h2>
+              {!blocks.length ? <p className="note mt-2">Le détail de ces {game.blocks} contres n&apos;est pas encore importé : vous pouvez déjà associer les vidéos du match.</p> : !active.length ? <p className="note mt-2">Ajoutez d&apos;abord une vidéo pour saisir les départs.</p> : (
+                <p className="note mt-2">Départ de la vidéo en secondes, ou 1:23. Si vous collez l&apos;instant exact du contre, cliquez sur -5s. La colonne Secours sert aux flux laissés vides.</p>
+              )}
+              {blocks.length > 0 && (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="text-xs text-mut"><tr><th className="py-2 pr-4 font-medium">Joueur contré</th><th className="pr-4 font-medium">Moment</th>{active.map((r) => <th key={r} className="pr-3 font-mono font-medium uppercase text-teal">{r}</th>)}{active.length > 0 && <th className="font-medium">Secours</th>}</tr></thead>
+                    <tbody>{blocks.map((b) => {
+                      const who = b.victimName ?? `${b.id.replace("palier-", "")}e contre en carrière`;
+                      return (
+                        <tr key={b.id} className="border-t border-line align-top">
+                          <td className="min-w-32 py-3 pr-4">{who}</td>
+                          <td className="num py-3 pr-4 whitespace-nowrap text-mut">{b.quarter ? `${b.quarter > 4 ? `P${b.quarter - 4}` : `QT${b.quarter}`} ${b.clock}` : "non détaillé"}</td>
+                          {active.map((r) => <td key={r} className="py-2 pr-3"><TimeCell label={`${who}, ${r.toUpperCase()}`} value={now.times[b.id][r]} video={youtubeId(now.sources[r])} onChange={(v) => setTime(b.id, r, v)} /></td>)}
+                          {active.length > 0 && <td className="py-2"><TimeCell label={`${who}, secours`} value={now.times[b.id].default} video={null} onChange={(v) => setTime(b.id, "default", v)} /></td>}
+                        </tr>
+                      );
+                    })}</tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg/95 backdrop-blur-sm">
+        <div className="wrap flex flex-wrap items-center justify-end gap-2.5 py-3">
+          <p role="status" className={`mr-auto text-sm whitespace-pre-line ${notice ? (notice.ok ? "text-teal" : "text-rose") : "text-mut"}`}>
+            {notice ? <>{notice.text} {notice.url && <a className="underline" href={notice.url} target="_blank" rel="noopener noreferrer">Voir le commit</a>}</> : dirty.length ? `${dirty.length} match${dirty.length > 1 ? "s" : ""} modifié${dirty.length > 1 ? "s" : ""}, non publié${dirty.length > 1 ? "s" : ""}.` : "Aucune modification."}
+          </p>
+          <button className="btn" onClick={exportJson}><Download size={16} aria-hidden="true" />Exporter le JSON</button>
+          <button className="btn btn-on disabled:opacity-45" disabled={busy || !dirty.length || !data.canSave} onClick={publish}><Upload size={16} aria-hidden="true" />{busy ? "Publication…" : "Enregistrer et Publier"}</button>
+        </div>
+      </div>
+      {expired && <div className="fixed inset-0 z-20 grid place-items-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Reconnexion"><Login expired onDone={() => { setExpired(false); setNotice({ ok: true, text: "Reconnecté. Vous pouvez publier." }); }} /></div>}
+    </main>
+  );
+}
