@@ -16,19 +16,11 @@ const SPEEDS = { 1: { pace: 1, together: 2 }, 3: { pace: 0.6, together: 4 }, 10:
 type Speed = keyof typeof SPEEDS;
 const STEP_MS = 1000;
 
-/** Un contre sur le parquet. `trace` : marque discrète du mode progressif ; `land` : secondes avant qu'elle se pose. */
-const Dot = memo(function Dot({ i, trace, now, land, onOpen }: { i: number; trace: boolean; now: boolean; land: number | null; onOpen: (i: number) => void }) {
+/** Un contre sur le parquet. `land` : secondes avant que le point se pose, après l'impact (mode progressif). */
+const Dot = memo(function Dot({ i, land, onOpen }: { i: number; land: number | null; onOpen: (i: number) => void }) {
   const { tr, day, dist, quarter } = useI18n(), { d } = useDash(), c = d.clips[i], three = c.shotType === "3PT", color = tone(d, i);
   const tip = `${c.victimName}\n${tr("common.against", { team: c.opponent })}, ${day(c.date)}\n${quarter(c.quarter)}, ${c.clock}\n${c.estimated === "place" ? "" : `${tr("court.shotFrom", { d: dist(metres(c.x!, c.y!)) })}\n`}${c.estimated ? tr("court.estimated") : ""}`.trim();
-  const common = { cx: c.x!, cy: c.y!, onClick: () => onOpen(i), "data-tip": tip };
-  if (!trace) return <circle className="pt" {...common} r={three ? 6 : 5} fill={color} fillOpacity={c.estimated ? 0.4 : three ? 1 : 0.8} style={c.estimated && { stroke: color, strokeWidth: 1.5 }} />;
-  return (
-    <g className={`trace ${now ? "now" : ""}`} {...common}>
-      {/* Zone de clic plus large que la marque */}
-      <circle cx={c.x!} cy={c.y!} r="8" fill="transparent" />
-      <circle className={`mark ${land == null ? "" : "land"}`} cx={c.x!} cy={c.y!} r={three ? 4 : 3.4} fill={color} style={land == null ? undefined : { animationDelay: `${land}s` }} />
-    </g>
-  );
+  return <circle className={`pt ${land == null ? "" : "land"}`} cx={c.x!} cy={c.y!} r={three ? 6 : 5} fill={color} fillOpacity={c.estimated ? 0.4 : three ? 1 : 0.8} style={{ ...(c.estimated && { stroke: color, strokeWidth: 1.5 }), ...(land != null && { animationDelay: `${land}s` }) }} onClick={() => onOpen(i)} data-tip={tip} />;
 });
 
 /** Demi-terrain, frise chronologique et répartition par zone. `list` : contres filtrés, du plus récent au plus ancien. */
@@ -49,7 +41,7 @@ export function CourtChart({ list }: { list: number[] }) {
   const running = playing && steps && !ended;
 
   const placed = useMemo(() => order.filter((i) => d.clips[i].x != null), [d, order]);
-  const shown = useMemo(() => (steps ? order.slice(0, at).filter((i) => d.clips[i].x != null) : [...placed].sort((a, b) => +(d.clips[a].shotType === "3PT") - +(d.clips[b].shotType === "3PT"))), [d, order, placed, steps, at]);
+  const shown = useMemo(() => (steps ? order.slice(0, at).filter((i) => d.clips[i].x != null) : [...placed]).sort((a, b) => +(d.clips[a].shotType === "3PT") - +(d.clips[b].shotType === "3PT")), [d, order, placed, steps, at]);
   const hex = useMemo(() => (mode === "hex" ? hexbins(shown.map((i) => [d.clips[i].x!, d.clips[i].y!])) : []), [d, mode, shown]), most = Math.max(1, ...hex.map((h) => h.n));
   const shots = useMemo(() => placed.map((i) => ({ x: d.clips[i].x!, y: d.clips[i].y!, three: d.clips[i].shotType === "3PT" })), [d, placed]);
   const zones = useMemo(() => { const z = [0, 0, 0, 0]; for (const i of shown) z[d.blocks[i][5]!]++; return z; }, [d, shown]);
@@ -74,7 +66,7 @@ export function CourtChart({ list }: { list: number[] }) {
           <path d="M-80 -52H80V138H-80Z" fill="#00B2A9" fillOpacity=".09" />
           <path d={COURT} fill="none" stroke="#4A5666" strokeWidth="1.6" />
           <circle r="7.5" fill="none" stroke="#FF8200" strokeWidth="2.4" opacity={iso ? 0.35 : 1} />
-          {mode === "pts" ? shown.map((i) => <Dot key={i} i={i} trace={steps} now={i === now} land={fresh.has(i) ? 0.75 * pace : null} onOpen={show} />)
+          {mode === "pts" ? shown.map((i) => <Dot key={i} i={i} land={fresh.has(i) ? 0.75 * pace : null} onOpen={show} />)
             : hex.map((h) => <path key={`${h.x},${h.y}`} d={HEX} transform={`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)})`} fill={ramp(most > 1 ? Math.log(h.n) / Math.log(most) : 1)} data-tip={`${tr("common.blocks", { n: h.n })}\n${tr("court.share", { p: pct((h.n / shown.length) * 100, 1) })}`} />)}
           {steps ? !still && <g pointerEvents="none" fill="none" aria-hidden="true">{[...fresh].map((i) => { const c = d.clips[i], three = c.shotType === "3PT"; return <Impact key={i} shot={{ x: c.x!, y: c.y!, three }} pace={pace} color={three ? ROSE : TEAL} shards />; })}</g> : <LiveShots shots={shots} />}
         </g>
@@ -102,7 +94,7 @@ export function CourtChart({ list }: { list: number[] }) {
       )}
 
       <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">{([0, 1, 2, 3] as const).map((i) => { const share = shown.length ? (zones[i] / shown.length) * 100 : 0; return <div key={i}><p className="text-[13px] text-mut">{tr(`zones.${i}`)}</p><p className="num mb-1.5 text-lg font-medium">{pct(share)}</p><Bar pct={share} color={COLORS[i]} /></div>; })}</div>
-      {guess > 0 && <p className="note mt-4 flex gap-2">{!steps && <i className="mt-1 size-2.5 shrink-0 rounded-full border-[1.5px] border-teal bg-teal/30" aria-hidden="true" />}{tr("court.estimatedNote", { blocks: tr("common.blocks", { n: guess }) })}</p>}
+      {guess > 0 && <p className="note mt-4 flex gap-2"><i className="mt-1 size-2.5 shrink-0 rounded-full border-[1.5px] border-teal bg-teal/30" aria-hidden="true" />{tr("court.estimatedNote", { blocks: tr("common.blocks", { n: guess }) })}</p>}
       {lost > 0 && <p className="note mt-4">{tr("court.lost", { blocks: tr("common.blocks", { n: lost }) })}</p>}
     </div>
   );
