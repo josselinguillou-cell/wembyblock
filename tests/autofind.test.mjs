@@ -67,6 +67,11 @@ test("sans clé : pages publiques de YouTube", async () => {
   }, () => findVideos({ team, date, regions: ["fr"] }));
   assert.equal(found.fr.id, id("c"));
   assert.equal(calls.length, 2, "une recherche et une seule fiche");
+  // Fiches illisibles : la page de recherche suffit pour un match récent, pas pour un ancien.
+  const recent = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), old = new Date(Date.now() - 100 * 864e5).toISOString().slice(0, 10);
+  const blind = (day, age) => online((u) => new Response(u.pathname === "/watch" ? "<html></html>" : `<script>var ytInitialData = ${JSON.stringify([video("c", "Résumé : SPURS @ KNICKS", age)]).replace(/^\[/, '{"a":[').replace(/\]$/, "]}")};</script>`), () => findVideos({ team, date: day, regions: ["fr"] }));
+  assert.equal((await blind(recent, "1 day ago"))[0].fr.id, id("c"));
+  assert.match((await blind(old, "3 months ago"))[0].fr.reason, /YOUTUBE_API_KEY/);
 });
 
 test("un refus est signalé sans arrêter les autres régions", async () => {

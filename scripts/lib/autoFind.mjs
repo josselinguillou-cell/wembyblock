@@ -113,10 +113,13 @@ export function watchDetails(html) {
   return d?.videoId && published ? { id: d.videoId, title: d.title, channel: d.author, channelId: d.channelId, description: d.shortDescription ?? "", published, duration: Number(d.lengthSeconds) || null } : null;
 }
 
+/** Pays demandé à YouTube : une chaîne peut réserver ses vidéos au sien. */
+const COUNTRY = { fr: "FR", en: "US", es: "ES", pt: "BR", ja: "JP" };
+
 async function youtubePages(region, team, date) {
   const { channel, words } = SEARCHES[region], refused = "YouTube refuse la recherche automatique depuis ce serveur : ajoutez YOUTUBE_API_KEY.";
   const page = async (path, params) => {
-    const r = await get(`https://www.youtube.com/${path}?${new URLSearchParams({ ...params, hl: "en", gl: "US" })}`, HEADERS, "YouTube");
+    const r = await get(`https://www.youtube.com/${path}?${new URLSearchParams({ ...params, hl: "en", gl: COUNTRY[region] })}`, HEADERS, "YouTube");
     if (!r.ok || new URL(r.url || "https://www.youtube.com").hostname !== "www.youtube.com") throw new Shown(refused);
     return r.text();
   };
@@ -132,8 +135,16 @@ async function youtubePages(region, team, date) {
     if (d.channelId === channel) full.push(d);
     if (rank(full, team, date).length) break;
   }
-  if (tried.length && unread === tried.length) throw new Shown(refused);
-  return rank(full, team, date)[0] ?? { id: null, detail: `${results.length} résultats, ${close.length} de cette période, ${tried.length} possibles : ${(tried.length ? tried : close.length ? close : results).slice(0, 3).map((v) => `${v.title} (${v.duration} s, ${v.age?.map(Math.round).join("-") ?? "âge inconnu"} j)`).join(" | ")}` };
+  const found = rank(full, team, date)[0];
+  if (found) return found;
+  // Fiches illisibles depuis un serveur : la page de recherche suffit si elle date la vidéo à une semaine près, ou si le titre porte la date. Les chapitres manquent alors.
+  if (tried.length && unread === tried.length) {
+    const sure = tried.filter((v) => (v.age && v.age[1] - v.age[0] < 9) || v.title.includes(usDate(date)));
+    const v = rank(sure, team, date)[0];
+    if (v) return { ...v, channel: SEARCHES[region].name };
+    throw new Shown(refused);
+  }
+  return { id: null, detail: `${results.length} résultats, ${close.length} de cette période, ${tried.length} possibles : ${(tried.length ? tried : close.length ? close : results).slice(0, 3).map((v) => `${v.title} (${v.duration} s, ${v.age?.map(Math.round).join("-") ?? "âge inconnu"} j)`).join(" | ")}` };
 }
 
 async function bilibili(team, date) {
