@@ -135,6 +135,15 @@ class Robot(unittest.TestCase):
         self.assertTrue(u.near(stamp("2024-12-28"), "2024-02-10", today))
         self.assertTrue(u.near(None, "2024-02-10", today))
 
+    def test_preremplissage_du_matin(self):
+        from unittest import mock
+        with mock.patch.object(u.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
+            self.assertTrue(u.prefill_overrides(dry=True))
+        self.assertEqual(run.call_args.args[0][-1], "--essai")
+        self.assertTrue(Path(run.call_args.args[0][-2]).exists())
+        with mock.patch.object(u.subprocess, "run", side_effect=FileNotFoundError("node")):
+            self.assertFalse(u.prefill_overrides())
+
     def test_recherche_de_toutes_les_sources(self):
         class Faux:
             error = OSError

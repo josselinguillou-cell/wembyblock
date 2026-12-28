@@ -312,7 +312,7 @@
     "none": "No block matches these filters.",
     "import": "Block-by-block details for this season are not available yet.",
     "more": "Show {n, plural, one {# more block} other {# more blocks}}",
-    "note": "Videos: official highlights published on YouTube, available depending on your country. The chart shows where the blocked shot was taken, not where Wembanyama stood. Clutch: last 5 minutes or overtime, score within 5 points."
+    "note": "Videos: official highlights published on YouTube and Bilibili, available depending on your country. The chart shows where the blocked shot was taken, not where Wembanyama stood. Clutch: last 5 minutes or overtime, score within 5 points."
   },
   "clip": {
     "card": "See details",
@@ -325,8 +325,8 @@
     "untimed": "Game recap: the moment of the block has not been located yet, so the video starts from the beginning.",
     "replay": "Replay (-5s)",
     "restart": "Replay from the start",
-    "openClip": "Open the clip on YouTube",
-    "openRecap": "Open the recap on YouTube",
+    "openClip": "Open the clip on {site}",
+    "openRecap": "Open the recap on {site}",
     "search": "Search on YouTube",
     "pbp": "NBA play-by-play",
     "moment": "When",
@@ -350,7 +350,7 @@
     "watch": "Watch the play on YouTube",
     "official": "Official NBA play-by-play",
     "unavailable": "No video of this game can be played from your country.",
-    "unreachable": "YouTube is not responding from your connection.",
+    "unreachable": "{site} is not responding from your connection.",
     "query": "Victor Wembanyama block {name} {date}",
     "queryGame": "San Antonio Spurs {team} highlights {date}"
   },
@@ -410,7 +410,7 @@
     "video": "<b>Video cued at -5s.</b> When the moment of the block is located in a YouTube recap, playback starts 5 seconds earlier. Otherwise the video starts from the beginning and the card says so. Some videos may be unavailable in your country. If a video is blocked in your country, the site switches to another official source on its own.",
     "lTitle": "Legal notice",
     "l1": "<b>{domain} is an unofficial fan site.</b> It is not affiliated with, endorsed by or sponsored by Victor Wembanyama, the San Antonio Spurs or the NBA.",
-    "l2": "Trademarks, names, logos, images and videos mentioned or shown belong to their respective owners. Videos remain hosted by YouTube.",
+    "l2": "Trademarks, names, logos, images and videos mentioned or shown belong to their respective owners. Videos remain hosted by YouTube and Bilibili.",
     "l3": "Publisher, host and personal data"
   },
   "legal": {
@@ -430,7 +430,7 @@
     "usa": "United States",
     "data": "Personal data",
     "data1": "The site asks for no information, creates no account and uses no analytics or advertising. If you choose a language, that choice is kept for one year in a cookie used for nothing else. Players you mark “Out” are saved in your browser only; clearing the site’s data removes them. The host may keep technical logs, including IP addresses, to run and protect the service.",
-    "data2": "Opening a YouTube video loads it from Google, which receives your IP address and may store information in your browser. Nothing is loaded until you open a video. To choose a video that plays where you are, the site uses the country derived from your IP address and your browser language; it stores neither.",
+    "data2": "Opening a YouTube video loads it from Google, which receives your IP address and may store information in your browser. A Bilibili video, offered for the Chinese stream, is loaded from Bilibili in the same way. Nothing is loaded until you open a video. To choose a video that plays where you are, the site uses the country derived from your IP address and your browser language; it stores neither.",
     "data3": "Player portraits are loaded from the NBA’s servers (cdn.nba.com), which receive your IP address.",
     "brands": "Sports data and trademarks",
     "brands1": "Statistics come from third-party sources listed at the bottom of the home page and are provided without warranty. Probabilities are estimates, not betting advice. This site is independent: it is neither affiliated with nor endorsed by the NBA, the San Antonio Spurs, Victor Wembanyama or BALLDONTLIE. Names mentioned belong to their owners."

@@ -14,8 +14,13 @@ export type VideoOverrides = Record<string, { sources: PerRegion<string>; blocks
 export type VideoSourceName = "us_global" | "europe" | "fr" | "es" | "br" | "jp" | "asia";
 const FOUND: Record<Region, VideoSourceName> = { fr: "fr", en: "us_global", es: "es", pt: "br", zh: "asia", ja: "jp" };
 
+/** Identifiant Bilibili (BV…), accepté pour le flux zh seulement ; les autres identifiants viennent de YouTube. */
+export const isBilibili = (id: string) => /^BV[0-9A-Za-z]{10}$/.test(id);
+export const watchUrl = (id: string, start = 0) => (isBilibili(id) ? `https://www.bilibili.com/video/${id}/${start ? `?t=${start}` : ""}` : `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}`);
+export const siteOf = (id: string) => (isBilibili(id) ? "Bilibili" : "YouTube");
+
 /** region null : NBA Europe, dernier recours hors du sélecteur */
-export interface VideoSource { region: Region | null; youtubeId: string; channel: string; /** Contre moins 5 s ; null si l'instant n'est pas repéré */ start: number | null }
+export interface VideoSource { region: Region | null; /** YouTube, ou Bilibili pour zh */ youtubeId: string; channel: string; /** Contre moins 5 s ; null si l'instant n'est pas repéré */ start: number | null }
 
 const ORDER: Record<Region, Region[]> = {
   fr: ["fr", "en", "es", "pt", "ja", "zh"],
@@ -57,7 +62,7 @@ export function sourcesOf(d: Pick<WembyData, "videos" | "overrides">, c: Playabl
   });
   const europe = found.find((s) => s.source === "europe");
   if (europe) list.push({ region: null, youtubeId: europe.youtubeId, channel: europe.channel, start: europe.starts?.[id] ?? null });
-  return list.filter((s) => /^[\w-]{11}$/.test(s.youtubeId));
+  return list.filter((s) => /^[\w-]{11}$/.test(s.youtubeId) || (s.region === "zh" && isBilibili(s.youtubeId)));
 }
 
 /** Sources dans l'ordre du visiteur, chaque vidéo une seule fois. `first` : flux choisi à la main. */

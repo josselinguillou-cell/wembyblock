@@ -312,7 +312,7 @@
     "none": "Aucun contre ne correspond à ces filtres.",
     "import": "Le détail des contres de cette saison n’est pas encore disponible.",
     "more": "Afficher {n, plural, one {# contre} other {# contres}} de plus",
-    "note": "Vidéos : résumés officiels publiés sur YouTube, disponibles selon votre pays. La carte situe le départ du tir contré, pas la position de Wembanyama. Clutch : 5 dernières minutes ou prolongation, écart de 5 points au plus."
+    "note": "Vidéos : résumés officiels publiés sur YouTube et Bilibili, disponibles selon votre pays. La carte situe le départ du tir contré, pas la position de Wembanyama. Clutch : 5 dernières minutes ou prolongation, écart de 5 points au plus."
   },
   "clip": {
     "card": "Voir la fiche",
@@ -325,8 +325,8 @@
     "untimed": "Résumé du match : l’instant du contre n’est pas encore repéré, la vidéo démarre au début.",
     "replay": "Revoir (-5 s)",
     "restart": "Revoir depuis le début",
-    "openClip": "Ouvrir le clip sur YouTube",
-    "openRecap": "Ouvrir le résumé sur YouTube",
+    "openClip": "Ouvrir le clip sur {site}",
+    "openRecap": "Ouvrir le résumé sur {site}",
     "search": "Chercher sur YouTube",
     "pbp": "Play-by-play NBA",
     "moment": "Moment",
@@ -350,7 +350,7 @@
     "watch": "Regarder l’action sur YouTube",
     "official": "Play-by-play officiel NBA",
     "unavailable": "Aucune vidéo de ce match n’est lisible depuis votre pays.",
-    "unreachable": "YouTube ne répond pas depuis votre connexion.",
+    "unreachable": "{site} ne répond pas depuis votre connexion.",
     "query": "Victor Wembanyama contre {name} {date}",
     "queryGame": "San Antonio Spurs {team} résumé {date}"
   },
@@ -410,7 +410,7 @@
     "video": "<b>Calage vidéo à -5 s.</b> Quand l’instant du contre est repéré dans un résumé YouTube, la lecture démarre 5 secondes avant. Sinon, la vidéo démarre au début et la fiche le précise. Certaines vidéos peuvent être indisponibles dans votre pays. Si une vidéo est bloquée dans votre pays, le site passe seul à une autre source officielle.",
     "lTitle": "Mentions légales",
     "l1": "<b>{domain} est un site de fan non officiel.</b> Il n’est ni affilié à Victor Wembanyama, aux San Antonio Spurs ou à la NBA, ni approuvé ou sponsorisé par eux.",
-    "l2": "Les marques, noms, logos, images et vidéos cités ou affichés appartiennent à leurs propriétaires respectifs. Les vidéos restent hébergées par YouTube.",
+    "l2": "Les marques, noms, logos, images et vidéos cités ou affichés appartiennent à leurs propriétaires respectifs. Les vidéos restent hébergées par YouTube et Bilibili.",
     "l3": "Éditeur, hébergeur et données personnelles"
   },
   "legal": {
@@ -430,7 +430,7 @@
     "usa": "États-Unis",
     "data": "Données personnelles",
     "data1": "Le site ne demande aucune information, ne crée pas de compte et n’utilise ni mesure d’audience, ni publicité. Si vous choisissez une langue, ce choix est gardé un an dans un cookie qui ne sert qu’à cela. Les joueurs que vous cochez « Forfait » sont enregistrés dans votre navigateur seulement ; effacer les données du site les supprime. L’hébergeur peut conserver des journaux techniques, dont l’adresse IP, pour faire fonctionner et protéger le service.",
-    "data2": "Ouvrir une vidéo YouTube la charge depuis Google, qui reçoit votre adresse IP et peut enregistrer des informations dans votre navigateur. Rien n’est chargé tant que vous n’ouvrez pas de vidéo. Pour choisir une vidéo lisible chez vous, le site utilise le pays déduit de votre adresse IP et la langue de votre navigateur ; il n’enregistre ni l’un ni l’autre.",
+    "data2": "Ouvrir une vidéo YouTube la charge depuis Google, qui reçoit votre adresse IP et peut enregistrer des informations dans votre navigateur. Une vidéo Bilibili, proposée pour le flux chinois, est chargée de la même façon depuis Bilibili. Rien n’est chargé tant que vous n’ouvrez pas de vidéo. Pour choisir une vidéo lisible chez vous, le site utilise le pays déduit de votre adresse IP et la langue de votre navigateur ; il n’enregistre ni l’un ni l’autre.",
     "data3": "Les portraits des joueurs sont chargés depuis les serveurs de la NBA (cdn.nba.com), qui reçoivent votre adresse IP.",
     "brands": "Données sportives et marques",
     "brands1": "Les statistiques viennent de sources tierces citées en bas de la page d’accueil et sont fournies sans garantie. Les probabilités sont des estimations, pas des conseils de pari. Ce site est indépendant : il n’est ni affilié, ni approuvé par la NBA, les San Antonio Spurs, Victor Wembanyama ou BALLDONTLIE. Les noms cités appartiennent à leurs titulaires."

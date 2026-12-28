@@ -58,6 +58,7 @@ Ce fichier fait foi pour les vidéos. Il contient tous les matchs où Wembanyama
 }
 ```
 
+- **Bilibili** : le flux `zh` accepte aussi un identifiant Bilibili (`BV` et 10 caractères).
 - **Ajouter une vidéo** : collez les 11 caractères qui suivent `watch?v=` dans l'adresse YouTube, sous la région voulue.
 - **Caler un contre** : notez la seconde où il a lieu, retirez 5, et écrivez le résultat sous la région de la vidéo (contre à 0:42 : `37`). `defaultStartTime` sert aux régions restées à `null`. Sans aucune valeur, la vidéo démarre au début et la fiche le précise.
 - **Vérifier** : `npm run check:data` signale un identifiant ou une seconde mal écrits. Enregistrez ensuite le fichier dans le dépôt : le site se redéploie seul.
@@ -68,7 +69,7 @@ Fonctionnement :
 - **Ordre** : `useGeoVideoSource` croise le pays (`/api/geo`, en-tête `x-vercel-ip-country`) et la langue du site ; les règles sont dans `regionOrder` (`lib/videoSources.ts`). La langue départage le Canada et décide seule si le pays est inconnu.
 - **Bascule** : `components/site/VideoPlayer.tsx` écoute les erreurs de YouTube (101 et 150 : pays ou intégration refusés, 100 : vidéo retirée…) et lance la source suivante. Une vidéo de NBA Europe trouvée par le robot sert de dernier recours. Si tout échoue, le lecteur propose la recherche YouTube et le play-by-play NBA.
 - **Sélecteur « Flux »** : il change de région à la main et garde ce choix pour les contres suivants de la fiche ouverte.
-- **Chine continentale** : YouTube n'y est pas accessible. Après 12 secondes sans réponse, le site l'indique et affiche les liens.
+- **Chine continentale** : YouTube n'y est pas accessible, d'où Bilibili pour `zh`. Son lecteur ne signale pas ses erreurs : la bascule automatique ne vaut que pour YouTube. Après 12 secondes sans réponse, le site l'indique et affiche les liens.
 
 Le robot range ses trouvailles dans `videos[date].videoSources` de `wemby_data.json`, et seulement si la date de mise en ligne et les équipes du titre correspondent au match : `us_global` (NBA, flux `en`), `fr` (Prime Video Sport France, beIN SPORTS France), `es` (NBA En Español, NBA Spain, ESPN Deportes), `br` (NBA Brasil, flux `pt`), `jp` (NBA Japan, flux `ja`), `asia` (Spurs, flux `zh`) et `europe` (NBA Europe, sinon Spurs).
 
@@ -83,6 +84,18 @@ Page privée, absente du menu et de `sitemap.xml`, et refusée aux moteurs de re
 | `GITHUB_REPO` | `propriétaire/dépôt`, ou le nom du dépôt seul. La branche est `main`, sauf si `GITHUB_BRANCH` en indique une autre. |
 
 « Enregistrer et Publier » relit le fichier sur GitHub, y reporte les seuls matchs modifiés, le contrôle, puis crée un commit ; Vercel redéploie. « Tester la publication » crée un vrai commit qui ne change que `lastTestedAt`. « Exporter le JSON » fonctionne sans jeton. En local, mettez ces variables dans `.env.local`.
+
+### Détection automatique des 6 vidéos
+
+Le bouton « Auto-détecter les 6 vidéos » (route `/api/admin/auto-find-videos`, réservée à la session admin) et la tâche du matin partagent `scripts/lib/autoFind.mjs` :
+
+- **YouTube** : chaînes officielles NBA Extra, NBA, NBA En Español, NBA Brasil et NBA Japan. Avec `YOUTUBE_API_KEY`, par l'API Data v3 (101 unités par région, sur 10 000 par jour par défaut). Sans clé, par les pages publiques, que YouTube peut refuser aux serveurs.
+- **Bilibili** : recherche publique, limitée au compte officiel NBA. Bilibili refuse parfois les demandes automatiques (erreur 412) : le script le signale et n'insiste pas.
+- **Choix** : vidéo publiée dans les 5 jours, titre qui cite les Spurs ou Wembanyama et l'adversaire (à défaut, dans la description). Sans vidéo sûre, la case reste vide.
+- **Départs** : un chapitre horodaté qui nomme un contre de Wembanyama donne son départ, moins 5 secondes.
+- Une valeur déjà saisie n'est jamais remplacée.
+
+`.github/workflows/prefill-videos.yml` lance `python3 scripts/update_wemby_data.py --preremplir` chaque matin vers 8 h, heure de Paris, pour les matchs des 4 derniers jours, puis publie. Un match absent des statistiques est ajouté sans contre ; il disparaît à l'import si Wembanyama n'a pas joué. `YOUTUBE_API_KEY` est à ajouter à deux endroits : Vercel (bouton) et *Settings > Secrets and variables > Actions* sur GitHub (tâche du matin).
 
 ## Vidéothèque et robot Python
 

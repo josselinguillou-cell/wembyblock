@@ -1,8 +1,8 @@
 "use client";
-import { Download, FlaskConical, LogOut, Play, Undo2, Upload } from "lucide-react";
+import { Download, FlaskConical, LogOut, Play, Undo2, Upload, WandSparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { type AdminGame, changed, clockText, type Draft, draftOf, type Edit, readDraft, seconds, type Slot, videoSearch, youtubeId } from "@/lib/adminVideos";
-import { REGIONS, type VideoOverrides } from "@/lib/videoSources";
+import { type AdminGame, changed, clockText, type Draft, draftOf, type Edit, fillDraft, type Found, readDraft, seconds, type Slot, videoId, videoSearch } from "@/lib/adminVideos";
+import { type Region, REGIONS, siteOf, type VideoOverrides, watchUrl } from "@/lib/videoSources";
 import { applyEdits, stringifyOverrides } from "@/scripts/lib/videoOverrides.mjs";
 import { Login } from "./Login";
 import { SourceField } from "./SourceField";
@@ -21,7 +21,7 @@ function TimeCell({ value, label, video, onChange }: { value: string; label: str
       <div className="flex items-center gap-1">
         <input aria-label={label} aria-invalid={bad} inputMode="numeric" autoComplete="off" placeholder="s" className={`num h-9 w-16 rounded-md border bg-bg px-2 text-sm ${bad ? "border-rose" : "border-line"}`} value={value} onChange={(e) => onChange(e.target.value)} onBlur={() => { if (s !== null && String(s) !== value) onChange(String(s)); }} />
         <button type="button" className={small} disabled={s === null} aria-label={`${label} : décaler de moins ${LEAD} secondes`} title="Décaler -5s : à utiliser si vous avez collé l'instant exact du contre" onClick={() => onChange(String(Math.max(0, s! - LEAD)))}>-5s</button>
-        {video && s !== null && <a className={small} href={`https://www.youtube.com/watch?v=${video}&t=${s}s`} target="_blank" rel="noopener noreferrer" aria-label={`${label} : vérifier sur YouTube`}><Play size={13} aria-hidden="true" /></a>}
+        {video && s !== null && <a className={small} href={watchUrl(video, s)} target="_blank" rel="noopener noreferrer" aria-label={`${label} : vérifier sur ${siteOf(video)}`}><Play size={13} aria-hidden="true" /></a>}
       </div>
       <span className={`mt-0.5 block h-4 text-[11px] ${bad ? "text-rose" : "text-mut"}`}>{bad ? "83 ou 1:23" : s !== null ? clockText(s) : ""}</span>
     </div>
@@ -31,6 +31,7 @@ function TimeCell({ value, label, video, onChange }: { value: string; label: str
 export function Editor() {
   const [data, setData] = useState<Loaded | null>(null), [drafts, setDrafts] = useState<Record<string, Draft>>({}), [picked, setPicked] = useState(""), [search, setSearch] = useState(""), [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const [notice, setNotice] = useState<Notice | null>(null), [busy, setBusy] = useState(false), [expired, setExpired] = useState(false);
+  const [finding, setFinding] = useState(""), [report, setReport] = useState<{ key: string; lines: string[] } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -58,13 +59,38 @@ export function Editor() {
   if (!data) return <main className="grid min-h-dvh place-items-center p-4 text-mut" role="status">{notice ? <span>{notice.text} <button className="btn ml-2" onClick={() => { setNotice(null); void load(); }}>Réessayer</button></span> : "Chargement…"}</main>;
 
   const saved = (k: string) => data.overrides[k], draft = (k: string) => drafts[k] ?? draftOf(saved(k));
-  const hasVideo = (k: string) => Object.values(draft(k).sources).some((v) => youtubeId(v));
+  const hasVideo = (k: string) => REGIONS.some((r) => videoId(draft(k).sources[r], r));
   const words = search.trim().toLowerCase(), done = data.games.filter((g) => hasVideo(g.key)).length;
   const list = data.games.filter((g) => (filter === "all" || hasVideo(g.key) === (filter === "done")) && (!words || `${g.team} ${g.key} ${day(g.date)}`.toLowerCase().includes(words)));
   const game = data.games.find((g) => g.key === picked), now = game && draft(picked), blocks = game ? saved(picked).blocks : [];
   const change = (f: (d: Draft) => Draft) => { setNotice(null); setDrafts((all) => ({ ...all, [picked]: f(all[picked] ?? draftOf(saved(picked))) })); };
+  const autoFind = async () => {
+    if (!game) return;
+    const { key, date } = game, before = draft(key);
+    setFinding(key);
+    setNotice(null);
+    setReport(null);
+    try {
+      const r = await fetch("/api/admin/auto-find-videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date, opponent: key.slice(11) }) });
+      if (r.status === 401) setExpired(true);
+      else {
+        const x: { videos: Record<Region, Found>; error?: string } = await r.json();
+        if (!r.ok) throw new Error(x.error);
+        const { filled, times } = fillDraft(before, x.videos);
+        // Le brouillon est relu au moment d'écrire : une saisie faite pendant la recherche est gardée.
+        setDrafts((all) => ({ ...all, [key]: fillDraft(all[key] ?? draftOf(data.overrides[key]), x.videos).draft }));
+        setReport({ key, lines: [
+          `${filled.length ? `Champs remplis : ${filled.join(", ").toUpperCase()}. Vérifiez les aperçus, puis publiez.` : "Aucun champ rempli."}${times ? ` ${times} départ${times > 1 ? "s" : ""} calé${times > 1 ? "s" : ""} d'après les chapitres.` : ""}`,
+          ...REGIONS.flatMap((k) => { const f = x.videos[k]; return !f.id ? (before.sources[k].trim() && !f.failed ? [] : [`${k.toUpperCase()} : ${f.reason}`]) : before.sources[k].trim() && videoId(before.sources[k], k) !== f.id ? [`${k.toUpperCase()} : votre vidéo est gardée. Autre proposition : ${f.title}. Videz le champ et relancez pour la prendre.`] : []; }),
+        ] });
+      }
+    } catch (e) {
+      setNotice({ ok: false, text: e instanceof Error && !(e instanceof TypeError || e instanceof SyntaxError) && e.message ? e.message : "La détection n'a pas répondu. Réessayez dans un instant." });
+    }
+    setFinding("");
+  };
   const setTime = (id: string, slot: Slot, v: string) => change((d) => ({ ...d, times: { ...d.times, [id]: { ...d.times[id], [slot]: v } } }));
-  const active = now ? REGIONS.filter((r) => youtubeId(now.sources[r])) : [];
+  const active = now ? REGIONS.filter((r) => videoId(now.sources[r], r)) : [];
 
   /** Matchs modifiés, ou null s'il reste une case mal remplie */
   const collect = (): Record<string, Edit> | null => {
@@ -139,16 +165,20 @@ export function Editor() {
             <section className="card p-4 sm:p-5" aria-labelledby="match">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="match" className="font-disp text-xl font-medium">{game.team}, {day(game.date)}</h2>
+                <div className="flex flex-wrap gap-2">
+                <button className="btn btn-on min-h-9! px-3! disabled:opacity-45" disabled={!!finding} onClick={autoFind}><WandSparkles size={15} aria-hidden="true" />{finding === picked ? "Recherche en cours…" : "Auto-détecter les 6 vidéos"}</button>
                 {dirty.includes(picked) && <button className="btn min-h-9! px-3!" onClick={() => setDrafts((all) => { const { [picked]: _, ...rest } = all; return rest; })}><Undo2 size={14} aria-hidden="true" />Annuler les modifications</button>}
+                </div>
               </div>
+              {report?.key === picked && <ul role="status" className="mt-3 grid gap-1 rounded-lg border border-line p-3 text-sm text-mut">{report.lines.map((l, i) => <li key={l} className={i ? "" : "text-ink"}>{l}</li>)}</ul>}
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {REGIONS.map((r) => <SourceField key={`${picked}-${r}`} region={r} name={NAMES[r]} value={now.sources[r]} stale={(saved(picked).sources[r] ?? "") !== now.sources[r] && !!youtubeId(now.sources[r]) && blocks.some((b) => b.startTimes[r] != null)} search={{ ...videoSearch(r, game.team, game.date), hint: `Match du ${day(game.date)} (date américaine) : le résumé est en général en ligne le lendemain` }} onChange={(v) => change((d) => ({ ...d, sources: { ...d.sources, [r]: v } }))} />)}
+                {REGIONS.map((r) => <SourceField key={`${picked}-${r}`} region={r} name={NAMES[r]} value={now.sources[r]} stale={(saved(picked).sources[r] ?? "") !== now.sources[r] && !!videoId(now.sources[r], r) && blocks.some((b) => b.startTimes[r] != null)} search={{ ...videoSearch(r, game.team, game.date), hint: `Match du ${day(game.date)} (date américaine) : le résumé est en général en ligne le lendemain` }} onChange={(v) => change((d) => ({ ...d, sources: { ...d.sources, [r]: v } }))} />)}
               </div>
             </section>
 
             <section className="card p-4 sm:p-5" aria-labelledby="contres">
               <h2 id="contres" className="font-disp text-xl font-medium">Contres du match</h2>
-              {!blocks.length ? <p className="note mt-2">Le détail de ces {game.blocks} contres n&apos;est pas encore importé : vous pouvez déjà associer les vidéos du match.</p> : !active.length ? <p className="note mt-2">Ajoutez d&apos;abord une vidéo pour saisir les départs.</p> : (
+              {!blocks.length ? <p className="note mt-2">{game.blocks ? `Le détail de ces ${game.blocks} contres n'est pas encore importé` : "Les statistiques de ce match ne sont pas encore importées"} : vous pouvez déjà associer les vidéos du match.</p> : !active.length ? <p className="note mt-2">Ajoutez d&apos;abord une vidéo pour saisir les départs.</p> : (
                 <p className="note mt-2">Départ de la vidéo en secondes, ou 1:23. Si vous collez l&apos;instant exact du contre, cliquez sur -5s. La colonne Secours sert aux flux laissés vides.</p>
               )}
               {blocks.length > 0 && (
@@ -161,7 +191,7 @@ export function Editor() {
                         <tr key={b.id} className="border-t border-line align-top">
                           <td className="min-w-32 py-3 pr-4">{who}</td>
                           <td className="num py-3 pr-4 whitespace-nowrap text-mut">{b.quarter ? `${b.quarter > 4 ? `P${b.quarter - 4}` : `QT${b.quarter}`} ${b.clock}` : "non détaillé"}</td>
-                          {active.map((r) => <td key={r} className="py-2 pr-3"><TimeCell label={`${who}, ${r.toUpperCase()}`} value={now.times[b.id][r]} video={youtubeId(now.sources[r])} onChange={(v) => setTime(b.id, r, v)} /></td>)}
+                          {active.map((r) => <td key={r} className="py-2 pr-3"><TimeCell label={`${who}, ${r.toUpperCase()}`} value={now.times[b.id][r]} video={videoId(now.sources[r], r)} onChange={(v) => setTime(b.id, r, v)} /></td>)}
                           {active.length > 0 && <td className="py-2"><TimeCell label={`${who}, secours`} value={now.times[b.id].default} video={null} onChange={(v) => setTime(b.id, "default", v)} /></td>}
                         </tr>
                       );

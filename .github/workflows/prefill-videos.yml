@@ -1,0 +1,37 @@
+name: Vidéos du matin
+on:
+  schedule:
+    - cron: "50 7 * * *" # GitHub démarre souvent avec quelques minutes de retard : 7 h 50 pour être prêt vers 8 h
+      timezone: "Europe/Paris"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+jobs:
+  prefill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Chercher les vidéos des derniers matchs
+        run: python3 scripts/update_wemby_data.py --preremplir
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - run: node scripts/check-data.mjs
+      - name: Enregistrer le fichier
+        run: |
+          if git diff --quiet -- public/data/video_overrides.json; then
+            echo "Aucun changement"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/video_overrides.json
+          git commit -m "Vidéos trouvées le $(date -u +%F)"
+          git pull --rebase
+          git push

@@ -10,7 +10,7 @@ const csp = (images = "") => [
   `img-src 'self' data: blob:${/^https:\/\//.test(portraits) ? ` ${new URL(portraits).origin}` : ""}${images}`,
   "font-src 'self'",
   `connect-src 'self'${dev ? " ws:" : ""}`,
-  process.env.NEXT_PUBLIC_YOUTUBE === "0" ? "frame-src 'none'" : "frame-src https://www.youtube-nocookie.com",
+  process.env.NEXT_PUBLIC_YOUTUBE === "0" ? "frame-src 'none'" : "frame-src https://www.youtube-nocookie.com https://player.bilibili.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -37,8 +37,8 @@ const config = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
-      // Page privée : miniatures YouTube autorisées, jamais référencée. Elle n'est pas citée dans robots.txt, qui la rendrait publique.
-      { source: "/admin-videos", headers: [cspHeader(" https://i.ytimg.com"), { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
+      // Page privée : miniatures YouTube et Bilibili autorisées, jamais référencée. Elle n'est pas citée dans robots.txt, qui la rendrait publique.
+      { source: "/admin-videos", headers: [cspHeader(" https://i.ytimg.com https://*.hdslb.com"), { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/data/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }] },
       // Une vidéo publiée depuis /admin-videos est visible dès la fin du déploiement.
       { source: "/data/video_overrides.json", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },

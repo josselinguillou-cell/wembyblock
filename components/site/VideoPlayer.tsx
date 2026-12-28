@@ -2,7 +2,7 @@
 import { ExternalLink, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LOCALE } from "@/lib/i18n";
-import { type Region, REGIONS, type VideoSource } from "@/lib/videoSources";
+import { isBilibili, type Region, REGIONS, siteOf, type VideoSource, watchUrl } from "@/lib/videoSources";
 import { useI18n } from "./i18n";
 
 const YT = "https://www.youtube-nocookie.com";
@@ -14,7 +14,7 @@ export const ExtLink = ({ href, main, children }: { href: string; main?: boolean
 );
 
 /**
- * Lecteur YouTube avec bascule : à la moindre erreur (100 : retirée, 101 et 150 : pays ou intégration refusés…),
+ * Lecteur YouTube (Bilibili pour zh) avec bascule : à la moindre erreur (100 : retirée, 101 et 150 : pays ou intégration refusés…),
  * la source suivante démarre et l'écran d'erreur de YouTube reste caché. Le sélecteur « Flux » montre les six régions.
  */
 export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaUrl, onPick }: { sources: VideoSource[]; all: VideoSource[]; onPick: (r: Region) => void; title: string; short: boolean; onEnd: () => void; searchUrl: string; nbaUrl: string | null }) {
@@ -25,6 +25,11 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
 
   useEffect(() => {
     if (!now) return;
+    // Le lecteur Bilibili n'envoie ni erreur ni fin de lecture : on attend seulement son chargement.
+    if (isBilibili(now.youtubeId)) {
+      const silence = setTimeout(() => setState((s) => (s === "wait" ? "silent" : s)), SILENCE_MS);
+      return () => clearTimeout(silence);
+    }
     let heard = false, ended = false, reveal: ReturnType<typeof setTimeout> | undefined;
     const send = (m: object) => frame.current?.contentWindow?.postMessage(JSON.stringify({ ...m, id: 1, channel: "widget" }), YT);
     /* Prise de contact de l'API IFrame : répétée jusqu'à la première réponse du lecteur */
@@ -52,19 +57,20 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
   }, [now, run, sources, start, onEnd]);
 
   const lost = !now || state === "silent";
-  const src = now && `${YT}/embed/${now.youtubeId}?${new URLSearchParams({ autoplay: "1", start: String(at), ...(timed && short ? { end: String(at + 14) } : {}), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`;
+  const bilibili = !!now && isBilibili(now.youtubeId);
+  const src = !now ? null : bilibili ? `https://player.bilibili.com/player.html?${new URLSearchParams({ isOutside: "true", bvid: now.youtubeId, autoplay: "1", danmaku: "0", ...(at ? { t: String(at) } : {}) })}` : `${YT}/embed/${now.youtubeId}?${new URLSearchParams({ autoplay: "1", start: String(at), ...(timed && short ? { end: String(at + 14) } : {}), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`;
   const pick = (s: VideoSource) => { failed.current.delete(s.youtubeId); setRefused([...failed.current]); if (s.region) onPick(s.region); start(s); };
   return (
     <>
       <div className="relative mt-4 aspect-video overflow-hidden rounded-lg border border-line bg-bg">
         {lost ? (
           <div className="grid size-full place-content-center gap-3 p-4 text-center" role="status">
-            <p className="mx-auto max-w-xs text-sm text-mut">{tr(now ? "clip.unreachable" : "clip.unavailable")}</p>
+            <p className="mx-auto max-w-xs text-sm text-mut">{now ? tr("clip.unreachable", { site: siteOf(now.youtubeId) }) : tr("clip.unavailable")}</p>
             <div className="flex flex-wrap justify-center gap-2"><ExtLink href={searchUrl} main>{tr("clip.watch")}</ExtLink>{nbaUrl && <ExtLink href={nbaUrl}>{tr("clip.official")}</ExtLink>}</div>
           </div>
         ) : (
           <>
-            <iframe key={`${now.youtubeId}-${run}`} ref={frame} title={title} src={src!} className="size-full" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+            <iframe key={`${now.youtubeId}-${run}`} ref={frame} title={title} src={src!} className="size-full" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={bilibili ? () => setState("play") : undefined} />
             {state === "wait" && <div className="absolute inset-0 grid place-items-center bg-bg" role="status" aria-label={tr("site.loading")}><span className="alerte size-3 rounded-full bg-teal" /></div>}
           </>
         )}
@@ -81,7 +87,7 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
       {!lost && !timed && <p className="note mt-3">{tr("clip.untimed")}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {now && <button className={`btn ${lost ? "" : "btn-on"}`} onClick={() => start(now)}><RotateCcw size={16} aria-hidden="true" />{tr(lost ? "site.retry" : timed ? "clip.replay" : "clip.restart")}</button>}
-        {now && <ExtLink href={`https://www.youtube.com/watch?v=${now.youtubeId}${at ? `&t=${at}s` : ""}`}>{tr(timed ? "clip.openClip" : "clip.openRecap")}</ExtLink>}
+        {now && <ExtLink href={watchUrl(now.youtubeId, at)}>{tr(timed ? "clip.openClip" : "clip.openRecap", { site: siteOf(now.youtubeId) })}</ExtLink>}
         {!lost && <ExtLink href={searchUrl}>{tr("clip.search")}</ExtLink>}
       </div>
     </>
