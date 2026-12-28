@@ -27,6 +27,7 @@ npm run dev                    # http://localhost:3000
 |---|---|
 | `npm run data:update` | Reconstruit `wemby_data.json` |
 | `npm run check:data` | Contrôle la cohérence du fichier |
+| `npm run videos:sync` | Complète `video_overrides.json` |
 | `npm run check:site` | Liste ce qui reste à compléter |
 | `npm run test:python` | Tests du robot Python, sans réseau |
 | `npm test` | Tests du script, sans clé ni réseau |
@@ -44,13 +45,32 @@ Français (`/fr`), anglais (`/en`), espagnol (`/es`), portugais du Brésil (`/pt
 - **Données** : `wemby_data.json` est commun à toutes les langues. Les motifs de blessure y sont en français et sont traduits par la section `injury` des messages.
 - **Référencement** : `hreflang`, `sitemap.xml` et image de partage sont produits pour chaque langue.
 
-## Sources vidéo et bascule automatique
+## Vidéos par région : `public/data/video_overrides.json`
 
-Chaque match peut avoir plusieurs vidéos, rangées dans `videos[date].videoSources` : `us_global` (NBA), `europe` (NBA Europe, sinon Spurs), `fr` (Prime Video Sport France, beIN SPORTS France), `es` (NBA En Español, NBA Spain, ESPN Deportes), `br` (NBA Brasil), `jp` (NBA Japan) et `asia` (Spurs). Le robot ne retient que ces chaînes officielles (`REGIONS`), et seulement si la date de mise en ligne et les équipes du titre correspondent au match.
+Ce fichier fait foi pour les vidéos. Il contient tous les matchs où Wembanyama a contré, du plus récent au plus ancien :
 
-- **Ordre** : `lib/videoSources.ts` croise le pays (`/api/geo`, en-tête `x-vercel-ip-country`) et la langue du navigateur.
-- **Bascule** : `components/site/VideoPlayer.tsx` écoute les erreurs de YouTube (100, 101, 150…) et lance la source suivante. Si tout échoue, il propose la recherche YouTube et le play-by-play NBA.
+```json
+"2026-01-13-OKC": {
+  "sources": { "fr": null, "en": "96bocWTm5eU", "es": null, "pt": null, "zh": null, "ja": "EZOgJsXtHSw" },
+  "blocks": [
+    { "id": "0022500564-123", "quarter": 1, "clock": "8:12", "victimName": "…", "defaultStartTime": null, "startTimes": { "fr": null, "en": 37, "es": null, "pt": null, "zh": null, "ja": null } }
+  ]
+}
+```
+
+- **Ajouter une vidéo** : collez les 11 caractères qui suivent `watch?v=` dans l'adresse YouTube, sous la région voulue.
+- **Caler un contre** : notez la seconde où il a lieu, retirez 5, et écrivez le résultat sous la région de la vidéo (contre à 0:42 : `37`). `defaultStartTime` sert aux régions restées à `null`. Sans aucune valeur, la vidéo démarre au début et la fiche le précise.
+- **Vérifier** : `npm run check:data` signale un identifiant ou une seconde mal écrits. Enregistrez ensuite le fichier dans le dépôt : le site se redéploie seul.
+- **Compléter** : `npm run videos:sync` ajoute les nouveaux matchs et contres, et remplit les cases vides avec les vidéos trouvées par le robot Python. Il ne change jamais une valeur déjà saisie. La mise à jour quotidienne le lance aussi.
+
+Fonctionnement :
+
+- **Ordre** : `useGeoVideoSource` croise le pays (`/api/geo`, en-tête `x-vercel-ip-country`) et la langue du site ; les règles sont dans `regionOrder` (`lib/videoSources.ts`). La langue départage le Canada et décide seule si le pays est inconnu.
+- **Bascule** : `components/site/VideoPlayer.tsx` écoute les erreurs de YouTube (101 et 150 : pays ou intégration refusés, 100 : vidéo retirée…) et lance la source suivante. Une vidéo de NBA Europe trouvée par le robot sert de dernier recours. Si tout échoue, le lecteur propose la recherche YouTube et le play-by-play NBA.
+- **Sélecteur « Flux »** : il change de région à la main et garde ce choix pour les contres suivants de la fiche ouverte.
 - **Chine continentale** : YouTube n'y est pas accessible. Après 12 secondes sans réponse, le site l'indique et affiche les liens.
+
+Le robot range ses trouvailles dans `videos[date].videoSources` de `wemby_data.json`, et seulement si la date de mise en ligne et les équipes du titre correspondent au match : `us_global` (NBA, flux `en`), `fr` (Prime Video Sport France, beIN SPORTS France), `es` (NBA En Español, NBA Spain, ESPN Deportes), `br` (NBA Brasil, flux `pt`), `jp` (NBA Japan, flux `ja`), `asia` (Spurs, flux `zh`) et `europe` (NBA Europe, sinon Spurs).
 
 ## Vidéothèque et robot Python
 
@@ -66,15 +86,7 @@ npm run check:data
 - **NBA.com (`nba_api`).** Contres de la saison (`PlayByPlayV3`), tirs à 3 points (`ShotChartDetail`, `SHOT_ZONE_BASIC`), duels et courbes historiques match par match (`PlayerGameLog`). Au premier passage, les courbes d'Olajuwon, Mutombo et Bol remplacent les estimations tirées des totaux de saison.
 - **YouTube (`yt-dlp`, sans téléchargement).** Le robot cherche le résumé du match sur la chaîne officielle NBA, vérifie la date et le droit d'intégration, puis lit les chapitres. Les paliers et les matchs récents passent d'abord. Une vidéo bloquée dans votre pays est ignorée. YouTube bloque les recherches trop nombreuses : le robot s'arrête alors de lui-même et reprendra au passage suivant, quelques heures plus tard. Pour relancer la recherche d'un match, supprimez `vu` à sa date dans `videos`.
 
-### Caler une vidéo sur un contre
-
-Si un chapitre nomme un contre de Wembanyama, `startTime` vaut le début du chapitre moins 5 secondes. Beaucoup de résumés n'ont pas de chapitre par action : la vidéo démarre alors au début. Pour caler un contre, notez la seconde où il a lieu dans `scripts/timecodes.json`, avec la clé `gameId-eventId` du clip :
-
-```json
-{ "0022300073-11": { "contre": 42 } }
-```
-
-`python scripts/update_wemby_data.py --videos-seules --max-videos 0` applique le fichier : la vidéo démarrera à 37 secondes. Ajoutez `"youtubeId": "…"` pour utiliser une autre vidéo que celle du match, et `"sources": { "fr": 51 }` pour caler une source régionale.
+Après le robot, lancez `npm run videos:sync` pour reporter ses trouvailles dans `video_overrides.json`. Si un chapitre d'une vidéo nomme un contre de Wembanyama, le départ est calé seul, 5 secondes avant ; sinon, calez-le à la main comme expliqué plus haut.
 
 ### Avant la mise en ligne
 

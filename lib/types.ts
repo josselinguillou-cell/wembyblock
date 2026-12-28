@@ -1,4 +1,4 @@
-import type { VideoSourceName } from "./videoSources";
+import type { VideoOverrides, VideoSourceName } from "./videoSources";
 
 /** [coup d'envoi UTC, adversaire, 1 = domicile, salle] */
 export type ScheduleRow = [string, string, number, string];
@@ -51,6 +51,8 @@ export interface WembyData {
   victims: Victim[];
   /** Vidéos officielles de chaque match ; starts : départ de chaque contre repéré, par gameId-eventId */
   videos?: Record<string, { videoSources?: { source: VideoSourceName; youtubeId: string; channel: string; title: string; starts?: Record<string, number> }[] }>;
+  /** Contenu de video_overrides.json, chargé à part */
+  overrides?: VideoOverrides;
   untouchables: Untouchable[];
   games: GameRow[];
   blocks: BlockRow[];

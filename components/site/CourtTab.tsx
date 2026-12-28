@@ -20,7 +20,7 @@ export function CourtTab() {
   const shots = useMemo(() => placed.map((i) => ({ x: d.clips[i].x!, y: d.clips[i].y!, three: d.clips[i].shotType === "3PT" })), [d, placed]);
   const zones = useMemo(() => { const z = [0, 0, 0, 0]; for (const i of placed) z[d.blocks[i][5]!]++; return z; }, [d, placed]);
   const teams = useMemo(() => [...new Set(d.clips.map((c) => c.opponent))].map((t): [string, string] => [t, d.teams[t]]).sort((a, b) => a[1].localeCompare(b[1])), [d]);
-  const known = season === "all" || detailed(d).includes(season), timed = list.findIndex((i) => d.clips[i].startTime != null), lost = list.length - placed.length;
+  const known = season === "all" || detailed(d).includes(season), timed = list.findIndex((i) => sourcesOf(d, d.clips[i]).some((s) => s.start != null)), lost = list.length - placed.length;
   const board = [isoPoint(-30, -12, 95), isoPoint(30, -12, 95), isoPoint(30, -12, 130), isoPoint(-30, -12, 130)], foot = isoPoint(0, -40), neck = isoPoint(0, -12, 100), rim = isoPoint(0, 0, 100);
   return (
     <div className="grid gap-5">

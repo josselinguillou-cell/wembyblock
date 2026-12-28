@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
 import { check } from "./lib/build.mjs";
-const data = JSON.parse(await readFile(new URL("../public/data/wemby_data.json", import.meta.url), "utf8"));
-const problems = check(data);
+import { checkOverrides } from "./lib/videoOverrides.mjs";
+const read = async (name) => JSON.parse(await readFile(new URL(`../public/data/${name}`, import.meta.url), "utf8"));
+const data = await read("wemby_data.json");
+const problems = [...check(data), ...checkOverrides(await read("video_overrides.json"), data)];
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);

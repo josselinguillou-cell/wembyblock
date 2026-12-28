@@ -2,11 +2,11 @@
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { useVideoRegionPriority } from "@/hooks/useVideoRegionPriority";
+import { useGeoVideoSource } from "@/hooks/useGeoVideoSource";
 import { COURT } from "@/lib/court";
 import { metres, sn } from "@/lib/format";
 import { clipAt, tone, victimRows } from "@/lib/stats";
-import { playlist, sourcesOf } from "@/lib/videoSources";
+import { playlist, type Region, sourcesOf } from "@/lib/videoSources";
 import { type Drawer, useDash } from "./context";
 import { useI18n } from "./i18n";
 import { EASE, KV, ShareButton, useModal } from "./ui";
@@ -15,10 +15,10 @@ import { ExtLink, VideoPlayer } from "./VideoPlayer";
 const safe = (u?: string | null) => (/^https:\/\/www\.nba\.com\//.test(u ?? "") ? u! : null);
 
 export function VideoDrawer({ list, at, victim, onClose }: Drawer & { onClose: () => void }) {
-  const { tr, rich, day, longDay, ord, quarter, dist } = useI18n(), { d, config } = useDash(), ref = useModal(), order = useVideoRegionPriority(config.iframe);
-  const [i, setI] = useState(at), [auto, setAuto] = useState(true);
+  const { lang, tr, rich, day, longDay, ord, quarter, dist } = useI18n(), { d, config } = useDash(), ref = useModal(), order = useGeoVideoSource(lang, config.iframe);
+  const [i, setI] = useState(at), [auto, setAuto] = useState(true), [picked, setPicked] = useState<Region | null>(null);
   const e = list[i], c = e == null ? null : clipAt(d, e), v = victim == null ? null : d.victims[victim], r = victim == null ? null : victimRows(d)[victim];
-  const best = useCallback((k: number) => (order && list[k] != null ? playlist(sourcesOf(d, clipAt(d, list[k])), order) : []), [d, list, order]);
+  const best = useCallback((k: number) => (order && list[k] != null ? playlist(sourcesOf(d, clipAt(d, list[k])), order, picked) : []), [d, list, order, picked]);
   const all = useMemo(() => (e == null ? [] : sourcesOf(d, clipAt(d, e))), [d, e]), sources = useMemo(() => best(i), [best, i]);
   const playable = useCallback((k: number) => config.iframe && best(k)[0]?.start != null, [best, config.iframe]);
   const chain = list.filter((_, k) => playable(k)).length > 1, next = useCallback(() => { if (!auto || !playable(i)) return; const n = list.findIndex((_, k) => k > i && playable(k)); if (n > 0) setI(n); }, [auto, i, list, playable]);
@@ -36,7 +36,7 @@ export function VideoDrawer({ list, at, victim, onClose }: Drawer & { onClose: (
         {c ? (
           <>
             {config.iframe && all.length > 0 ? (
-              order ? <VideoPlayer key={i} sources={sources} all={all} title={name} short={auto && chain} onEnd={next} searchUrl={searchUrl} nbaUrl={nbaUrl} />
+              order ? <VideoPlayer key={i} sources={sources} all={all} onPick={setPicked} title={name} short={auto && chain} onEnd={next} searchUrl={searchUrl} nbaUrl={nbaUrl} />
                 : <div className="sk mt-4 aspect-video" role="status" aria-label={tr("site.loading")} />
             ) : (
               <>

@@ -11,6 +11,7 @@
     "check:data": "node scripts/check-data.mjs",
     "check:site": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-site.mjs",
     "data:update": "node --env-file-if-exists=.env.local scripts/update-data.mjs",
+    "videos:sync": "node scripts/sync-video-overrides.mjs",
     "test:python": "python3 -m unittest discover -s tests",
     "lint": "eslint ."
   },

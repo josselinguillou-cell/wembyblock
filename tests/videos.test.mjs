@@ -1,26 +1,59 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { playlist, regionPriority, sourcesOf } from "../lib/videoSources.ts";
+import { playlist, regionOrder, sourcesOf } from "../lib/videoSources.ts";
+import { checkOverrides, stringifyOverrides, syncOverrides } from "../scripts/lib/videoOverrides.mjs";
 
-test("ordre des sources selon le pays et la langue", () => {
+const read = async (name) => JSON.parse(await readFile(new URL(`../public/data/${name}`, import.meta.url), "utf8"));
+const id = (c) => c.repeat(11), per = (x = {}) => ({ fr: null, en: null, es: null, pt: null, zh: null, ja: null, ...x });
+
+test("ordre des flux selon le pays et la langue", () => {
+  const FR = "fr,en,es,pt,ja,zh", EN = "en,fr,es,pt,ja,zh", ES = "es,en,pt,fr,ja,zh", PT = "pt,en,es,fr,ja,zh", JA = "ja,en,zh,fr,es,pt", ZH = "zh,en,ja,fr,es,pt";
   const cas = [
-    ["FR", "en-US", "fr,europe,us_global"], ["CA", "fr-CA", "fr,europe,us_global"], ["ES", "en-GB", "es,europe,us_global"], ["MX", "es-MX", "es,europe,us_global"],
-    ["DE", "de-DE", "europe,us_global,fr"], ["GB", "en-GB", "europe,us_global,fr"], ["BE", "nl-BE", "europe,us_global,fr"],
-    ["US", "en-US", "us_global,europe,fr"], ["CA", "en-CA", "us_global,europe,fr"], [null, null, "us_global,europe,fr"],
-    ["BR", "pt-BR", "br,us_global,europe"], ["PT", "pt-PT", "br,europe,us_global"], ["JP", "en-US", "jp,us_global,europe"], ["US", "ja", "jp,us_global,europe"],
-    ["TW", "zh-TW", "asia,us_global,europe"], ["SG", "en-SG", "asia,us_global,europe"], ["AU", "zh-CN", "asia,us_global,europe"],
+    ["FR", "en", FR], ["BE", "fr", FR], ["CH", "en", FR], ["CA", "fr", FR], ["CA", "en", EN], ["CA", "es", EN], ["ES", "en", ES], ["MX", "es", ES], ["AR", "en", ES],
+    ["BR", "pt", PT], ["PT", "en", PT], ["JP", "en", JA], ["CN", "zh", ZH], ["TW", "zh", ZH], ["HK", "en", ZH], ["SG", "en", ZH],
+    ["US", "en", EN], ["GB", "en", EN], ["US", "es", EN], ["DE", "en", EN], [null, "ja", JA], [null, "fr", FR], [undefined, "en", EN],
   ];
-  for (const [pays, langue, ordre] of cas) assert.equal(regionPriority(pays, langue).join(), ordre, `${pays} ${langue}`);
+  for (const [pays, langue, ordre] of cas) assert.equal(regionOrder(pays, langue).join(), ordre, `${pays} ${langue}`);
 });
 
 test("sources d'un contre", () => {
-  const v = (source, id, starts) => ({ source, youtubeId: id.repeat(11), channel: source, title: "", ...(starts ? { starts } : {}) });
-  const d = { videos: { "2026-01-13": { videoSources: [v("us_global", "a"), v("europe", "b"), v("fr", "c", { "001-7": 37 }), v("asia", "b")] } } };
-  const clip = { date: "2026-01-13", gameId: "001", eventId: 7, youtubeId: "z".repeat(11), startTime: 12 }, all = sourcesOf(d, clip);
-  assert.deepEqual(all.map((s) => [s.source, s.youtubeId[0], s.start]), [["us_global", "z", 12], ["europe", "b", null], ["fr", "c", 37], ["asia", "b", null]]);
-  assert.deepEqual(playlist(all, ["fr", "europe", "us_global"]).map((s) => s.source), ["fr", "europe", "us_global"]);
-  assert.deepEqual(playlist(all, ["asia", "us_global", "europe"]).map((s) => s.source), ["asia", "us_global"]);
-  assert.deepEqual(playlist(all.slice(2, 3), ["us_global", "europe"]).map((s) => s.source), ["fr"]);
-  assert.deepEqual(sourcesOf({}, { date: "x", youtubeId: null }), []);
-  assert.equal(sourcesOf({}, { date: "x", youtubeId: "y".repeat(11) })[0].start, null);
+  const v = (source, c, starts) => ({ source, youtubeId: id(c), channel: source, title: "", ...(starts ? { starts } : {}) });
+  const videos = { "2026-01-13": { videoSources: [v("us_global", "a"), v("europe", "b"), v("br", "c", { "001-7": 37 })] } };
+  const clip = { date: "2026-01-13", opponent: "OKC", gameId: "001", eventId: 7, youtubeId: id("a"), startTime: 12 };
+  const seen = (d) => sourcesOf(d, clip).map((s) => [s.region, s.youtubeId[0], s.start]);
+  // Match absent du fichier : vidéos du robot
+  assert.deepEqual(seen({ videos }), [["en", "a", 12], ["pt", "c", 37], [null, "b", null]]);
+  // Match présent : le fichier fait foi, avec le départ de secours
+  const overrides = { "2026-01-13-OKC": { sources: per({ fr: id("f"), en: id("e"), ja: id("e") }), blocks: [{ id: "001-7", defaultStartTime: 20, startTimes: per({ fr: 0 }) }] } };
+  assert.deepEqual(seen({ videos, overrides }), [["fr", "f", 0], ["en", "e", 20], ["ja", "e", 20], [null, "b", null]]);
+  const all = sourcesOf({ videos, overrides }, clip), order = (...a) => playlist(all, ...a).map((s) => s.region);
+  assert.deepEqual(order(regionOrder("JP", "ja")), ["ja", "fr", null]);
+  assert.deepEqual(order(regionOrder("US", "en")), ["en", "fr", null]);
+  assert.deepEqual(order(regionOrder("US", "en"), "fr"), ["fr", "en", null]);
+  assert.deepEqual(sourcesOf({}, { date: "x", opponent: "OKC", youtubeId: null }), []);
+});
+
+test("synchronisation : rien de saisi n'est perdu", () => {
+  const clip = (eventId, clock) => ({ gameId: "001", eventId, date: "2026-01-13", opponent: "OKC", quarter: 1, clock, victimName: "X", youtubeId: id("a"), startTime: eventId === 7 ? 30 : null });
+  const data = { games: [["2026-01-13", "OKC", 2, 2025], ["2026-01-15", "HOU", 0, 2025]], clips: [clip(9, "9:58"), clip(7, "10:02")], videos: { "2026-01-13": { videoSources: [{ source: "us_global", youtubeId: id("a"), starts: { "001-7": 30 } }, { source: "jp", youtubeId: id("j") }] } } };
+  const first = syncOverrides(data), key = "2026-01-13-OKC";
+  assert.deepEqual(Object.keys(first), [key]);
+  assert.deepEqual(first[key].sources, per({ en: id("a"), ja: id("j") }));
+  assert.deepEqual(first[key].blocks.map((b) => [b.id, b.startTimes.en]), [["001-7", 30], ["001-9", null]]);
+  first[key].sources.en = id("z"); first[key].blocks[0].startTimes.en = null; first[key].blocks[1].defaultStartTime = 4;
+  const again = syncOverrides(data, first);
+  assert.equal(again[key].sources.en, id("z"));
+  assert.equal(again[key].blocks[0].startTimes.en, null, "le départ d'une autre vidéo ne doit pas revenir");
+  assert.equal(again[key].blocks[1].defaultStartTime, 4);
+  assert.deepEqual(JSON.parse(stringifyOverrides(again)), again);
+  assert.deepEqual(checkOverrides(again, data), []);
+  again[key].sources.fr = "trop-court"; again[key].blocks[0].startTimes.fr = -5;
+  assert.equal(checkOverrides(again, data).length, 2);
+});
+
+test("video_overrides.json couvre tous les matchs et tous les contres", async () => {
+  const [data, o] = await Promise.all([read("wemby_data.json"), read("video_overrides.json")]);
+  assert.deepEqual(checkOverrides(o, data), []);
+  for (const c of data.clips) assert.ok(o[`${c.date}-${c.opponent}`]?.blocks.some((b) => b.id === `${c.gameId}-${c.eventId}`), `${c.date} ${c.gameId}-${c.eventId}`);
 });

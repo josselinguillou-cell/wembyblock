@@ -8,12 +8,16 @@ export function useWembyData() {
 
   useEffect(() => {
     const ac = new AbortController();
-    fetch("/data/wemby_data.json", { signal: ac.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error(`wemby_data.json : HTTP ${r.status}`);
+    const read = (file: string) =>
+      fetch(`/data/${file}`, { signal: ac.signal }).then((r) => {
+        if (!r.ok) throw new Error(`${file} : HTTP ${r.status}`);
         return r.json();
+      });
+    // Sans les réglages vidéo, le site fonctionne avec les seules vidéos du robot.
+    Promise.all([read("wemby_data.json"), read("video_overrides.json").catch(() => undefined)])
+      .then(([d, overrides]) => {
+        if (!ac.signal.aborted) setData({ ...d, overrides });
       })
-      .then(setData)
       .catch((e) => {
         if (!ac.signal.aborted) setError(e);
       });

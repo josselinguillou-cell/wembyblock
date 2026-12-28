@@ -1,39 +1,67 @@
 import type { Clip, WembyData } from "./types";
 
+/** Flux régionaux, dans l'ordre du sélecteur. Ce sont aussi les langues du site. */
+export const REGIONS = ["fr", "en", "es", "pt", "zh", "ja"] as const;
+export type Region = (typeof REGIONS)[number];
+type PerRegion<T> = Record<Region, T | null>;
+
+/** Un contre dans video_overrides.json ; id : gameId-eventId. Les secondes sont déjà diminuées de 5 s. */
+export interface BlockOverride { id: string; quarter: number; clock: string; victimName: string; defaultStartTime: number | null; startTimes: PerRegion<number> }
+/** Clé : YYYY-MM-DD-OPP */
+export type VideoOverrides = Record<string, { sources: PerRegion<string>; blocks: BlockOverride[] }>;
+
+/** Chaînes trouvées par le robot Python, rangées dans `videos` */
 export type VideoSourceName = "us_global" | "europe" | "fr" | "es" | "br" | "jp" | "asia";
-export interface VideoSource { source: VideoSourceName; youtubeId: string; channel: string; /** Contre moins 5 s ; null si l'instant n'est pas repéré */ start: number | null }
+const FOUND: Record<Region, VideoSourceName> = { fr: "fr", en: "us_global", es: "es", pt: "br", zh: "asia", ja: "jp" };
 
-const EUROPE = new Set("AD AL AT BA BE BG CH CY CZ DE DK EE FI GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM TR UA VA XK".split(" "));
-const ASIA = new Set(["CN", "TW", "HK", "MO", "SG"]);
+/** region null : NBA Europe, dernier recours hors du sélecteur */
+export interface VideoSource { region: Region | null; youtubeId: string; channel: string; /** Contre moins 5 s ; null si l'instant n'est pas repéré */ start: number | null }
 
-/** Ordre de lecture selon le pays (adresse IP) et la langue du navigateur ; la première règle qui convient l'emporte. */
-export function regionPriority(country: string | null | undefined, language: string | null | undefined): VideoSourceName[] {
-  const speaks = (l: string) => (language ?? "").toLowerCase().split("-")[0] === l;
-  if (country === "FR" || speaks("fr")) return ["fr", "europe", "us_global"];
-  if (country === "ES" || speaks("es")) return ["es", "europe", "us_global"];
-  if (country === "PT") return ["br", "europe", "us_global"];
-  if (country === "BR" || speaks("pt")) return ["br", "us_global", "europe"];
-  if (country === "JP" || speaks("ja")) return ["jp", "us_global", "europe"];
-  if (ASIA.has(country ?? "") || speaks("zh")) return ["asia", "us_global", "europe"];
-  if (EUROPE.has(country ?? "")) return ["europe", "us_global", "fr"];
-  return ["us_global", "europe", "fr"];
+const ORDER: Record<Region, Region[]> = {
+  fr: ["fr", "en", "es", "pt", "ja", "zh"],
+  en: ["en", "fr", "es", "pt", "ja", "zh"],
+  es: ["es", "en", "pt", "fr", "ja", "zh"],
+  pt: ["pt", "en", "es", "fr", "ja", "zh"],
+  zh: ["zh", "en", "ja", "fr", "es", "pt"],
+  ja: ["ja", "en", "zh", "fr", "es", "pt"],
+};
+const COUNTRIES: Partial<Record<Region, string>> = {
+  fr: "FR BE CH",
+  es: "ES AR BO CL CO CR CU DO EC GT HN MX NI PA PE PR PY SV UY VE",
+  pt: "BR PT",
+  zh: "CN TW HK SG",
+  ja: "JP",
+};
+
+/** Ordre des flux selon le pays. La langue départage le Canada et décide seule quand le pays est inconnu. */
+export function regionOrder(country: string | null | undefined, language: Region): Region[] {
+  if (!country) return ORDER[language];
+  if (country === "CA") return ORDER[language === "fr" ? "fr" : "en"];
+  return ORDER[REGIONS.find((r) => COUNTRIES[r]?.split(" ").includes(country)) ?? "en"];
 }
 
-type Playable = Pick<Partial<Clip>, "youtubeId" | "startTime" | "gameId" | "eventId"> & { date: string };
+type Playable = Pick<Partial<Clip>, "youtubeId" | "startTime" | "gameId" | "eventId"> & { date: string; opponent: string };
 
-/** Toutes les vidéos connues pour un contre, une seule fois chacune */
-export function sourcesOf(d: Pick<WembyData, "videos">, c: Playable): VideoSource[] {
-  const list = (d.videos?.[c.date]?.videoSources ?? []).map((s): VideoSource => ({ source: s.source, youtubeId: s.youtubeId, channel: s.channel, start: s.starts?.[`${c.gameId}-${c.eventId}`] ?? null }));
-  // youtubeId et startTime du clip font foi pour la source principale : ils tiennent compte des calages à la main.
-  if (c.youtubeId) {
-    const main = list.find((s) => s.source === "us_global"), channel = main?.youtubeId === c.youtubeId ? main.channel : "";
-    list.splice(main ? list.indexOf(main) : 0, main ? 1 : 0, { source: "us_global", youtubeId: c.youtubeId, channel, start: c.startTime ?? null });
-  }
+/** Toutes les vidéos connues pour un contre. video_overrides.json fait foi ; un match qui n'y est pas encore utilise ce que le robot a trouvé. */
+export function sourcesOf(d: Pick<WembyData, "videos" | "overrides">, c: Playable): VideoSource[] {
+  const id = `${c.gameId}-${c.eventId}`, found = d.videos?.[c.date]?.videoSources ?? [], game = d.overrides?.[`${c.date}-${c.opponent}`], block = game?.blocks.find((b) => b.id === id);
+  const channel = (v: string) => found.find((s) => s.youtubeId === v)?.channel ?? "";
+  const list = REGIONS.flatMap((region): VideoSource[] => {
+    if (game) {
+      const v = game.sources[region];
+      return v ? [{ region, youtubeId: v, channel: channel(v), start: block?.startTimes[region] ?? block?.defaultStartTime ?? null }] : [];
+    }
+    if (region === "en" && c.youtubeId) return [{ region, youtubeId: c.youtubeId, channel: channel(c.youtubeId), start: c.startTime ?? null }];
+    const s = found.find((x) => x.source === FOUND[region]);
+    return s ? [{ region, youtubeId: s.youtubeId, channel: s.channel, start: s.starts?.[id] ?? null }] : [];
+  });
+  const europe = found.find((s) => s.source === "europe");
+  if (europe) list.push({ region: null, youtubeId: europe.youtubeId, channel: europe.channel, start: europe.starts?.[id] ?? null });
   return list.filter((s) => /^[\w-]{11}$/.test(s.youtubeId));
 }
 
-/** Sources essayées automatiquement, dans l'ordre du visiteur. S'il n'en existe aucune, on prend celles des autres régions. */
-export function playlist(all: VideoSource[], order: VideoSourceName[]): VideoSource[] {
-  const wanted = order.flatMap((o) => all.filter((s) => s.source === o)), list = wanted.length ? wanted : all;
+/** Sources dans l'ordre du visiteur, chaque vidéo une seule fois. `first` : flux choisi à la main. */
+export function playlist(all: VideoSource[], order: Region[], first: Region | null = null): VideoSource[] {
+  const list = [first, ...order, null].flatMap((o, i) => (o || i ? all.filter((s) => s.region === o) : []));
   return list.filter((s, i) => list.findIndex((x) => x.youtubeId === s.youtubeId) === i);
 }
