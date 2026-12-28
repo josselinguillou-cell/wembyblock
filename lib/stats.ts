@@ -1,6 +1,7 @@
 import { key, sn, sum } from "./format";
 import type { Key } from "./i18n";
 import type { Clip, GameRow, Milestone, ScheduleRow, Summary, WembyData } from "./types";
+import { sourcesOf } from "./videoSources";
 
 export type SeasonFilter = number | "all";
 /** Un contre (position dans blocks et clips) ou un palier dont le détail n'est pas importé */
@@ -92,10 +93,10 @@ export const race = cache((d): RaceSeries[] => {
 /** Fiche à afficher pour une entrée du tiroir */
 export function clipAt(d: WembyData, e: Entry): Partial<Clip> & { date: string; opponent: string; n?: number } {
   if (typeof e === "number") return d.clips[e];
-  const us = new Date(`${e.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-  return { n: e.n, date: e.date, opponent: e.opponent, youtubeId: e.youtubeId, startTime: e.startTime, fallbackSearchUrl: `https://www.youtube.com/results?${new URLSearchParams({ search_query: `San Antonio Spurs vs ${d.teams[e.opponent]} Full Game Highlights ${us}` })}` };
+  return { n: e.n, date: e.date, opponent: e.opponent, youtubeId: e.youtubeId, startTime: e.startTime };
 }
-export const clipLabel = (c: { youtubeId?: string | null; startTime?: number | null }) => (!c.youtubeId ? "clip.card" : c.startTime != null ? "clip.clip" : "clip.recap") as Key;
+/** Libellé du bouton d'un contre, selon les vidéos connues */
+export const clipLabel = (d: WembyData, i: number): Key => { const v = sourcesOf(d, d.clips[i]); return !v.length ? "clip.card" : v.some((s) => s.start != null) ? "clip.clip" : "clip.recap"; };
 export const tone = (d: WembyData, i: number) => (d.blocks[i][5] === 3 ? "#EF426F" : d.blocks[i][5] === 2 ? "#C4CED4" : "#00B2A9");
 
 /* Prochain match et statuts médicaux */

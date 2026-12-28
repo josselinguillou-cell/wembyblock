@@ -1,12 +1,14 @@
 import type fr from "../messages/fr.json";
 
-export const LANGS = ["fr", "en", "es"] as const;
+export const LANGS = ["fr", "en", "es", "pt", "zh", "ja"] as const;
 export type Lang = (typeof LANGS)[number];
-/** Langue servie quand le navigateur ne demande ni français, ni anglais, ni espagnol */
+/** Langue servie quand le navigateur ne demande aucune des langues du site */
 export const DEFAULT_LANG: Lang = "en";
 export const LANG_COOKIE = "langue";
-export const LOCALE: Record<Lang, string> = { fr: "fr-FR", en: "en-US", es: "es-ES" };
-export const LANG_NAME: Record<Lang, string> = { fr: "Français", en: "English", es: "Español" };
+export const LOCALE: Record<Lang, string> = { fr: "fr-FR", en: "en-US", es: "es-ES", pt: "pt-BR", zh: "zh-CN", ja: "ja-JP" };
+export const LANG_NAME: Record<Lang, string> = { fr: "Français", en: "English", es: "Español", pt: "Português", zh: "简体中文", ja: "日本語" };
+/** Balise des pages et des liens hreflang : le chinois du site est en caractères simplifiés */
+export const TAG: Record<Lang, string> = { fr: "fr", en: "en", es: "es", pt: "pt", zh: "zh-Hans", ja: "ja" };
 export const isLang = (x: unknown): x is Lang => LANGS.includes(x as Lang);
 
 /** Première langue disponible dans un en-tête Accept-Language, selon les préférences du visiteur */
@@ -52,6 +54,8 @@ export function createI18n(lang: Lang, messages: Messages) {
   const ord = (n: number, beforeNoun = false) =>
     lang === "fr" ? (n === 1 ? "1er" : `${n}e`)
       : lang === "es" ? `${n}${beforeNoun && /(^|[^1])[13]$/.test(String(n)) ? ".er" : ".º"}`
+        : lang === "pt" ? `${n}º`
+        : lang !== "en" ? String(n) // en chinois et en japonais, le message porte la marque du rang
         : `${n}${{ one: "st", two: "nd", few: "rd", other: "th", zero: "th", many: "th" }[rank.select(n)]}`;
 
   return {
@@ -60,7 +64,7 @@ export function createI18n(lang: Lang, messages: Messages) {
     /** Coup d'envoi, ex. « mer. 30 déc. à 02 h 00 » */
     kickoff: (t: number) => {
       const date = local(t, { weekday: "short", day: "numeric", month: "short" }), time = local(t, { hour: lang === "en" ? "numeric" : "2-digit", minute: "2-digit" });
-      return lang === "fr" ? `${date} à ${time.replace(":", " h ")}` : `${date}, ${time}`;
+      return lang === "fr" ? `${date} à ${time.replace(":", " h ")}` : lang === "zh" || lang === "ja" ? `${date} ${time}` : `${date}, ${time}`;
     },
     quarter: (q: number) => (q > 4 ? tr("common.overtime") : tr("common.quarter", { n: ord(q, true) })),
     quarterShort: (q: number) => (q > 4 ? tr("common.overtimeShort") : tr("common.quarterShort", { n: lang === "fr" ? ord(q) : String(q) })),

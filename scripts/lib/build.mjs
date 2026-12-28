@@ -52,6 +52,9 @@ export function countedGames(games, exclusions = []) {
   );
 }
 
+/** Vidéo us_global du match */
+const mainVideo = (D, date) => D.videos?.[date]?.videoSources?.find((s) => s.source === "us_global")?.youtubeId;
+
 const PARTS = [
   [/achill/i, "tendon d’Achille"], [/hamstring/i, "ischio-jambiers"], [/ankle/i, "cheville"], [/knee|acl|mcl|menisc|patell/i, "genou"],
   [/calf/i, "mollet"], [/groin|adductor/i, "aine"], [/quad|thigh/i, "cuisse"], [/hip/i, "hanche"], [/back|spine|lumbar/i, "dos"],
@@ -385,7 +388,7 @@ function milestones(D) {
       if (n <= before || n > before + g[2]) continue;
       const order = D.blocks.flatMap((b, k) => (b[0] === gi ? [k] : [])).sort((a, b) => D.blocks[a][1] - D.blocks[b][1] || D.blocks[b][2] - D.blocks[a][2]);
       const k = order[n - before - 1] ?? null, c = D.clips[k];
-      out.push({ n, date: g[0], opponent: g[1], victimName: c?.victimName ?? null, clip: k, youtubeId: c?.youtubeId ?? D.videos?.[g[0]]?.id ?? null, startTime: c?.startTime ?? null });
+      out.push({ n, date: g[0], opponent: g[1], victimName: c?.victimName ?? null, clip: k, youtubeId: c?.youtubeId ?? mainVideo(D, g[0]) ?? null, startTime: c?.startTime ?? null });
     }
     before += g[2];
   });
@@ -399,7 +402,7 @@ export function derive(D, prev) {
     const g = D.games[b[0]];
     const clip = {
       gameId: null, eventId: null, date: g[0], opponent: g[1], quarter: b[1], clock: clock(b[2]), victimName: D.victims[b[6]].nom,
-      shotType: b[5] === 3 ? "3PT" : "2PT", x: b[3], y: b[4], youtubeId: D.videos?.[g[0]]?.id ?? null, startTime: null,
+      shotType: b[5] === 3 ? "3PT" : "2PT", x: b[3], y: b[4], youtubeId: mainVideo(D, g[0]) ?? null, startTime: null,
     };
     const known = old.get(clipKey(clip));
     if (known) for (const k of ["gameId", "eventId", "youtubeId", "startTime"]) if (known[k] != null) clip[k] = known[k];
@@ -462,6 +465,7 @@ export function check(D) {
   ok(D.clips.every((c) => c.youtubeId == null || /^[\w-]{11}$/.test(c.youtubeId)), "identifiant YouTube inattendu");
   ok(D.clips.every((c) => c.startTime == null || (c.youtubeId && Number.isInteger(c.startTime) && c.startTime >= 0)), "départ de vidéo invalide");
   ok(D.clips.every((c) => c.fallbackSearchUrl.startsWith("https://www.youtube.com/results?") && (!c.nbaPlayByPlayUrl || c.nbaPlayByPlayUrl.startsWith("https://www.nba.com/game/"))), "lien de secours inattendu");
+  ok(Object.values(D.videos ?? {}).every((v) => (v.videoSources ?? []).every((s) => ["us_global", "europe", "fr", "es", "br", "jp", "asia"].includes(s.source) && /^[\w-]{11}$/.test(s.youtubeId) && Object.values(s.starts ?? {}).every((t) => Number.isInteger(t) && t >= 0))), "source vidéo inattendue");
   ok(D.milestones.every((m) => m.clip == null || D.clips[m.clip].victimName === m.victimName), "paliers et clips décalés");
   ok(D.blockRace.length === 4 && D.blockRace.every((l) => (l.parMatch ? l.parMatch.length >= 250 : l.jalons.at(-1)[0] >= 250)), "courbe historique incomplète");
   ok(D.threePointBlocks.total === D.clips.filter((c) => c.shotType === "3PT").length, "compteur de contres à 3 points incohérent");

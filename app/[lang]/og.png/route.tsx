@@ -11,17 +11,18 @@ export const dynamicParams = false;
 export const generateStaticParams = langParams;
 const size = { width: 1200, height: 630 };
 
-const font = (w: number) => readFile(join(process.cwd(), `assets/fonts/oswald-${w}.ttf`));
+const font = (file: string) => readFile(join(process.cwd(), "assets/fonts", file));
 
 /** Image de partage de chaque langue */
 export async function GET(_: Request, { params }: { params: Promise<{ lang: string }> }) {
-  const { tr } = serverI18n((await params).lang as Lang);
+  const lang = (await params).lang as Lang, { tr } = serverI18n(lang);
   const games = data.games as [string, string, number, number][];
   const total = games.reduce((a, g) => a + g[2], 0);
-  const [bold, regular] = await Promise.all([font(700), font(400)]);
+  // Oswald n'a pas de caractères chinois ou japonais : un extrait de Noto Sans CJK, limité à ces textes, les fournit.
+  const [bold, regular, cjk] = await Promise.all([font("oswald-700.ttf"), font("oswald-400.ttf"), lang === "zh" || lang === "ja" ? font(`og-${lang}.otf`) : null]);
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#090B0E", color: "#F8FAFC", padding: "52px 64px", fontFamily: "Oswald", position: "relative" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#090B0E", color: "#F8FAFC", padding: "52px 64px", fontFamily: "Oswald, Noto Sans CJK", position: "relative" }}>
         {["#00B2A9", "#EF426F", "#FF8200"].map((c, i) => (
           <div key={c} style={{ position: "absolute", left: 900, top: 120 + i * 34, width: 520, height: 11, background: c, transform: "rotate(-32deg)" }} />
         ))}
@@ -33,6 +34,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ lang: stri
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 32, fontWeight: 400 }}><span style={{ color: "#00B2A9" }}>{site.domain}</span><span style={{ color: "#98A4B3" }}>{tr("meta.ogFan")}</span></div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Oswald", data: bold, weight: 700 }, { name: "Oswald", data: regular, weight: 400 }] },
+    { ...size, fonts: [{ name: "Oswald", data: bold, weight: 700 }, { name: "Oswald", data: regular, weight: 400 }, ...(cjk ? [{ name: "Noto Sans CJK", data: cjk, weight: 400 as const }] : [])] },
   );
 }

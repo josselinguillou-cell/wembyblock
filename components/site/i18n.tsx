@@ -1,12 +1,15 @@
 "use client";
 import { createContext, Fragment, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
-import { createI18n, type I18n, type Key, type Lang, LANG_COOKIE, type Messages, type Vars } from "@/lib/i18n";
+import { createI18n, type I18n, type Key, type Lang, LANG_COOKIE, type Messages, TAG, type Vars } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 const LOAD: Record<Lang, () => Promise<{ default: Messages }>> = {
   fr: () => import("@/messages/fr.json"),
   en: () => import("@/messages/en.json"),
   es: () => import("@/messages/es.json"),
+  pt: () => import("@/messages/pt.json"),
+  zh: () => import("@/messages/zh.json"),
+  ja: () => import("@/messages/ja.json"),
 };
 /** Page affichée : la partie de l'adresse qui suit la langue */
 export type PagePath = "" | "/legal";
@@ -27,7 +30,7 @@ export function I18nProvider({ lang, messages, routed = true, children }: { lang
     try {
       const { default: m } = await LOAD[next]();
       setNow({ lang: next, messages: m });
-      document.documentElement.lang = next;
+      document.documentElement.lang = TAG[next];
       if (!routed) return;
       history.replaceState(null, "", `/${next}${page}${location.search}${location.hash}`);
       document.title = page ? `${m.meta.legalTitle} | ${site.domain}` : m.meta.title;

@@ -1,0 +1,87 @@
+"use client";
+import { ExternalLink, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LOCALE } from "@/lib/i18n";
+import type { VideoSource } from "@/lib/videoSources";
+import { useI18n } from "./i18n";
+
+const YT = "https://www.youtube-nocookie.com";
+/** Sans aucun signe du lecteur après ce délai, YouTube est considéré comme inaccessible (réseau filtré, pays). */
+const SILENCE_MS = 12_000;
+
+export const ExtLink = ({ href, main, children }: { href: string; main?: boolean; children: string }) => (
+  <a className={`btn ${main ? "btn-on" : ""}`} href={href} target="_blank" rel="noopener noreferrer">{children}<ExternalLink size={15} aria-hidden="true" /></a>
+);
+
+/**
+ * Lecteur YouTube avec bascule : à la moindre erreur (100 : retirée, 101 et 150 : pays ou intégration refusés…),
+ * la source suivante démarre et l'écran d'erreur de YouTube reste caché.
+ */
+export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaUrl }: { sources: VideoSource[]; all: VideoSource[]; title: string; short: boolean; onEnd: () => void; searchUrl: string; nbaUrl: string | null }) {
+  const { lang, tr } = useI18n(), frame = useRef<HTMLIFrameElement>(null), failed = useRef(new Set<string>());
+  const [now, setNow] = useState<VideoSource | null>(sources[0] ?? null), [run, setRun] = useState(0), [state, setState] = useState<"wait" | "play" | "silent">("wait");
+  const start = useCallback((s: VideoSource | null) => { setNow(s); setState("wait"); setRun((r) => r + 1); }, []);
+  const label = (s: VideoSource) => (s.source === "us_global" && (!s.channel || s.channel === "NBA") ? tr("clip.nba") : s.channel);
+  const timed = now?.start != null, at = now?.start ?? 0;
+
+  useEffect(() => {
+    if (!now) return;
+    let heard = false, ended = false, reveal: ReturnType<typeof setTimeout> | undefined;
+    const send = (m: object) => frame.current?.contentWindow?.postMessage(JSON.stringify({ ...m, id: 1, channel: "widget" }), YT);
+    /* Prise de contact de l'API IFrame : répétée jusqu'à la première réponse du lecteur */
+    const hello = setInterval(() => { if (heard) return clearInterval(hello); send({ event: "listening" }); }, 300);
+    const silence = setTimeout(() => { if (!heard) setState("silent"); }, SILENCE_MS);
+    const listen = (m: MessageEvent) => {
+      if (m.origin !== YT || m.source !== frame.current?.contentWindow) return;
+      let x; try { x = typeof m.data === "string" ? JSON.parse(m.data) : m.data; } catch { return; }
+      if (!heard) {
+        heard = true;
+        for (const e of ["onError", "onStateChange"]) send({ event: "command", func: "addEventListener", args: [e] });
+        reveal = setTimeout(() => setState("play"), 2500); // lecture automatique bloquée : on montre le lecteur
+      }
+      if (x?.event === "onError") {
+        failed.current.add(now.youtubeId);
+        return start(sources.find((s) => !failed.current.has(s.youtubeId)) ?? null);
+      }
+      const s = x?.event === "onStateChange" ? x.info : x?.info?.playerState;
+      if (s === 1) setState("play");
+      if (s === 0 && !ended) { ended = true; onEnd(); }
+    };
+    addEventListener("message", listen);
+    return () => { clearInterval(hello); clearTimeout(silence); clearTimeout(reveal); removeEventListener("message", listen); };
+  }, [now, run, sources, start, onEnd]);
+
+  const lost = !now || state === "silent";
+  const src = now && `${YT}/embed/${now.youtubeId}?${new URLSearchParams({ autoplay: "1", start: String(at), ...(timed && short ? { end: String(at + 14) } : {}), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`;
+  const choices = all.filter((s, i) => all.findIndex((x) => x.youtubeId === s.youtubeId) === i);
+  return (
+    <>
+      <div className="relative mt-4 aspect-video overflow-hidden rounded-lg border border-line bg-bg">
+        {lost ? (
+          <div className="grid size-full place-content-center gap-3 p-4 text-center" role="status">
+            <p className="mx-auto max-w-xs text-sm text-mut">{tr(now ? "clip.unreachable" : "clip.unavailable")}</p>
+            <div className="flex flex-wrap justify-center gap-2"><ExtLink href={searchUrl} main>{tr("clip.watch")}</ExtLink>{nbaUrl && <ExtLink href={nbaUrl}>{tr("clip.official")}</ExtLink>}</div>
+          </div>
+        ) : (
+          <>
+            <iframe key={`${now.youtubeId}-${run}`} ref={frame} title={title} src={src!} className="size-full" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+            {state === "wait" && <div className="absolute inset-0 grid place-items-center bg-bg" role="status" aria-label={tr("site.loading")}><span className="alerte size-3 rounded-full bg-teal" /></div>}
+          </>
+        )}
+      </div>
+      {(now || choices.length > 1) && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-mut" role="group" aria-label={tr("clip.sources")}>
+          <span className="mr-0.5">{tr("clip.source")}</span>
+          {choices.length > 1 ? choices.map((s) => { const on = s.youtubeId === now?.youtubeId; return <button key={s.youtubeId} aria-pressed={on} onClick={() => { if (!on || lost) { failed.current.delete(s.youtubeId); start(s); } }} className={`min-h-8 rounded-md border px-2.5 font-medium transition-colors duration-200 ${on ? "border-teal text-ink" : "border-line hover:border-dim hover:text-ink"}`}>{label(s)}</button>; })
+            : <span className="rounded-md border border-line px-2 py-1 font-medium text-ink">{label(choices[0])}</span>}
+        </div>
+      )}
+      {!lost && !timed && <p className="note mt-3">{tr("clip.untimed")}</p>}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {now && <button className={`btn ${lost ? "" : "btn-on"}`} onClick={() => start(now)}><RotateCcw size={16} aria-hidden="true" />{tr(lost ? "site.retry" : timed ? "clip.replay" : "clip.restart")}</button>}
+        {now && <ExtLink href={`https://www.youtube.com/watch?v=${now.youtubeId}${at ? `&t=${at}s` : ""}`}>{tr(timed ? "clip.openClip" : "clip.openRecap")}</ExtLink>}
+        {!lost && <ExtLink href={searchUrl}>{tr("clip.search")}</ExtLink>}
+      </div>
+    </>
+  );
+}

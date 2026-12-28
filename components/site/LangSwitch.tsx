@@ -1,28 +1,29 @@
 "use client";
+import { Check, ChevronDown } from "lucide-react";
 import type { MouseEvent } from "react";
-import { type Lang, LANG_NAME, LANGS } from "@/lib/i18n";
+import { type Lang, LANG_NAME, LANGS, TAG } from "@/lib/i18n";
 import { type PagePath, useI18n } from "./i18n";
 import { useMenu } from "./ui";
 
-/** FR | EN | ES ; sur téléphone, un bouton ouvre la liste */
-export function LangSwitch({ page = "", wide }: { page?: PagePath; wide?: boolean }) {
+/** Menu des langues ; le bouton montre le code de la langue active */
+export function LangSwitch({ page = "" }: { page?: PagePath }) {
   const { lang, tr, routed, change } = useI18n(), [open, setOpen, box] = useMenu<HTMLDivElement>();
-  // De vrais liens : les moteurs de recherche et « ouvrir dans un nouvel onglet » les suivent.
-  const link = (l: Lang) => ({
-    href: routed ? `/${l}${page}` : `#${l}`, hrefLang: l, lang: l, "aria-current": l === lang ? ("true" as const) : undefined,
-    onClick: (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); setOpen(false); if (l !== lang) void change(l, page); },
-  });
+  const pick = (e: MouseEvent, l: Lang) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); setOpen(false); box.current?.querySelector("button")?.focus();
+    if (l !== lang) void change(l, page);
+  };
   return (
-    <>
-      <nav aria-label={tr("lang.label")} className={`flex shrink-0 items-center rounded-[10px] border border-dim ${wide ? "w-fit" : "max-md:hidden"}`}>
-        {LANGS.map((l, i) => <a key={l} {...link(l)} title={LANG_NAME[l]} className={`relative flex h-[42px] items-center px-2.5 text-[13px] font-medium transition-colors duration-200 ${i ? "before:absolute before:left-0 before:h-3.5 before:w-px before:bg-dim" : ""} ${l === lang ? "text-teal" : "text-mut hover:text-ink"}`}>{l.toUpperCase()}</a>)}
+    <div ref={box} className="relative shrink-0">
+      <button className="btn w-11 gap-1 px-0 text-[13px] md:w-auto md:px-3" aria-label={`${tr("lang.change")} (${LANG_NAME[lang]})`} aria-expanded={open} onClick={() => setOpen(!open)}>{lang.toUpperCase()}<ChevronDown size={15} aria-hidden="true" className={`text-mut transition-transform duration-200 max-md:hidden ${open ? "rotate-180" : ""}`} /></button>
+      {/* Toujours présents dans la page : de vrais liens, que les moteurs de recherche peuvent suivre */}
+      <nav aria-label={tr("lang.label")} hidden={!open} className="card absolute top-13 right-0 z-10 w-48 p-1.5 text-sm shadow-xl">
+        {LANGS.map((l) => (
+          <a key={l} href={routed ? `/${l}${page}` : `#${l}`} hrefLang={TAG[l]} lang={TAG[l]} aria-current={l === lang ? "true" : undefined} onClick={(e) => pick(e, l)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-line">
+            <span className={`w-6 font-sans text-xs font-medium ${l === lang ? "text-teal" : "text-mut"}`}>{l.toUpperCase()}</span>{LANG_NAME[l]}{l === lang && <Check size={16} aria-hidden="true" className="ml-auto text-teal" />}
+          </a>
+        ))}
       </nav>
-      {!wide && (
-        <div ref={box} className="relative shrink-0 md:hidden">
-          <button className="btn w-11 px-0 text-[13px]" aria-label={`${tr("lang.change")} (${LANG_NAME[lang]})`} aria-expanded={open} onClick={() => setOpen(!open)}>{lang.toUpperCase()}</button>
-          {open && <div className="card absolute top-13 right-0 grid w-40 p-1.5 text-sm shadow-xl">{LANGS.map((l) => <a key={l} {...link(l)} className={`flex min-h-11 items-center justify-between rounded-lg px-3 hover:bg-line ${l === lang ? "text-teal" : ""}`}>{LANG_NAME[l]}<span className="text-xs text-mut">{l.toUpperCase()}</span></a>)}</div>}
-        </div>
-      )}
-    </>
+    </div>
   );
 }

@@ -33,29 +33,38 @@ npm run dev                    # http://localhost:3000
 | `npm run lint` | Contrôle le code |
 | `npm run build` | Compile le site |
 
-## Trois langues
+## Six langues
 
-Le site existe en français (`/fr`), en anglais (`/en`) et en espagnol (`/es`).
+Français (`/fr`), anglais (`/en`), espagnol (`/es`), portugais du Brésil (`/pt`), chinois simplifié (`/zh`) et japonais (`/ja`).
 
-- **Textes** : `messages/fr.json`, `messages/en.json`, `messages/es.json`. Les trois fichiers ont les mêmes clés ; `npm test` signale un texte, une variable ou un motif de blessure manquant. Gardez les `{variables}` et les balises `<b>` telles quelles.
-- **Redirection** : `proxy.ts` envoie `wembyblock.com` vers la langue du navigateur, ou vers l'anglais si elle n'est pas proposée. Pour changer ce repli : `DEFAULT_LANG` dans `lib/i18n.ts`. Le choix fait avec FR | EN | ES est gardé un an dans le cookie `langue`.
+- **Textes** : un fichier par langue dans `messages/`, avec les mêmes clés ; `npm test` signale un texte, une variable ou un motif de blessure manquant. Gardez les `{variables}` et les balises `<b>` telles quelles.
+- **Redirection** : `proxy.ts` envoie `wembyblock.com` vers la langue du navigateur, ou vers l'anglais si elle n'est pas proposée. Pour changer ce repli : `DEFAULT_LANG` dans `lib/i18n.ts`. Le choix fait dans le menu est gardé un an dans le cookie `langue`.
 - **Formats** : nombres, pourcentages, dates et rangs suivent la langue ; les heures de match suivent le fuseau du visiteur. L'anglais affiche les distances en pieds.
-- **Données** : `wemby_data.json` est commun aux trois langues. Les motifs de blessure y sont en français et sont traduits par la section `injury` des messages.
-- **Référencement** : `hreflang`, `sitemap.xml` et image de partage (`/fr/og.png`…) sont produits pour chaque langue.
+- **Polices** : les caractères chinois et japonais viennent du système du visiteur. L'image de partage utilise `assets/fonts/og-zh.otf` et `og-ja.otf`, limités aux caractères de ses trois textes : si vous les changez, `npm test` signale ceux qui manquent.
+- **Données** : `wemby_data.json` est commun à toutes les langues. Les motifs de blessure y sont en français et sont traduits par la section `injury` des messages.
+- **Référencement** : `hreflang`, `sitemap.xml` et image de partage sont produits pour chaque langue.
+
+## Sources vidéo et bascule automatique
+
+Chaque match peut avoir plusieurs vidéos, rangées dans `videos[date].videoSources` : `us_global` (NBA), `europe` (NBA Europe, sinon Spurs), `fr` (Prime Video Sport France, beIN SPORTS France), `es` (NBA En Español, NBA Spain, ESPN Deportes), `br` (NBA Brasil), `jp` (NBA Japan) et `asia` (Spurs). Le robot ne retient que ces chaînes officielles (`REGIONS`), et seulement si la date de mise en ligne et les équipes du titre correspondent au match.
+
+- **Ordre** : `lib/videoSources.ts` croise le pays (`/api/geo`, en-tête `x-vercel-ip-country`) et la langue du navigateur.
+- **Bascule** : `components/site/VideoPlayer.tsx` écoute les erreurs de YouTube (100, 101, 150…) et lance la source suivante. Si tout échoue, il propose la recherche YouTube et le play-by-play NBA.
+- **Chine continentale** : YouTube n'y est pas accessible. Après 12 secondes sans réponse, le site l'indique et affiche les liens.
 
 ## Vidéothèque et robot Python
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r scripts/requirements.txt
-python scripts/update_wemby_data.py                                    # tout, avec 40 matchs cherchés sur YouTube
-python scripts/update_wemby_data.py --videos-seules --max-videos 200   # rattraper les anciens matchs
+python scripts/update_wemby_data.py                                    # tout, avec 15 matchs cherchés sur YouTube
+python scripts/update_wemby_data.py --videos-seules --max-videos 15   # à relancer de temps en temps pour les anciens matchs
 npm run check:data
 ```
 
 - **À lancer sur votre ordinateur.** NBA.com ne répond pas aux serveurs de GitHub, d'où l'absence de tâche automatique. Enregistrez ensuite le fichier dans le dépôt.
 - **NBA.com (`nba_api`).** Contres de la saison (`PlayByPlayV3`), tirs à 3 points (`ShotChartDetail`, `SHOT_ZONE_BASIC`), duels et courbes historiques match par match (`PlayerGameLog`). Au premier passage, les courbes d'Olajuwon, Mutombo et Bol remplacent les estimations tirées des totaux de saison.
-- **YouTube (`yt-dlp`, sans téléchargement).** Le robot cherche le résumé du match sur la chaîne officielle NBA, vérifie la date et le droit d'intégration, puis lit les chapitres. Les paliers et les matchs récents passent d'abord. Une vidéo bloquée dans votre pays est ignorée. Pour relancer la recherche d'un match, supprimez sa date dans `videos`.
+- **YouTube (`yt-dlp`, sans téléchargement).** Le robot cherche le résumé du match sur la chaîne officielle NBA, vérifie la date et le droit d'intégration, puis lit les chapitres. Les paliers et les matchs récents passent d'abord. Une vidéo bloquée dans votre pays est ignorée. YouTube bloque les recherches trop nombreuses : le robot s'arrête alors de lui-même et reprendra au passage suivant, quelques heures plus tard. Pour relancer la recherche d'un match, supprimez `vu` à sa date dans `videos`.
 
 ### Caler une vidéo sur un contre
 
@@ -65,11 +74,11 @@ Si un chapitre nomme un contre de Wembanyama, `startTime` vaut le début du chap
 { "0022300073-11": { "contre": 42 } }
 ```
 
-`python scripts/update_wemby_data.py --videos-seules --max-videos 0` applique le fichier : la vidéo démarrera à 37 secondes. Ajoutez `"youtubeId": "…"` pour utiliser une autre vidéo que celle du match.
+`python scripts/update_wemby_data.py --videos-seules --max-videos 0` applique le fichier : la vidéo démarrera à 37 secondes. Ajoutez `"youtubeId": "…"` pour utiliser une autre vidéo que celle du match, et `"sources": { "fr": 51 }` pour caler une source régionale.
 
 ### Avant la mise en ligne
 
-- **NBA.com** (https://www.nba.com/termsofuse, consulté le 28 décembre 2026) : sans autorisation, un site ne peut créer de lien que vers les pages d'accueil. Le lien vers le play-by-play est donc masqué ; `NEXT_PUBLIC_NBA_LINKS=1` l'affiche. Une base de statistiques complète et mise à jour régulièrement demande aussi l'accord de la NBA.
+- **NBA.com** (https://www.nba.com/termsofuse, consulté le 28 décembre 2026) : sans autorisation, un site ne peut créer de lien que vers les pages d'accueil. Le lien vers le play-by-play n'apparaît donc que si aucune vidéo n'est lisible ; `NEXT_PUBLIC_NBA_LINKS=1` l'affiche partout. Une base de statistiques complète et mise à jour régulièrement demande aussi l'accord de la NBA.
 - **YouTube** : l'intégration de vidéos est prévue par la plateforme quand la chaîne l'autorise. Ses conditions restreignent en revanche les accès automatisés, donc `yt-dlp`. Gardez un usage ponctuel, ou passez à l'API officielle YouTube Data.
 - `NEXT_PUBLIC_YOUTUBE=0` remplace le lecteur par un lien.
 
@@ -121,7 +130,7 @@ Le site affiche les initiales. Les portraits officiels appartiennent à la NBA o
 - `app/api/next-game/route.ts` : prochain match, clé gardée côté serveur.
 - `hooks/useNextSpursGame.ts` : lecture de cette route, avec repli sur le calendrier local.
 - `lib/calculateBlockProbability.ts`, `lib/projectMinutes.ts` : moteur de probabilité.
-- `components/site/` : affichage. `Site.tsx` assemble la page, `Hero.tsx` l'accueil, un fichier par onglet, `ClipDrawer.tsx` le tiroir vidéo, `About.tsx` la fenêtre « À propos et méthodologie », `Footer.tsx` le pied de page.
+- `components/site/` : affichage. `Site.tsx` assemble la page, `Hero.tsx` l'accueil, un fichier par onglet, `VideoDrawer.tsx` le tiroir vidéo, `About.tsx` la fenêtre « À propos et méthodologie », `Footer.tsx` le pied de page.
 - `lib/stats.ts` : calculs communs. `lib/share.ts` : cartes à partager. `lib/court.ts` : terrain.
 - `app/[lang]/` : pages de chaque langue. `lib/i18n.ts`, `components/site/i18n.tsx`, `LangSwitch.tsx` : traduction, formats et sélecteur.
 - `app/globals.css` : couleurs, polices et styles de base (Tailwind CSS 4).

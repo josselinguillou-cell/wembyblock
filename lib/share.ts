@@ -1,6 +1,6 @@
 import { COURT } from "./court";
 import { key, sn, surname } from "./format";
-import type { I18n } from "./i18n";
+import type { I18n, Lang } from "./i18n";
 import { site } from "./site";
 import { clipsOf, type duels, span, tone, victimRows } from "./stats";
 import type { WembyData } from "./types";
@@ -10,12 +10,13 @@ export type Card =
   | { type: "duel"; d: WembyData; duel: ReturnType<typeof duels>[number]; until: number }
   | { type: "sim"; d: WembyData; title: string; code: string; when: string; minutes: number; foul: boolean; total: number; three: number; top: { name: string; pct: number }[] };
 
-const DISP = '"Oswald Variable", Oswald, "Arial Narrow", sans-serif', SANS = '"Inter Variable", Inter, system-ui, sans-serif', MONO = '"JetBrains Mono Variable", "JetBrains Mono", monospace';
+const CJK: Partial<Record<Lang, string>> = { zh: '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", ', ja: '"Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans JP", "Noto Sans CJK JP", ' };
 const C = { bg: "#090B0E", line: "#222834", ink: "#F8FAFC", mut: "#98A4B3", teal: "#00B2A9", rose: "#EF426F", orange: "#FF8200", sil: "#C4CED4" };
 interface Txt { f?: string; w?: number; c?: string; right?: boolean; max?: number }
 
 /** Dessine une carte 1080 × 1350 (format 4:5, X et Instagram) */
-export async function draw(card: Card, { tr, num, pct, day, pos }: I18n): Promise<{ name: string; blob: Blob }> {
+export async function draw(card: Card, { lang, tr, num, pct, day, pos }: I18n): Promise<{ name: string; blob: Blob }> {
+  const cjk = CJK[lang] ?? "", DISP = `"Oswald Variable", Oswald, ${cjk || '"Arial Narrow", '}sans-serif`, SANS = `"Inter Variable", Inter, ${cjk}system-ui, sans-serif`, MONO = `"JetBrains Mono Variable", "JetBrains Mono", ${cjk}monospace`;
   await Promise.all([`700 100px ${DISP}`, `500 60px ${DISP}`, `400 30px ${SANS}`, `600 30px ${SANS}`, `500 40px ${MONO}`].map((f) => document.fonts.load(f))).catch(() => {});
   const cv = document.createElement("canvas");
   cv.width = 1080; cv.height = 1350;

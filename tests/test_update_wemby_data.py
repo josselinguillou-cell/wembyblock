@@ -81,15 +81,57 @@ class Robot(unittest.TestCase):
 
     def test_depart_cinq_secondes_avant(self):
         d = copy.deepcopy(DATA)
-        d["videos"] = {"2023-10-25": {"id": "a" * 11, "chapters": [{"title": "Wembanyama blocks Irving", "start_time": 3}]}, "2023-10-27": {}}
+        src = lambda name, c, *ch: {"source": name, "youtubeId": c * 11, "channel": name, "title": "", **({"chapters": [{"title": t, "start_time": s} for t, s in ch]} if ch else {})}  # noqa: E731
+        d["videos"] = {"2023-10-25": {"videoSources": [src("us_global", "a", ("Wembanyama blocks Irving", 3)), src("fr", "f", ("Wembanyama blocks Irving", 90)), src("europe", "e")]}, "2023-10-27": {"videoSources": []}}
+        first = d["clips"][0]
         k = next(c for c in d["clips"] if c["date"] == "2023-10-27")
-        u.apply_videos(d, {f"{k['gameId']}-{k['eventId']}": {"contre": 42, "youtubeId": "b" * 11}})
+        u.apply_videos(d, {u.clip_key(k): {"contre": 42, "youtubeId": "b" * 11}, u.clip_key(first): {"sources": {"europe": 61}}})
         u.derive(d)
-        self.assertEqual((d["clips"][0]["youtubeId"], d["clips"][0]["startTime"]), ("a" * 11, 0))
+        self.assertEqual((first["youtubeId"], first["startTime"]), ("a" * 11, 0))
         self.assertEqual((k["youtubeId"], k["startTime"]), ("b" * 11, 37))
+        self.assertEqual([s.get("starts") for s in d["videos"]["2023-10-25"]["videoSources"]], [{u.clip_key(first): n} for n in (0, 85, 56)])
         self.assertEqual(d["milestones"][0]["startTime"], 0)
         u.apply_videos(d, {})
         self.assertIsNone(k["startTime"])
+        self.assertNotIn("starts", d["videos"]["2023-10-25"]["videoSources"][2])
+
+    def test_video_regionale_du_bon_match(self):
+        ok = lambda titre, jour, seul=False, adversaire="NYK": u.fits(titre, adversaire, jour, "2026-12-25", DATA["teams"], seul)  # noqa: E731
+        self.assertTrue(ok("🏀 SPURS @ KNICKS | Le choc de Noël", "20261226"))
+        self.assertTrue(ok("ウェンバンヤマが41得点！ニックスに勝利", "20261226"))
+        self.assertTrue(ok("Wembanyama Lights Up MSG on Christmas Day", "20261226", seul=True))
+        self.assertFalse(ok("Wembanyama Lights Up MSG on Christmas Day", "20261226"))  # match la veille : ambigu
+        self.assertFalse(ok("SPURS @ THUNDER | résumé", "20261226", seul=True))
+        self.assertFalse(ok("SPURS @ KNICKS | résumé", "20261230"))
+        self.assertFalse(ok("SPURS @ KNICKS | résumé", "20261224"))
+        self.assertFalse(ok("LAKERS @ KNICKS | résumé", "20261226", seul=True))
+
+    def test_date_approchee(self):
+        stamp = lambda d: u.datetime.fromisoformat(d + "T00:00:00+00:00").timestamp()  # noqa: E731
+        today = u.Day(2026, 12, 28)
+        self.assertTrue(u.near(stamp("2026-10-28"), "2026-10-24", today))
+        self.assertFalse(u.near(stamp("2026-10-28"), "2026-12-01", today))
+        self.assertFalse(u.near(stamp("2026-10-28"), "2026-08-01", today))
+        self.assertTrue(u.near(stamp("2024-12-28"), "2024-02-10", today))
+        self.assertTrue(u.near(None, "2024-02-10", today))
+
+    def test_recherche_de_toutes_les_sources(self):
+        class Faux:
+            error = OSError
+            def highlights(self, team, date): return {"source": "us_global", "youtubeId": "u" * 11}
+            def regional(self, source, *a): return {"source": source, "youtubeId": source[0] * 11} if source in ("fr", "br") else None
+        d = copy.deepcopy(DATA)
+        d["videos"] = {}
+        u.find_videos(d, Faux(), 2)
+        self.assertEqual({tuple(s["source"] for s in v["videoSources"]) for v in d["videos"].values()}, {("us_global", "fr", "br")})
+        self.assertEqual(len(d["videos"]), 2)
+
+        class Refus(Faux):
+            error = (OSError, u.Refused)
+            def regional(self, *a): raise u.Refused("robot")
+        d["videos"] = {}
+        u.find_videos(d, Refus(), 2)
+        self.assertEqual(d["videos"], {})  # rien n'est marqué comme cherché
 
     def test_paliers_et_courbes(self):
         self.assertEqual([(m["n"], m["victimName"]) for m in DATA["milestones"][:4]], [(1, "Kyrie Irving"), (100, "Jarrett Allen"), (250, "Brandon Clarke"), (500, "Chet Holmgren")])

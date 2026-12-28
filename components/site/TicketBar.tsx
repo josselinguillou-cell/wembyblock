@@ -39,7 +39,7 @@ export function TicketBar({ d, api, save, onAbout }: { d: WembyData | null; api:
           <p className="truncate font-disp text-base leading-tight font-medium uppercase sm:text-lg">Spurs <span className="text-mut">{sep}</span> <span className="sm:hidden">{nick(d.teams[g[1]])}</span><span className="max-sm:hidden">{d.teams[g[1]]}</span></p>
           <p className="truncate text-xs text-mut sm:text-[13px]">{kickoff(t)}<span className="max-md:hidden"> ({tr("ticket.local")}) · {g[3]}</span></p>
         </div>
-        <p className="flex items-center gap-2 text-[13px] text-mut max-lg:hidden"><i className={`size-2 rounded-full ${dot}`} />{tr("ticket.wemby")} <span className="text-ink">{label.toLowerCase()}{state !== "ok" && `, ${injury(d.wembanyama.motif)}`}</span></p>
+        <p className="flex items-center gap-2 text-[13px] text-mut max-lg:hidden"><i className={`size-2 rounded-full ${dot}`} />{tr("ticket.wemby")} <span className="text-ink">{state === "ok" ? label.toLowerCase() : tr("common.reason", { s: label.toLowerCase(), why: injury(d.wembanyama.motif) })}</span></p>
         <div className="num ml-auto flex shrink-0 items-baseline gap-2 text-base font-medium sm:text-xl" role="timer" aria-label={tr("ticket.countdown")}>
           {live ? <span className="flex items-center gap-2 text-sm text-teal sm:text-base"><i className="alerte size-2 rounded-full bg-teal" />{tr("ticket.live")}</span> : units.map(([n, u], i) => <span key={i} className={i === 3 ? "max-sm:hidden" : ""}>{String(n).padStart(2, "0")}<small className="ml-0.5 font-sans text-xs font-normal text-mut">{u}</small></span>)}
         </div>

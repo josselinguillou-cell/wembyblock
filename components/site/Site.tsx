@@ -7,7 +7,7 @@ import type { SeasonFilter } from "@/lib/stats";
 import { summarize } from "@/lib/stats";
 import type { Milestone, NextGame, SiteConfig, Summary, WembyData } from "@/lib/types";
 import { About } from "./About";
-import { ClipDrawer } from "./ClipDrawer";
+import { VideoDrawer } from "./VideoDrawer";
 import { type Dash, DashContext, type Drawer } from "./context";
 import { CourtTab } from "./CourtTab";
 import { Footer } from "./Footer";
@@ -65,7 +65,7 @@ export function Site({ data: d, error, summary, api, config }: { data: WembyData
             {error && !d ? <p role="alert">{tr("site.dataError")}</p>
               : !dash ? <div className="grid gap-4" aria-label={tr("site.loading")}><div className="sk h-10 w-64" /><div className="sk h-72" /><div className="sk h-40" /></div>
               : <DashContext value={dash}><AnimatePresence mode="wait" initial={false}><motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}><View /></motion.div></AnimatePresence>
-                <AnimatePresence>{drawer && <ClipDrawer {...drawer} onClose={() => setDrawer(null)} />}</AnimatePresence></DashContext>}
+                <AnimatePresence>{drawer && <VideoDrawer {...drawer} onClose={() => setDrawer(null)} />}</AnimatePresence></DashContext>}
           </div>
         </section>
       </main>

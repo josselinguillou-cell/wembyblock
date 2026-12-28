@@ -1,3 +1,5 @@
+import type { VideoSourceName } from "./videoSources";
+
 /** [coup d'envoi UTC, adversaire, 1 = domicile, salle] */
 export type ScheduleRow = [string, string, number, string];
 /** [date, adversaire, contres, saison] */
@@ -47,6 +49,8 @@ export interface WembyData {
   /** [valeur, rang, percentile, joueurs qualifiés] */
   percentiles: Record<string, Record<string, [number, number, number, number]>>;
   victims: Victim[];
+  /** Vidéos officielles de chaque match ; starts : départ de chaque contre repéré, par gameId-eventId */
+  videos?: Record<string, { videoSources?: { source: VideoSourceName; youtubeId: string; channel: string; title: string; starts?: Record<string, number> }[] }>;
   untouchables: Untouchable[];
   games: GameRow[];
   blocks: BlockRow[];

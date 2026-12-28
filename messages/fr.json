@@ -37,7 +37,9 @@
     "position": "Poste",
     "all": "Tous",
     "about": "À propos et méthodologie",
-    "fan": "Site de fan non officiel, sans lien avec Victor Wembanyama, les San Antonio Spurs ou la NBA."
+    "fan": "Site de fan non officiel, sans lien avec Victor Wembanyama, les San Antonio Spurs ou la NBA.",
+    "reason": "{s}, {why}",
+    "sentence": "{s}."
   },
   "pos": {
     "G": "Arrière",
@@ -264,7 +266,9 @@
     "noRoster": "L’effectif de cette équipe n’est pas encore dans les données.",
     "how": "Comment c’est calculé",
     "how1": "Loi de Poisson. Contres attendus = temps commun × tirs du joueur par minute × part de ces tirs que Wembanyama contre quand il est sur le terrain ({near} à moins de {d}, {far} au-delà), corrigée par l’historique du duel, puis multipliée par un coefficient de {k}. La fatigue au-delà de {f} minutes et l’effet des fautes sont des hypothèses non testées. Les minutes des absents sont réparties entre les joueurs disponibles, pour 240 minutes par équipe.",
-    "how2": "Sur 181 matchs de 2023-24 à 2025-26, le modèle sans ce coefficient prédisait {a} contres par match pour {b} constatés. Estimation statistique, pas un pronostic de pari."
+    "how2": "Sur 181 matchs de 2023-24 à 2025-26, le modèle sans ce coefficient prédisait {a} contres par match pour {b} constatés. Estimation statistique, pas un pronostic de pari.",
+    "starter": "titulaire probable",
+    "how3": "Titulaire probable : les cinq plus gros temps de jeu prévus."
   },
   "court": {
     "sub": "{s}, saison régulière. Touchez un point pour ouvrir le contre.",
@@ -297,7 +301,6 @@
     "on": "Contre sur {name}",
     "where": "contre {team}, {date}",
     "of": "<n>{i}</n> sur <n>{n}</n>, ",
-    "blocked": "Cette vidéo ne peut pas être lue ici (pays ou intégration non autorisés).",
     "noVideo": "Pas encore de vidéo associée à ce contre.",
     "untimed": "Résumé du match : l’instant du contre n’est pas encore repéré, la vidéo démarre au début.",
     "replay": "Revoir (-5 s)",
@@ -319,7 +322,16 @@
     "notImported": "Le détail de ses contres n’est pas encore importé pour cette période.",
     "versus": "{name} face à Wemby",
     "suffered": "{n, plural, one {contre subi en carrière} other {contres subis en carrière}}",
-    "worst": "Pire soirée"
+    "worst": "Pire soirée",
+    "nba": "NBA officiel",
+    "source": "Source :",
+    "sources": "Sources vidéo disponibles",
+    "watch": "Regarder l’action sur YouTube",
+    "official": "Play-by-play officiel NBA",
+    "unavailable": "Aucune vidéo de ce match n’est lisible depuis votre pays.",
+    "unreachable": "YouTube ne répond pas depuis votre connexion.",
+    "query": "Victor Wembanyama contre {name} {date}",
+    "queryGame": "San Antonio Spurs {team} résumé {date}"
   },
   "share": {
     "button": "Partager en image",
@@ -374,7 +386,7 @@
     "f4x": "<b>Risque de fautes :</b> si l’option est cochée, les contres attendus sont multipliés par {x}. C’est aussi une hypothèse.",
     "k": "Un coefficient de {k} s’applique ensuite au total.",
     "bet": "Ces résultats sont des estimations, pas des conseils de pari.",
-    "video": "<b>Calage vidéo à -5 s.</b> Quand l’instant du contre est repéré dans un résumé YouTube, la lecture démarre 5 secondes avant. Sinon, la vidéo démarre au début et la fiche le précise. Certaines vidéos peuvent être indisponibles dans votre pays.",
+    "video": "<b>Calage vidéo à -5 s.</b> Quand l’instant du contre est repéré dans un résumé YouTube, la lecture démarre 5 secondes avant. Sinon, la vidéo démarre au début et la fiche le précise. Certaines vidéos peuvent être indisponibles dans votre pays. Si une vidéo est bloquée dans votre pays, le site passe seul à une autre source officielle.",
     "lTitle": "Mentions légales",
     "l1": "<b>{domain} est un site de fan non officiel.</b> Il n’est ni affilié à Victor Wembanyama, aux San Antonio Spurs ou à la NBA, ni approuvé ou sponsorisé par eux.",
     "l2": "Les marques, noms, logos, images et vidéos cités ou affichés appartiennent à leurs propriétaires respectifs. Les vidéos restent hébergées par YouTube.",
@@ -397,7 +409,7 @@
     "usa": "États-Unis",
     "data": "Données personnelles",
     "data1": "Le site ne demande aucune information, ne crée pas de compte et n’utilise ni mesure d’audience, ni publicité. Si vous choisissez une langue, ce choix est gardé un an dans un cookie qui ne sert qu’à cela. Les joueurs que vous cochez « Forfait » sont enregistrés dans votre navigateur seulement ; effacer les données du site les supprime. L’hébergeur peut conserver des journaux techniques, dont l’adresse IP, pour faire fonctionner et protéger le service.",
-    "data2": "Ouvrir une vidéo YouTube la charge depuis Google, qui reçoit votre adresse IP et peut enregistrer des informations dans votre navigateur. Rien n’est chargé tant que vous n’ouvrez pas de vidéo.",
+    "data2": "Ouvrir une vidéo YouTube la charge depuis Google, qui reçoit votre adresse IP et peut enregistrer des informations dans votre navigateur. Rien n’est chargé tant que vous n’ouvrez pas de vidéo. Pour choisir une vidéo lisible chez vous, le site utilise le pays déduit de votre adresse IP et la langue de votre navigateur ; il n’enregistre ni l’un ni l’autre.",
     "brands": "Données sportives et marques",
     "brands1": "Les statistiques viennent de sources tierces citées en bas de la page d’accueil et sont fournies sans garantie. Les probabilités sont des estimations, pas des conseils de pari. Ce site est indépendant : il n’est ni affilié, ni approuvé par la NBA, les San Antonio Spurs, Victor Wembanyama ou BALLDONTLIE. Les noms cités appartiennent à leurs titulaires."
   },

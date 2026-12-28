@@ -37,7 +37,9 @@
     "position": "Position",
     "all": "All",
     "about": "About & Methodology",
-    "fan": "Unofficial fan site, not affiliated with Victor Wembanyama, the San Antonio Spurs or the NBA."
+    "fan": "Unofficial fan site, not affiliated with Victor Wembanyama, the San Antonio Spurs or the NBA.",
+    "reason": "{s}, {why}",
+    "sentence": "{s}."
   },
   "pos": {
     "G": "Guard",
@@ -264,7 +266,9 @@
     "noRoster": "This team’s roster is not in the data yet.",
     "how": "How it’s calculated",
     "how1": "Poisson distribution. Expected blocks = shared floor time × the player’s shots per minute × the share of those shots Wembanyama blocks when he is on the floor ({near} inside {d}, {far} beyond), adjusted for their head-to-head history, then multiplied by a factor of {k}. Fatigue beyond {f} minutes and the effect of fouls are untested assumptions. Minutes of absent players are spread among those available, for 240 minutes per team.",
-    "how2": "Over 181 games from 2023-24 to 2025-26, the model without that factor predicted {a} blocks per game against {b} observed. Statistical estimate, not a betting tip."
+    "how2": "Over 181 games from 2023-24 to 2025-26, the model without that factor predicted {a} blocks per game against {b} observed. Statistical estimate, not a betting tip.",
+    "starter": "projected starter",
+    "how3": "Projected starter: the five highest projected playing times."
   },
   "court": {
     "sub": "{s}, regular season. Tap a dot to open the block.",
@@ -297,7 +301,6 @@
     "on": "Block on {name}",
     "where": "vs {team}, {date}",
     "of": "<n>{i}</n> of <n>{n}</n>, ",
-    "blocked": "This video cannot be played here (country or embedding not allowed).",
     "noVideo": "No video linked to this block yet.",
     "untimed": "Game recap: the moment of the block has not been located yet, so the video starts from the beginning.",
     "replay": "Replay (-5s)",
@@ -319,7 +322,16 @@
     "notImported": "The details of his blocks are not imported yet for this period.",
     "versus": "{name} vs Wemby",
     "suffered": "{n, plural, one {time blocked in his career} other {times blocked in his career}}",
-    "worst": "Worst night"
+    "worst": "Worst night",
+    "nba": "NBA Official",
+    "source": "Source:",
+    "sources": "Available video sources",
+    "watch": "Watch the play on YouTube",
+    "official": "Official NBA play-by-play",
+    "unavailable": "No video of this game can be played from your country.",
+    "unreachable": "YouTube is not responding from your connection.",
+    "query": "Victor Wembanyama block {name} {date}",
+    "queryGame": "San Antonio Spurs {team} highlights {date}"
   },
   "share": {
     "button": "Share as image",
@@ -374,7 +386,7 @@
     "f4x": "<b>Foul trouble:</b> when the option is on, expected blocks are multiplied by {x}. This is also an assumption.",
     "k": "A factor of {k} is then applied to the total.",
     "bet": "These results are estimates, not betting advice.",
-    "video": "<b>Video cued at -5s.</b> When the moment of the block is located in a YouTube recap, playback starts 5 seconds earlier. Otherwise the video starts from the beginning and the card says so. Some videos may be unavailable in your country.",
+    "video": "<b>Video cued at -5s.</b> When the moment of the block is located in a YouTube recap, playback starts 5 seconds earlier. Otherwise the video starts from the beginning and the card says so. Some videos may be unavailable in your country. If a video is blocked in your country, the site switches to another official source on its own.",
     "lTitle": "Legal notice",
     "l1": "<b>{domain} is an unofficial fan site.</b> It is not affiliated with, endorsed by or sponsored by Victor Wembanyama, the San Antonio Spurs or the NBA.",
     "l2": "Trademarks, names, logos, images and videos mentioned or shown belong to their respective owners. Videos remain hosted by YouTube.",
@@ -397,7 +409,7 @@
     "usa": "United States",
     "data": "Personal data",
     "data1": "The site asks for no information, creates no account and uses no analytics or advertising. If you choose a language, that choice is kept for one year in a cookie used for nothing else. Players you mark “Out” are saved in your browser only; clearing the site’s data removes them. The host may keep technical logs, including IP addresses, to run and protect the service.",
-    "data2": "Opening a YouTube video loads it from Google, which receives your IP address and may store information in your browser. Nothing is loaded until you open a video.",
+    "data2": "Opening a YouTube video loads it from Google, which receives your IP address and may store information in your browser. Nothing is loaded until you open a video. To choose a video that plays where you are, the site uses the country derived from your IP address and your browser language; it stores neither.",
     "brands": "Sports data and trademarks",
     "brands1": "Statistics come from third-party sources listed at the bottom of the home page and are provided without warranty. Probabilities are estimates, not betting advice. This site is independent: it is neither affiliated with nor endorsed by the NBA, the San Antonio Spurs, Victor Wembanyama or BALLDONTLIE. Names mentioned belong to their owners."
   },

@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { isLang, LANG_COOKIE, pickLang } from "@/lib/i18n";
 
-/** Adresse sans langue : renvoie vers /fr, /en ou /es selon le choix enregistré, puis selon le navigateur. */
+/** Adresse sans langue : renvoie vers la langue du visiteur (/fr, /en, /es, /pt, /zh, /ja) selon le choix enregistré, puis selon le navigateur. */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isLang(pathname.split("/")[1])) return NextResponse.next();

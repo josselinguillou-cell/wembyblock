@@ -5,7 +5,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/oswald";
 import "../globals.css";
 import { I18nProvider } from "@/components/site/i18n";
-import { isLang, LANGS, LOCALE } from "@/lib/i18n";
+import { isLang, LANGS, LOCALE, TAG } from "@/lib/i18n";
 import { langParams, languages, MESSAGES } from "@/lib/messages";
 import { site } from "@/lib/site";
 
@@ -38,9 +38,9 @@ export default async function RootLayout({ children, params }: Props & { childre
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <html lang={lang}>
+    <html lang={TAG[lang]}>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: site.domain, url: `${site.url}/${lang}`, description: MESSAGES[lang].meta.description, inLanguage: lang }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: site.domain, url: `${site.url}/${lang}`, description: MESSAGES[lang].meta.description, inLanguage: TAG[lang] }) }} />
         <I18nProvider lang={lang} messages={MESSAGES[lang]}>{children}</I18nProvider>
       </body>
     </html>

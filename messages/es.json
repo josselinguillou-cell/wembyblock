@@ -37,7 +37,9 @@
     "position": "Posición",
     "all": "Todos",
     "about": "Acerca de y metodología",
-    "fan": "Sitio de fans no oficial, sin relación con Victor Wembanyama, los San Antonio Spurs ni la NBA."
+    "fan": "Sitio de fans no oficial, sin relación con Victor Wembanyama, los San Antonio Spurs ni la NBA.",
+    "reason": "{s}, {why}",
+    "sentence": "{s}."
   },
   "pos": {
     "G": "Exterior",
@@ -264,7 +266,9 @@
     "noRoster": "La plantilla de este equipo aún no está en los datos.",
     "how": "Cómo se calcula",
     "how1": "Distribución de Poisson. Tapones esperados = tiempo compartido × tiros del jugador por minuto × parte de esos tiros que Wembanyama tapona cuando está en pista ({near} a menos de {d}, {far} más lejos), corregida según su historial de duelos y multiplicada por un coeficiente de {k}. El cansancio a partir de {f} minutos y el efecto de las faltas son hipótesis no comprobadas. Los minutos de los ausentes se reparten entre los disponibles, con 240 minutos por equipo.",
-    "how2": "En 181 partidos de 2023-24 a 2025-26, el modelo sin ese coeficiente predecía {a} tapones por partido frente a {b} reales. Estimación estadística, no un pronóstico de apuestas."
+    "how2": "En 181 partidos de 2023-24 a 2025-26, el modelo sin ese coeficiente predecía {a} tapones por partido frente a {b} reales. Estimación estadística, no un pronóstico de apuestas.",
+    "starter": "titular probable",
+    "how3": "Titular probable: los cinco mayores tiempos de juego previstos."
   },
   "court": {
     "sub": "{s}, temporada regular. Toca un punto para abrir el tapón.",
@@ -297,7 +301,6 @@
     "on": "Tapón a {name}",
     "where": "ante {team}, {date}",
     "of": "<n>{i}</n> de <n>{n}</n>, ",
-    "blocked": "Este vídeo no se puede reproducir aquí (país o inserción no autorizados).",
     "noVideo": "Aún no hay vídeo asociado a este tapón.",
     "untimed": "Resumen del partido: aún no se ha localizado el momento del tapón, el vídeo empieza desde el principio.",
     "replay": "Repetir (-5 s)",
@@ -319,7 +322,16 @@
     "notImported": "El detalle de sus tapones aún no está importado para este periodo.",
     "versus": "{name} ante Wemby",
     "suffered": "{n, plural, one {tapón recibido en su carrera} other {tapones recibidos en su carrera}}",
-    "worst": "Peor noche"
+    "worst": "Peor noche",
+    "nba": "NBA oficial",
+    "source": "Fuente:",
+    "sources": "Fuentes de vídeo disponibles",
+    "watch": "Ver la jugada en YouTube",
+    "official": "Jugada a jugada oficial de la NBA",
+    "unavailable": "Ningún vídeo de este partido se puede reproducir desde tu país.",
+    "unreachable": "YouTube no responde desde tu conexión.",
+    "query": "Victor Wembanyama tapón {name} {date}",
+    "queryGame": "San Antonio Spurs {team} resumen {date}"
   },
   "share": {
     "button": "Compartir como imagen",
@@ -374,7 +386,7 @@
     "f4x": "<b>Problemas de faltas:</b> si la opción está activada, los tapones esperados se multiplican por {x}. También es una hipótesis.",
     "k": "Después se aplica al total un coeficiente de {k}.",
     "bet": "Estos resultados son estimaciones, no consejos de apuestas.",
-    "video": "<b>Vídeo ajustado a -5 s.</b> Cuando se localiza el momento del tapón en un resumen de YouTube, la reproducción empieza 5 segundos antes. Si no, el vídeo empieza desde el principio y la ficha lo indica. Algunos vídeos pueden no estar disponibles en tu país.",
+    "video": "<b>Vídeo ajustado a -5 s.</b> Cuando se localiza el momento del tapón en un resumen de YouTube, la reproducción empieza 5 segundos antes. Si no, el vídeo empieza desde el principio y la ficha lo indica. Algunos vídeos pueden no estar disponibles en tu país. Si un vídeo está bloqueado en tu país, el sitio pasa solo a otra fuente oficial.",
     "lTitle": "Aviso legal",
     "l1": "<b>{domain} es un sitio de fans no oficial.</b> No está afiliado a Victor Wembanyama, a los San Antonio Spurs ni a la NBA, ni cuenta con su aprobación o patrocinio.",
     "l2": "Las marcas, nombres, logotipos, imágenes y vídeos citados o mostrados pertenecen a sus respectivos propietarios. Los vídeos siguen alojados en YouTube.",
@@ -397,7 +409,7 @@
     "usa": "Estados Unidos",
     "data": "Datos personales",
     "data1": "El sitio no pide ninguna información, no crea cuentas y no utiliza medición de audiencia ni publicidad. Si eliges un idioma, esa elección se guarda un año en una cookie que solo sirve para eso. Los jugadores que marcas como «Baja» se guardan únicamente en tu navegador; al borrar los datos del sitio se eliminan. El proveedor de alojamiento puede conservar registros técnicos, incluida la dirección IP, para hacer funcionar y proteger el servicio.",
-    "data2": "Al abrir un vídeo de YouTube, este se carga desde Google, que recibe tu dirección IP y puede guardar información en tu navegador. No se carga nada hasta que abres un vídeo.",
+    "data2": "Al abrir un vídeo de YouTube, este se carga desde Google, que recibe tu dirección IP y puede guardar información en tu navegador. No se carga nada hasta que abres un vídeo. Para elegir un vídeo que se pueda ver donde estás, el sitio usa el país deducido de tu dirección IP y el idioma de tu navegador; no guarda ninguno de los dos.",
     "brands": "Datos deportivos y marcas",
     "brands1": "Las estadísticas proceden de fuentes de terceros citadas al pie de la página de inicio y se ofrecen sin garantía. Las probabilidades son estimaciones, no consejos de apuestas. Este sitio es independiente: no está afiliado a la NBA, los San Antonio Spurs, Victor Wembanyama ni BALLDONTLIE, ni cuenta con su aprobación. Los nombres citados pertenecen a sus titulares."
   },

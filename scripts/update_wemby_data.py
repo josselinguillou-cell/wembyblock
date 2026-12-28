@@ -2,7 +2,7 @@
 """Ajoute à wemby_data.json le détail des contres tiré de NBA.com.
 
     pip install -r scripts/requirements.txt
-    python scripts/update_wemby_data.py                    # contres, duels, courbes, puis 40 vidéos au plus
+    python scripts/update_wemby_data.py                    # contres, duels, courbes, puis les vidéos de 15 matchs
     python scripts/update_wemby_data.py --videos-seules    # seulement les vidéos YouTube et timecodes.json
     python scripts/update_wemby_data.py --max-videos 0     # sans YouTube
 
@@ -20,7 +20,7 @@ import os
 import re
 import time
 import unicodedata
-from datetime import datetime, timezone
+from datetime import date as Day, datetime, timezone
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -34,6 +34,25 @@ MILESTONES = (1, 100, 250, 500, 700)
 TIMECODES = Path(__file__).resolve().parent / "timecodes.json"
 LEAD = 5  # secondes avant le contre
 NBA_CHANNEL = "UCWJ2lWNubArHWmf3FIHbfcQ"
+SPURS_CHANNEL = "UCEZHE-0CoHqeL1LGFa2EmQw"
+# Sources vidéo, dans l'ordre d'enregistrement : chaînes officielles acceptées (la première est préférée) et recherches.
+# Seules ces chaînes sont retenues : les reprises de particuliers sont souvent retirées et non autorisées.
+REGIONS = {
+    "europe": (["UCbOixsLe8WLQXiIHTUTMAeQ", SPURS_CHANNEL], ["San Antonio Spurs vs {team} NBA Europe {day}", "San Antonio Spurs highlights {team} {day}"]),
+    "fr": (["UCAbK-X3uoh2v9ytK4K0J3_Q", "UCcMGbm0EYWh1SZZ8MsM75tw"], ["Victor Wembanyama Prime Video Sport France {team}", "San Antonio Spurs vs {team} beIN SPORTS France"]),
+    "es": (["UCaAliIxQQlrKfrkYucaScYw", "UCBz61I_nJpOPmPVhVQqtyMQ", "UC08mnbiC4FykqpHqbEWgFcg"], ["Victor Wembanyama NBA en Español {team}"]),
+    "br": (["UCsiCOcr5SZAWlJMfcw9P__w"], ["Victor Wembanyama NBA Brasil {team}"]),
+    "jp": (["UCPVpbXIiIDwDKVvu68-Vb-A"], ["ビクター・ウェンバンヤマ NBA Japan {ja}"]),
+    "asia": ([SPURS_CHANNEL], ["Victor Wembanyama 盖帽 {team}", "San Antonio Spurs highlights {team} {day}"]),
+}
+JA = {
+    "ATL": "ホークス", "BOS": "セルティックス", "BKN": "ネッツ", "CHA": "ホーネッツ", "CHI": "ブルズ", "CLE": "キャバリアーズ", "DAL": "マーベリックス", "DEN": "ナゲッツ",
+    "DET": "ピストンズ", "GSW": "ウォリアーズ", "HOU": "ロケッツ", "IND": "ペイサーズ", "LAC": "クリッパーズ", "LAL": "レイカーズ", "MEM": "グリズリーズ", "MIA": "ヒート",
+    "MIL": "バックス", "MIN": "ティンバーウルブズ", "NOP": "ペリカンズ", "NYK": "ニックス", "OKC": "サンダー", "ORL": "マジック", "PHI": "シクサーズ", "PHX": "サンズ",
+    "POR": "ブレイザーズ", "SAC": "キングス", "TOR": "ラプターズ", "UTA": "ジャズ", "WAS": "ウィザーズ",
+}
+SHORTEST, LONGEST = 90, 1300  # secondes : ni formats courts, ni podcasts
+NICKS = {"POR": ["blazers"], "PHI": ["76ers", "sixers"], "CLE": ["cavaliers", "cavs"], "DAL": ["mavericks", "mavs"], "MIN": ["timberwolves", "wolves"], "OKC": ["thunder", "okc"]}
 MONTHS = "January February March April May June July August September October November December".split()
 ALIASES = {
     "mowagner": "moritzwagner", "herbjones": "herbertjones", "stephcurry": "stephencurry", "ronholland": "ronaldholland",
@@ -154,6 +173,48 @@ def pick_videos(results: list[dict], date: str) -> list[dict]:
     return sorted(ok, key=lambda v: str(v["title"]).upper().startswith("EXTENDED"))
 
 
+def named_teams(title: str, teams: dict[str, str]) -> set[str]:
+    """Adversaires des Spurs cités dans un titre, en alphabet latin ou en japonais."""
+    text = unicodedata.normalize("NFKC", title).lower()
+    words = lambda c: [*NICKS.get(c, [teams[c].split()[-1].lower()]), JA[c]]  # noqa: E731
+    return {c for c in teams if c in JA and any(re.search(rf"\b{re.escape(w)}\b", text) if w.isascii() else w in text for w in words(c))}
+
+
+def about(title: str, opponent: str, teams: dict[str, str]) -> bool:
+    """Titre qui cite les Spurs ou Wembanyama, et aucun autre adversaire que celui du match."""
+    text = unicodedata.normalize("NFKC", title).lower()
+    named = named_teams(title, teams)
+    return bool(re.search(r"spurs|san antonio|wemb|ウェンバン|ウェンビ|スパーズ|文班|马刺|馬刺", text)) and (not named or opponent in named)
+
+
+def near(stamp: float | None, date: str, today: Day) -> bool:
+    """Date approchée des listes YouTube (« il y a 2 mois ») : la vidéo peut-elle dater des trois jours qui suivent le match ?"""
+    if not stamp:
+        return True
+    approx, game = datetime.fromtimestamp(stamp, timezone.utc).date(), Day.fromisoformat(date)
+    slack = 370 if (today - approx).days >= 360 else 32
+    return (game - approx).days <= 3 and (approx - game).days <= slack + 3
+
+
+def fits(title: str, opponent: str, uploaded: str, date: str, teams: dict[str, str], alone: bool) -> bool:
+    """La vidéo parle-t-elle de ce match ? Date de mise en ligne, puis équipes citées dans le titre.
+
+    `alone` : aucun autre match des Spurs la veille ni le lendemain. Sans adversaire cité, il faut que ce soit le cas.
+    """
+    days = (datetime.strptime(uploaded, "%Y%m%d").date() - Day.fromisoformat(date)).days
+    if not 0 <= days <= 3 or not about(title, opponent, teams):
+        return False
+    return bool(named_teams(title, teams)) or (alone and days <= 1)
+
+
+def source_of(video: dict | None, name: str) -> dict | None:
+    return next((s for s in (video or {}).get("videoSources", []) if s["source"] == name), None)
+
+
+def clip_key(c: dict) -> str:
+    return f"{c['gameId']}-{c['eventId']}"
+
+
 def plain(text: str) -> str:
     return re.sub("[^a-z0-9 ]", " ", unicodedata.normalize("NFD", text).encode("ascii", "ignore").decode().lower())
 
@@ -164,7 +225,7 @@ def match_chapters(chapters: list[dict] | None, clips: list[dict]) -> dict[int, 
     Un chapitre compte s'il parle d'un contre de Wembanyama. La victime nommée fait foi ; sans aucun nom,
     l'ordre du match sert seulement quand il y a autant de chapitres que de contres.
     """
-    found = [c for c in chapters or [] if re.search(r"\b(block|blocks|blocked|blk|rejects?|rejection|swats?)\b", plain(c["title"])) and re.search(r"\b(wemby|wembanyama)\b", plain(c["title"]))]
+    found = [c for c in chapters or [] if re.search(r"\b(block|blocks|blocked|blk|rejects?|rejection|swats?|tapon|tapones|tocos?)\b", plain(c["title"])) and re.search(r"\b(wemby|wembanyama)\b", plain(c["title"]))]
     surname = lambda c: plain(re.sub(r"\s+(Jr\.?|Sr\.?|II|III|IV)$", "", c["victimName"])).split()[-1]  # noqa: E731
     out: dict[int, int] = {}
     named = False
@@ -181,21 +242,31 @@ def match_chapters(chapters: list[dict] | None, clips: list[dict]) -> dict[int, 
 
 
 def apply_videos(data: dict, codes: dict) -> None:
-    """Reporte sur chaque clip la vidéo du match, puis les moments relevés à la main dans timecodes.json."""
+    """Reporte sur chaque clip la vidéo us_global du match et, dans chaque source, le départ des contres repérés.
+
+    timecodes.json complète : « contre » vaut pour us_global, « sources » pour les autres, ex. {"contre": 42, "sources": {"fr": 51}}.
+    """
     by_date: dict[str, list[dict]] = {}
     for c in data["clips"]:
         by_date.setdefault(c["date"], []).append(c)
     for date, clips in by_date.items():
-        v = data["videos"].get(date) or {}
         clips.sort(key=lambda c: (c["quarter"], -int(c["clock"].split(":")[0]) * 60 - int(c["clock"].split(":")[1])))
+        v = data["videos"].get(date) or {}
+        for s in v.get("videoSources", []):
+            starts = {clip_key(clips[i]): max(0, start - LEAD) for i, start in match_chapters(s.get("chapters"), clips).items()}
+            for c in clips:
+                by_hand = (codes.get(clip_key(c)) or {}).get("sources", {}).get(s["source"])
+                if by_hand is not None:
+                    starts[clip_key(c)] = max(0, int(by_hand) - LEAD)
+            s.pop("starts", None)
+            if starts:
+                s["starts"] = starts
+        main = source_of(v, "us_global") or {}
         for c in clips:
-            c["youtubeId"], c["startTime"] = v.get("id"), None
-        for i, start in match_chapters(v.get("chapters"), clips).items():
-            clips[i]["startTime"] = max(0, start - LEAD)
-    for c in data["clips"]:
-        code = codes.get(f"{c['gameId']}-{c['eventId']}")
-        if code:
-            c["youtubeId"], c["startTime"] = code.get("youtubeId") or c["youtubeId"], max(0, int(code["contre"]) - LEAD)
+            c["youtubeId"], c["startTime"] = main.get("youtubeId"), main.get("starts", {}).get(clip_key(c))
+            code = codes.get(clip_key(c)) or {}
+            if "contre" in code:
+                c["youtubeId"], c["startTime"] = code.get("youtubeId") or c["youtubeId"], max(0, int(code["contre"]) - LEAD)
 
 
 def derive(data: dict) -> None:
@@ -222,10 +293,10 @@ def milestones(data: dict) -> list[dict]:
                 order = sorted((k for k, b in enumerate(data["blocks"]) if b[0] == gi), key=lambda k: (data["blocks"][k][1], -data["blocks"][k][2]))
                 k = order[n - before - 1] if order else None
                 c = data["clips"][k] if order else {}
-                video = (data.get("videos") or {}).get(g[0]) or {}
+                video = source_of((data.get("videos") or {}).get(g[0]), "us_global") or {}
                 out.append({
                     "n": n, "date": g[0], "opponent": g[1], "victimName": c.get("victimName"), "clip": k,
-                    "youtubeId": c.get("youtubeId") or video.get("id"), "startTime": c.get("startTime"),
+                    "youtubeId": c.get("youtubeId") or video.get("youtubeId"), "startTime": c.get("startTime"),
                 })
         before += g[2]
     return out
@@ -366,49 +437,116 @@ class Nba:
         return {number(r["GAME_EVENT_ID"]): r["SHOT_ZONE_BASIC"] for r in df.to_dict("records")}
 
 
+class Refused(Exception):
+    """YouTube demande de prouver qu'on n'est pas un robot, ou limite le débit : on s'arrête, sans insister."""
+
+
+class Silent:
+    def debug(self, _): pass
+    def warning(self, _): pass
+    def error(self, _): pass
+
+
 class YouTube:
     """Fiches des vidéos seulement (yt-dlp, download=False)."""
 
     def __init__(self, pause: float):
         import yt_dlp
 
-        self.error, self.pause = yt_dlp.utils.DownloadError, pause
-        base = {"quiet": True, "no_warnings": True, "skip_download": True, "noprogress": True}
-        self.flat = yt_dlp.YoutubeDL({**base, "extract_flat": "in_playlist"})
+        self.error, self.pause = (yt_dlp.utils.DownloadError, Refused), pause
+        base = {"quiet": True, "no_warnings": True, "skip_download": True, "noprogress": True, "logger": Silent()}
+        self.flat = yt_dlp.YoutubeDL({**base, "extract_flat": "in_playlist", "playlistend": 40, "extractor_args": {"youtubetab": {"approximate_date": [""]}}})
         self.full = yt_dlp.YoutubeDL(base)
 
-    def highlights(self, team: str, date: str) -> dict:
-        """{} si rien d'utilisable : absente, bloquée dans votre pays, ou lecture interdite hors de YouTube."""
+        self.seen: dict[str, dict | None] = {}
+        self.pages: dict[tuple[str, str], list[dict]] = {}
+
+    def search(self, query: str) -> list[dict]:
         time.sleep(self.pause)
-        found = self.flat.extract_info(f"ytsearch10:San Antonio Spurs vs {team} Full Game Highlights {us_date(date)} NBA", download=False)
-        for v in pick_videos(found.get("entries") or [], date):
+        return [v for v in self.flat.extract_info(f"ytsearch12:{query}", download=False).get("entries") or [] if v]
+
+    def channel(self, channel_id: str, words: str) -> list[dict]:
+        if (channel_id, words) not in self.pages:
+            time.sleep(self.pause)
+            page = self.flat.extract_info(f"https://www.youtube.com/channel/{channel_id}/search?query={quote_plus(words)}", download=False)
+            self.pages[channel_id, words] = [v for v in page.get("entries") or [] if v]
+        return self.pages[channel_id, words]
+
+    def info(self, video_id: str) -> dict | None:
+        """Fiche complète ; None si la vidéo est illisible ou interdite hors de YouTube."""
+        if video_id not in self.seen:
             time.sleep(self.pause)
             try:
-                info = self.full.extract_info(f"https://www.youtube.com/watch?v={v['id']}", download=False)
+                i = self.full.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
+                self.seen[video_id] = None if i.get("playable_in_embed") is False else i
             except self.error as e:
-                print(f"  {date} : {v['id']} illisible ({str(e)[:90]})")
-                continue
-            if info.get("playable_in_embed") is False:
-                continue
-            chapters = [{"title": c["title"], "start_time": c["start_time"]} for c in info.get("chapters") or []]
-            return {"id": v["id"], "titre": info["title"], **({"chapters": chapters} if chapters else {})}
-        return {}
+                if re.search(r"not a bot|429|too many requests|rate.limit", str(e), re.I):
+                    raise Refused("YouTube refuse les demandes automatiques pour le moment") from e
+                print(f"  {video_id} illisible ({str(e)[:90]})")
+                self.seen[video_id] = None
+        return self.seen[video_id]
+
+    @staticmethod
+    def entry(source: str, info: dict) -> dict:
+        chapters = [{"title": c["title"], "start_time": c["start_time"]} for c in info.get("chapters") or []]
+        return {"source": source, "youtubeId": info["id"], "channel": info.get("channel") or "", "title": info["title"], **({"chapters": chapters} if chapters else {})}
+
+    def highlights(self, team: str, date: str) -> dict | None:
+        """us_global : résumé complet de la chaîne NBA, daté dans son titre."""
+        for v in pick_videos(self.search(f"San Antonio Spurs vs {team} Full Game Highlights {us_date(date)} NBA"), date):
+            info = self.info(v["id"])
+            if info:
+                return self.entry("us_global", info)
+        return None
+
+    def regional(self, source: str, opponent: str, date: str, teams: dict[str, str], alone: bool) -> dict | None:
+        """D'abord la recherche interne de chaque chaîne, plus complète, puis la recherche générale de YouTube."""
+        channels, queries = REGIONS[source]
+        today = datetime.now(timezone.utc).date()
+        words = f"スパーズ {JA[opponent]}" if source == "jp" else f"Spurs {NICKS.get(opponent, [teams[opponent].split()[-1]])[0]}"
+        searches = [lambda c=c: self.channel(c, words) for c in channels]
+        searches += [lambda q=q: self.search(q.format(team=teams[opponent], day=us_date(date), ja=JA[opponent])) for q in queries]
+        for search in searches:
+            found = [v for v in search() if v.get("channel_id") in channels and SHORTEST <= (v.get("duration") or 0) <= LONGEST and about(v.get("title") or "", opponent, teams) and near(v.get("timestamp"), date, today)]
+            found.sort(key=lambda v: (not named_teams(v["title"], teams), channels.index(v["channel_id"])))
+            for v in found[:6]:
+                info = self.info(v["id"])
+                # Le titre de la recherche peut être traduit par YouTube : on lit les deux.
+                if info and info.get("upload_date") and fits(f"{info['title']} {v.get('title')}", opponent, info["upload_date"], date, teams, alone):
+                    return self.entry(source, info)
+        return None
 
 
 def find_videos(data: dict, yt, limit: int) -> None:
-    """Matchs sans vidéo, les paliers puis les plus récents d'abord."""
+    """Toutes les sources des matchs jamais cherchés, les paliers, puis ceux dont les contres sont détaillés, puis les plus récents.
+
+    Un match cherché dans les trois jours qui l'ont suivi est repris une fois : les chaînes régionales publient plus tard.
+    """
+    today = datetime.now(timezone.utc).date()
     first = [m["date"] for m in data.get("milestones", [])]
-    todo = [g for g in data["games"] if g[2] and g[0] not in data["videos"]]
-    todo.sort(key=lambda g: (g[0] in first, g[0]), reverse=True)
-    found = 0
+    dates = {Day.fromisoformat(g[0]).toordinal() for g in data["games"]}
+
+    def due(date: str) -> bool:
+        seen = (data["videos"].get(date) or {}).get("vu")
+        return not seen or ((Day.fromisoformat(seen) - Day.fromisoformat(date)).days <= 3 and (today - Day.fromisoformat(date)).days > 3)
+
+    todo = [g for g in data["games"] if g[2] and due(g[0])]
+    detailed = {c["date"] for c in data["clips"]}
+    todo.sort(key=lambda g: (g[0] in first, g[0] in detailed, g[0]), reverse=True)
     for g in todo[:limit]:
+        old = (data["videos"].get(g[0]) or {}).get("videoSources", [])
+        n = Day.fromisoformat(g[0]).toordinal()
+        alone = n - 1 not in dates and n + 1 not in dates
         try:
-            v = yt.highlights(data["teams"][g[1]], g[0])
+            got = {"us_global": yt.highlights(data["teams"][g[1]], g[0]), **{s: yt.regional(s, g[1], g[0], data["teams"], alone) for s in REGIONS}}
         except yt.error as e:
             print(f"YouTube ne répond plus, reprise au prochain passage ({str(e)[:90]})")
             break
-        data["videos"][g[0]], found = v, found + bool(v)
-    print(f"YouTube : {found} vidéos trouvées, {max(0, len(todo) - limit)} matchs restants")
+        kept = {s["source"]: s for s in old}
+        sources = [got.get(name) or kept.get(name) for name in ("us_global", *REGIONS)]
+        data["videos"][g[0]] = {"vu": today.isoformat(), "videoSources": [s for s in sources if s]}
+        print(f"  {g[0]} {g[1]} : {', '.join(s['source'] for s in sources if s) or 'aucune vidéo'}", flush=True)
+    print(f"YouTube : {len(todo[:limit])} matchs cherchés, {max(0, len(todo) - limit)} restants")
 
 
 def update_nba(data: dict, api: Nba) -> None:
@@ -449,8 +587,8 @@ def update_nba(data: dict, api: Nba) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--videos-seules", action="store_true", help="n'interroge pas NBA.com")
-    ap.add_argument("--max-videos", type=int, default=40, help="nombre de matchs cherchés sur YouTube par passage")
-    ap.add_argument("--pause", type=float, default=1.0, help="secondes entre deux requêtes")
+    ap.add_argument("--max-videos", type=int, default=15, help="nombre de matchs cherchés sur YouTube par passage")
+    ap.add_argument("--pause", type=float, default=3.0, help="secondes entre deux requêtes")
     ap.add_argument("--essai", action="store_true", help="n'écrit pas le fichier")
     args = ap.parse_args()
 
@@ -460,7 +598,7 @@ def main() -> None:
         update_nba(data, Nba(args.pause))
     derive(data)
     if args.max_videos:
-        find_videos(data, YouTube(max(2.0, args.pause)), args.max_videos)
+        find_videos(data, YouTube(max(1.0, args.pause)), args.max_videos)
     apply_videos(data, json.loads(TIMECODES.read_text(encoding="utf-8")) if TIMECODES.exists() else {})
     derive(data)
     data["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
