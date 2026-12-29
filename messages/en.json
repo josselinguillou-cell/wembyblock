@@ -69,14 +69,16 @@
     "joueurs": "Blocked players",
     "intouchables": "The Untouchables",
     "radar": "Next game radar",
-    "terrain": "Court & video library"
+    "terrain": "Court & video library",
+    "jobs": "Summer jobs"
   },
   "tabsShort": {
     "saisons": "Seasons",
     "joueurs": "Blocked",
     "intouchables": "Untouch.",
     "radar": "Radar",
-    "terrain": "Court"
+    "terrain": "Court",
+    "jobs": "Jobs"
   },
   "site": {
     "loading": "Loading",
@@ -471,5 +473,177 @@
     "genou": "knee",
     "thorax": "chest",
     "visage": "face"
+  },
+  "jobs": {
+    "title": "Wemby’s summer jobs",
+    "sub": "Pick a job. The jobs are a joke, the numbers are real.",
+    "teaser": "Bouncer, cashier, delivery guy… Every job has its block, with the video and the real numbers.",
+    "open": "See his jobs",
+    "soon": "Coming soon",
+    "pick": "Pick a job",
+    "customer": "Today’s {n, plural, one {customer} other {customers}}: {names}",
+    "about": "about {v}",
+    "under": "under {v}",
+    "run": "Run the analysis",
+    "slow": "Slow motion only",
+    "real": "Real speed",
+    "hint": "Once at real speed, then in slow motion.",
+    "hintSlow": "Slow motion, four times slower, sound off.",
+    "hintStart": "If nothing starts, tap the video’s play button first.",
+    "refused": "YouTube won’t play this video here.",
+    "sheet": "Numbers from the official play-by-play.",
+    "video": "Game video, YouTube player",
+    "ball": "Ball",
+    "feet": "Wembanyama’s feet",
+    "gap": "Gap to Giannis",
+    "count": "Blocks: {n} of {of}",
+    "rim": "Rim, {d}",
+    "attack": "Drive",
+    "jump": "Takeoff",
+    "block": "Block",
+    "floor": "Ball down",
+    "chart": "Height of the ball and of Wembanyama’s feet during the play",
+    "note": "Measured frame by frame on this video, then matched to the court lines. Positions within {d}, times within {t}.",
+    "noteDallas": "The seconds between blocks come from the play-by-play (3:51, 3:44 and 3:38).",
+    "u": {
+      "s": "{n} s",
+      "sec": "{n, plural, one {# second} other {# seconds}}"
+    },
+    "m": {
+      "sheet": "Play-by-play",
+      "clock": "On the broadcast clock",
+      "si": "According to Sports Illustrated",
+      "span": "{a}, then {b}",
+      "at": "At {t}",
+      "score": "{who}, {score}",
+      "three": "{who} three",
+      "pass": "{who} assist",
+      "line": "{p} points, {r} rebounds",
+      "lossPts": "Loss, despite {p} points",
+      "loss": "{score} loss",
+      "same": "His, in the same second",
+      "inPlay": "In 13 seconds of play"
+    },
+    "result": "Final score",
+    "toBasket": "From block to basket",
+    "gameBlocks": "Blocks in the game",
+    "videur": {
+      "name": "The Bouncer",
+      "line": "“Sorry, we’re full tonight.”"
+    },
+    "caissier": {
+      "name": "The Cashier",
+      "line": "“Buy two blocks, get the third one free.”"
+    },
+    "magasinier": {
+      "name": "The Stock Clerk",
+      "line": "“Top shelf? No ladder needed.”"
+    },
+    "depanneur": {
+      "name": "The Repairman",
+      "line": "“I break it, I fix it. In 6 seconds.”"
+    },
+    "livreur": {
+      "name": "The Delivery Guy",
+      "line": "“Picked up here, delivered at the other end.”"
+    },
+    "astronaute": {
+      "name": "The Astronaut"
+    },
+    "menuisier": {
+      "name": "The Carpenter"
+    },
+    "f": {
+      "gBefore": {
+        "n": "Giannis attacks",
+        "t": "He catches the ball and heads for the rim."
+      },
+      "gRest": {
+        "t": "With Giannis at full speed, Wembanyama backpedals without getting beaten, then blocks it above the rim."
+      },
+      "gSpeed": {
+        "n": "Giannis’s speed",
+        "t": "His top speed on the drive, ball in hand."
+      },
+      "gDef": {
+        "n": "Ground defended",
+        "t": "Wembanyama backpedals with him without getting beaten."
+      },
+      "gReact": {
+        "n": "Reaction time",
+        "t": "Giannis goes up for the dunk, Wembanyama takes off almost at the same time."
+      },
+      "gJump": {
+        "n": "From takeoff to block",
+        "t": "The time he needs to get to the ball."
+      },
+      "gHeight": {
+        "n": "Block height",
+        "t": "Right hand, above the rim."
+      },
+      "gLift": {
+        "n": "Jump",
+        "t": "The space under his feet at the moment of the block."
+      },
+      "dRest": {
+        "n": "A single possession",
+        "t": "Flagg, Washington, then Gafford: Dallas shoots three times, Wembanyama blocks three times."
+      },
+      "dBefore": {
+        "n": "First attempt",
+        "t": "Cooper Flagg runs at the rim."
+      },
+      "d1": {
+        "n": "1st block, Flagg",
+        "t": "Right hand. The ball goes out, Dallas keeps it."
+      },
+      "d2": {
+        "n": "2nd block, Washington",
+        "t": "Right hand again. Dallas keeps possession."
+      },
+      "dGap": {
+        "n": "Between the first two",
+        "t": "And Gafford will shoot six seconds later."
+      },
+      "d3": {
+        "n": "3rd block, Gafford",
+        "t": "This time with the left hand."
+      },
+      "dLift": {
+        "n": "Jump on the 3rd block",
+        "t": "Barely a jump, far less than on the first two."
+      },
+      "dAll": {
+        "n": "From 1st to 3rd block",
+        "t": "Three blocks on one possession, and the Spurs finally get the ball."
+      },
+      "sRest": {
+        "n": "He makes up for it",
+        "t": "Wembanyama loses the ball, chases back and blocks Simons."
+      },
+      "sErr": {
+        "n": "From mistake to block"
+      },
+      "sLead": {
+        "n": "The Spurs take the lead"
+      },
+      "jRest": {
+        "n": "From block to dunk",
+        "t": "He blocks it, grabs the rebound, finds Vassell and finishes the alley-oop himself."
+      },
+      "jReb": {
+        "n": "From block to rebound"
+      },
+      "jTie": {
+        "n": "Tied up"
+      },
+      "kRest": {
+        "n": "Without jumping",
+        "t": "Wembanyama simply raises his arm, one foot planted on the floor."
+      },
+      "kReb": {
+        "n": "Rebound"
+      }
+    }
   }
 }
