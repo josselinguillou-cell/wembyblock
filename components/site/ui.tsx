@@ -163,8 +163,9 @@ export function Tip() {
   return <div ref={ref} aria-hidden="true" className="pointer-events-none fixed top-0 left-0 z-60 max-w-64 rounded-lg border border-dim bg-bg px-3 py-2 text-[13px] leading-normal whitespace-pre-line text-mut opacity-0 shadow-xl transition-opacity duration-150 [&_b]:text-ink" />;
 }
 
+/** Titre de la page */
 export const Title = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => (
-  <header><h2 className="text-3xl font-semibold sm:text-4xl">{children}</h2>{sub && <p className="note mt-2">{sub}</p>}</header>
+  <header><h1 className="text-3xl font-semibold sm:text-4xl">{children}</h1>{sub && <p className="note mt-2">{sub}</p>}</header>
 );
 export const KV = ({ rows }: { rows: [string, ReactNode][] }) => (
   <dl>{rows.map(([a, b]) => <div key={a} className="flex justify-between gap-4 border-t border-line py-2.5 text-[15px]"><dt className="text-mut">{a}</dt><dd className="num text-right">{b}</dd></div>)}</dl>

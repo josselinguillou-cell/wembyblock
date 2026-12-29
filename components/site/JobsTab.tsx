@@ -1,5 +1,6 @@
 "use client";
 import { Play } from "lucide-react";
+import Link from "next/link";
 import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type I18n, type Key, LOCALE } from "@/lib/i18n";
 import { at, type Fact, type Job, jobImage, JOBS, type JobId, type Margin, SOON, type Tracking, type Value } from "@/lib/jobs";
@@ -143,7 +144,10 @@ function Analysis({ job }: { job: Job }) {
 }
 
 export function JobsTab() {
-  const i = useI18n(), { tr, num, quarter, longDay } = i, { job: id, setJob } = useDash(), job = JOBS.find((j) => j.id === id)!, [a, x, b, y] = job.score;
+  const i = useI18n(), { tr, num, quarter, longDay } = i, [id, setId] = useState<JobId>(JOBS[0].id), job = JOBS.find((j) => j.id === id)!, [a, x, b, y] = job.score;
+  // Chaque job a son adresse : /fr/jobs#livreur
+  useEffect(() => { const j = JOBS.find((v) => v.id === location.hash.slice(1)); if (j) setId(j.id); }, []);
+  const setJob = (v: JobId) => { setId(v); history.replaceState(null, "", `#${v}`); };
   return (
     <>
       <Title sub={tr("jobs.sub")}>{tr("jobs.title")}</Title>
@@ -159,16 +163,16 @@ export function JobsTab() {
   );
 }
 
-/** Encart de l'accueil : les personnages, puis l'onglet */
-export function JobsBanner({ onOpen }: { onOpen: () => void }) {
-  const { tr } = useI18n(), all = useMemo(() => [...JOBS.map((j) => j.id), ...SOON], []);
+/** Encart de l'accueil : les personnages, puis la page */
+export function JobsBanner() {
+  const { tr, lang } = useI18n(), all = useMemo(() => [...JOBS.map((j) => j.id), ...SOON], []);
   return (
     <section aria-label={tr("jobs.title")} className="wrap pb-14 sm:pb-20">
       <div className="card grid items-center overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
         <div className="p-6 sm:p-8">
           <h2 className="text-3xl font-semibold sm:text-4xl">{tr("jobs.title")}</h2>
           <p className="mt-3 max-w-md leading-relaxed text-mut">{tr("jobs.teaser")}</p>
-          <button className="btn btn-on mt-6" onClick={onOpen}>{tr("jobs.open")}</button>
+          <Link className="btn btn-on mt-6" href={`/${lang}/jobs`}>{tr("jobs.open")}</Link>
         </div>
         <div aria-hidden="true" className="flex h-44 sm:h-64">{all.map((id) => <div key={id} className="min-w-0 flex-1 overflow-hidden"><Drawing id={id} className="h-full max-w-none object-cover object-[50%_0]" /></div>)}</div>
       </div>

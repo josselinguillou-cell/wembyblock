@@ -62,23 +62,43 @@
     "q": "Duda",
     "out": "Baja"
   },
-  "tabs": {
-    "label": "Vistas",
-    "explore": "Explorar los tapones",
-    "saisons": "Por temporada",
-    "joueurs": "Jugadores taponados",
-    "intouchables": "Los Intocables",
-    "radar": "Radar del próximo partido",
-    "terrain": "Pista y videoteca",
-    "jobs": "Trabajos de verano"
-  },
-  "tabsShort": {
-    "saisons": "Temp.",
-    "joueurs": "Víctimas",
-    "intouchables": "Intocab.",
+  "nav": {
+    "label": "Menú principal",
+    "home": "Inicio",
+    "stats": "Datos",
+    "players": "Jugadores",
+    "court": "Pista",
     "radar": "Radar",
-    "terrain": "Pista",
     "jobs": "Trabajos"
+  },
+  "pages": {
+    "stats": {
+      "title": "Estadísticas de Wembanyama por temporada",
+      "desc": "Tapones, medias y récords de Victor Wembanyama por temporada, y su carrera frente a las leyendas de la NBA."
+    },
+    "players": {
+      "title": "Jugadores taponados por Wembanyama",
+      "desc": "Todos los jugadores taponados por Victor Wembanyama, sus duelos de gigantes y los intocables, nunca taponados."
+    },
+    "court": {
+      "title": "Mapa y vídeos de los tapones de Wembanyama",
+      "desc": "Cada tapón de Victor Wembanyama sobre la pista, con su vídeo cuando existe."
+    },
+    "radar": {
+      "title": "Radar: ¿a quién taponará Wembanyama?",
+      "desc": "Las probabilidades de tapón de Victor Wembanyama en el próximo partido de los Spurs, jugador a jugador."
+    },
+    "jobs": {
+      "title": "Los trabajos de verano de Wemby",
+      "desc": "Portero de discoteca, cajero, repartidor… Los mejores tapones de Victor Wembanyama, un oficio cada vez, con el vídeo y las cifras reales."
+    }
+  },
+  "doors": {
+    "title": "Explorar los tapones",
+    "stats": "Temporada a temporada, sus récords y su carrera frente a las leyendas.",
+    "players": "A quién ha taponado y quién se le resiste todavía.",
+    "court": "Cada tapón en su sitio de la pista, con su vídeo.",
+    "radar": "¿Quién se llevará un tapón en el próximo partido? Ajusta sus minutos y mira."
   },
   "site": {
     "loading": "Cargando",
@@ -203,7 +223,8 @@
     "onWemby": "{name} a Wemby",
     "spurs": "Spurs: {wins} en {games}",
     "seeBlocks": "Ver los tapones que recibió",
-    "duelNote": "Temporada regular. Partidos que jugaron ambos y tapones del rival a Wembanyama: de 2023-24 a {s}. Tapones de Wembanyama al rival: hasta el {date}."
+    "duelNote": "Temporada regular. Partidos que jugaron ambos y tapones del rival a Wembanyama: de 2023-24 a {s}. Tapones de Wembanyama al rival: hasta el {date}.",
+    "untouchables": "Intocables"
   },
   "unt": {
     "sub": "De al menos {all} jugadores a los que se ha enfrentado, {n} han recibido un tapón.",

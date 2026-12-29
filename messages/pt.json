@@ -62,23 +62,43 @@
     "q": "Dúvida",
     "out": "Fora"
   },
-  "tabs": {
-    "label": "Visões",
-    "explore": "Explorar os tocos",
-    "saisons": "Por temporada",
-    "joueurs": "Jogadores bloqueados",
-    "intouchables": "Os Intocáveis",
-    "radar": "Radar do próximo jogo",
-    "terrain": "Quadra e videoteca",
-    "jobs": "Bicos de verão"
-  },
-  "tabsShort": {
-    "saisons": "Temp.",
-    "joueurs": "Vítimas",
-    "intouchables": "Intocáv.",
+  "nav": {
+    "label": "Menu principal",
+    "home": "Início",
+    "stats": "Números",
+    "players": "Jogadores",
+    "court": "Quadra",
     "radar": "Radar",
-    "terrain": "Quadra",
     "jobs": "Bicos"
+  },
+  "pages": {
+    "stats": {
+      "title": "Números do Wembanyama por temporada",
+      "desc": "Tocos, médias e recordes de Victor Wembanyama por temporada, e sua corrida contra as lendas da NBA."
+    },
+    "players": {
+      "title": "Jogadores bloqueados pelo Wembanyama",
+      "desc": "Todos os jogadores bloqueados por Victor Wembanyama, seus duelos de gigantes e os intocáveis, nunca bloqueados."
+    },
+    "court": {
+      "title": "Mapa e vídeos dos tocos do Wembanyama",
+      "desc": "Cada toco de Victor Wembanyama na quadra, com o vídeo quando existe."
+    },
+    "radar": {
+      "title": "Radar: quem o Wembanyama vai bloquear?",
+      "desc": "As chances de toco de Victor Wembanyama no próximo jogo dos Spurs, jogador por jogador."
+    },
+    "jobs": {
+      "title": "Os bicos de verão do Wemby",
+      "desc": "Segurança, caixa, entregador… Os melhores tocos de Victor Wembanyama, um bico por vez, com o vídeo e os números reais."
+    }
+  },
+  "doors": {
+    "title": "Explorar os tocos",
+    "stats": "Temporada a temporada, seus recordes e sua corrida contra as lendas.",
+    "players": "Quem levou toco e quem ainda resiste.",
+    "court": "Cada toco no seu lugar da quadra, com o vídeo.",
+    "radar": "Quem leva toco no próximo jogo? Ajuste os minutos dele e veja."
   },
   "site": {
     "loading": "Carregando",
@@ -203,7 +223,8 @@
     "onWemby": "{name} em Wemby",
     "spurs": "Spurs: {wins} em {games}",
     "seeBlocks": "Ver os tocos que ele levou",
-    "duelNote": "Temporada regular. Jogos disputados pelos dois e tocos do rival em Wembanyama: de 2023-24 a {s}. Tocos de Wembanyama no rival: até {date}."
+    "duelNote": "Temporada regular. Jogos disputados pelos dois e tocos do rival em Wembanyama: de 2023-24 a {s}. Tocos de Wembanyama no rival: até {date}.",
+    "untouchables": "Intocáveis"
   },
   "unt": {
     "sub": "De pelo menos {all} jogadores enfrentados na carreira, {n} levaram toco.",

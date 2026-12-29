@@ -62,23 +62,43 @@
     "q": "Incertain",
     "out": "Forfait"
   },
-  "tabs": {
-    "label": "Vues",
-    "explore": "Explorer les contres",
-    "saisons": "Vue par saison",
-    "joueurs": "Joueurs contrés",
-    "intouchables": "Les Intouchables",
-    "radar": "Radar prochain match",
-    "terrain": "Terrain et vidéothèque",
-    "jobs": "Les jobs d’été"
-  },
-  "tabsShort": {
-    "saisons": "Saisons",
-    "joueurs": "Contrés",
-    "intouchables": "Intouch.",
+  "nav": {
+    "label": "Menu principal",
+    "home": "Accueil",
+    "stats": "Stats",
+    "players": "Joueurs",
+    "court": "Terrain",
     "radar": "Radar",
-    "terrain": "Terrain",
     "jobs": "Jobs"
+  },
+  "pages": {
+    "stats": {
+      "title": "Stats de Wembanyama saison par saison",
+      "desc": "Contres, moyennes et records de Victor Wembanyama, saison par saison, et sa course face aux légendes de la NBA."
+    },
+    "players": {
+      "title": "Joueurs contrés par Wembanyama",
+      "desc": "Tous les joueurs contrés par Victor Wembanyama, ses duels de géants et les intouchables, jamais contrés."
+    },
+    "court": {
+      "title": "Carte et vidéos des contres de Wembanyama",
+      "desc": "Chaque contre de Victor Wembanyama placé sur le terrain, avec sa vidéo quand elle existe."
+    },
+    "radar": {
+      "title": "Radar : qui Wembanyama va-t-il contrer ?",
+      "desc": "Les probabilités de contre de Victor Wembanyama pour le prochain match des Spurs, joueur par joueur."
+    },
+    "jobs": {
+      "title": "Les jobs d’été de Wemby",
+      "desc": "Videur, caissier, livreur… Les plus beaux contres de Victor Wembanyama, un métier à la fois, avec la vidéo et les vrais chiffres."
+    }
+  },
+  "doors": {
+    "title": "Explorer les contres",
+    "stats": "Saison par saison, ses records et sa course face aux légendes.",
+    "players": "Qui s’est fait contrer, et qui lui résiste encore.",
+    "court": "Chaque contre à sa place sur le terrain, avec sa vidéo.",
+    "radar": "Qui sera contré au prochain match ? Réglez ses minutes et voyez."
   },
   "site": {
     "loading": "Chargement",
@@ -203,7 +223,8 @@
     "onWemby": "{name} sur Wemby",
     "spurs": "Spurs : {wins} en {games}",
     "seeBlocks": "Voir ses contres subis",
-    "duelNote": "Saison régulière. Matchs joués par les deux et contres du rival sur Wembanyama : de 2023-24 à {s}. Contres de Wembanyama sur le rival : jusqu’au {date}."
+    "duelNote": "Saison régulière. Matchs joués par les deux et contres du rival sur Wembanyama : de 2023-24 à {s}. Contres de Wembanyama sur le rival : jusqu’au {date}.",
+    "untouchables": "Intouchables"
   },
   "unt": {
     "sub": "Sur au moins {all} joueurs affrontés en carrière, {n} se sont fait contrer.",

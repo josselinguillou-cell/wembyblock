@@ -8,7 +8,7 @@ export function Legal() {
   const line = (label: string, value: string) => <div><dt>{label}</dt><dd>{value || tr("legal.todo")}</dd></div>;
   return (
     <main className="wrap doc">
-      <div className="flex flex-wrap items-center justify-between gap-4"><a href={`/${lang}`}>{tr("legal.back")}</a><LangSwitch page="/legal" /></div>
+      <div className="flex flex-wrap items-center justify-between gap-4"><a href={`/${lang}`}>{tr("legal.back")}</a><LangSwitch /></div>
       <h1>{tr("meta.legalTitle")}</h1>
       <p>{tr("legal.intro", { domain: site.domain })} {tr("legal.courtesy")}</p>
 

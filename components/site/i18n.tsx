@@ -1,6 +1,8 @@
 "use client";
-import { createContext, Fragment, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
-import { createI18n, type I18n, type Key, type Lang, LANG_COOKIE, type Messages, TAG, type Vars } from "@/lib/i18n";
+import { usePathname } from "next/navigation";
+import { createContext, Fragment, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createI18n, type I18n, isLang, type Key, type Lang, LANG_COOKIE, type Messages, TAG, type Vars } from "@/lib/i18n";
+import { isPage, pageOf } from "@/lib/pages";
 import { site } from "@/lib/site";
 
 const LOAD: Record<Lang, () => Promise<{ default: Messages }>> = {
@@ -11,21 +13,20 @@ const LOAD: Record<Lang, () => Promise<{ default: Messages }>> = {
   zh: () => import("@/messages/zh.json"),
   ja: () => import("@/messages/ja.json"),
 };
-/** Page affichée : la partie de l'adresse qui suit la langue */
-export type PagePath = "" | "/legal";
 export interface I18nContext extends I18n {
   /** Texte avec balises : <b>…</b> passe par tags.b */
   rich: (key: Key, vars?: Vars, tags?: Record<string, (text: string) => ReactNode>) => ReactNode;
   /** false quand la page n'a pas d'adresse par langue */
   routed: boolean;
-  change: (lang: Lang, page: PagePath) => Promise<void>;
+  change: (lang: Lang) => Promise<void>;
 }
 const Context = createContext<I18nContext | null>(null);
 
 export function I18nProvider({ lang, messages, routed = true, children }: { lang: Lang; messages: Messages; routed?: boolean; children: ReactNode }) {
   const [now, setNow] = useState({ lang, messages });
   /* Changement sur place : l'onglet, les filtres et la position dans la page sont conservés. */
-  const change = useCallback(async (next: Lang, page: PagePath) => {
+  const change = useCallback(async (next: Lang) => {
+    const id = pageOf(location.pathname), page = id && `/${id}`;
     if (routed) document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
     try {
       const { default: m } = await LOAD[next]();
@@ -33,7 +34,8 @@ export function I18nProvider({ lang, messages, routed = true, children }: { lang
       document.documentElement.lang = TAG[next];
       if (!routed) return;
       history.replaceState(null, "", `/${next}${page}${location.search}${location.hash}`);
-      document.title = page ? `${m.meta.legalTitle} | ${site.domain}` : m.meta.title;
+      const title = isPage(id) ? m.pages[id].title : id ? m.meta.legalTitle : "";
+      document.title = title ? `${title} | ${site.domain}` : m.meta.title;
     } catch (e) {
       if (!routed) throw e;
       // Dictionnaire injoignable : le navigateur recharge la page entière.
@@ -41,6 +43,9 @@ export function I18nProvider({ lang, messages, routed = true, children }: { lang
       location.assign(`/${next}${page}${location.hash}`);
     }
   }, [routed]);
+  // Retour en arrière après un changement de langue sur place : la page reprend la langue de son adresse.
+  const path = usePathname();
+  useEffect(() => { const l = location.pathname.split("/")[1]; if (routed && isLang(l) && l !== now.lang) void change(l); }, [path, now.lang, routed, change]);
   const value = useMemo<I18nContext>(() => {
     const i = createI18n(now.lang, now.messages);
     const rich: I18nContext["rich"] = (key, vars, tags = {}) =>

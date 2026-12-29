@@ -180,7 +180,7 @@ Le site affiche les portraits officiels, chargés depuis `cdn.nba.com`. `lib/nba
 - `app/api/next-game/route.ts` : prochain match, clé gardée côté serveur.
 - `hooks/useNextSpursGame.ts` : lecture de cette route, avec repli sur le calendrier local.
 - `lib/calculateBlockProbability.ts`, `lib/projectMinutes.ts` : moteur de probabilité.
-- `components/site/` : affichage. `Site.tsx` assemble la page, `Hero.tsx` l'accueil, un fichier par onglet, `LiveShots.tsx` les tirs animés du terrain, `VideoDrawer.tsx` le tiroir vidéo, `About.tsx` la fenêtre « À propos et méthodologie », `Footer.tsx` le pied de page.
+- `components/site/` : affichage. `Site.tsx` est le cadre commun (données, barre du match, menu `Nav.tsx`, pied de page), `Home.tsx` l'accueil, un fichier par page (`lib/pages.ts` en donne la liste), `LiveShots.tsx` les tirs animés du terrain, `VideoDrawer.tsx` le tiroir vidéo, `About.tsx` la fenêtre « À propos et méthodologie », `Footer.tsx` le pied de page.
 - `lib/stats.ts` : calculs communs. `lib/share.ts` : cartes à partager. `lib/court.ts` : terrain.
 - `app/[lang]/` : pages de chaque langue. `lib/i18n.ts`, `components/site/i18n.tsx`, `LangSwitch.tsx` : traduction, formats et sélecteur.
 - `app/globals.css` : couleurs, polices et styles de base (Tailwind CSS 4).

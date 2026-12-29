@@ -1,21 +1,34 @@
 "use client";
 import { ChevronRight, Search } from "lucide-react";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { bare, sn, surname } from "@/lib/format";
 import { clipsOf, duels, duelsUntil, ranking } from "@/lib/stats";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
 import { Action, Bar, Portrait, SeasonPicker, Segmented, ShareButton, Tilt, Title } from "./ui";
+import { UntouchablesTab } from "./UntouchablesTab";
 
-export function PlayersTab() {
-  const { tr, day } = useI18n(), { d } = useDash(), [view, setView] = useState<"tous" | "duels">("tous");
+type View = "all" | "duels" | "untouchables";
+
+/** Joueurs contrés, duels et intouchables : trois vues d'une même page */
+export function PlayersPage() {
+  const { tr } = useI18n(), [view, setView] = useState<View>("all");
+  useEffect(() => { const h = location.hash.slice(1); if (h === "duels" || h === "untouchables") setView(h); }, []);
+  const show = (v: View) => { setView(v); history.replaceState(null, "", v === "all" ? location.pathname : `#${v}`); };
+  return (
+    <div className="grid gap-6">
+      <Segmented label={tr("common.view")} value={view} onChange={show} options={[["all", tr("players.everyone")], ["duels", tr("players.duels")], ["untouchables", tr("players.untouchables")]]} />
+      {view === "untouchables" ? <UntouchablesTab /> : <PlayersTab view={view} />}
+    </div>
+  );
+}
+
+function PlayersTab({ view }: { view: "all" | "duels" }) {
+  const { tr, day } = useI18n(), { d } = useDash();
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <Title sub={view === "tous" ? tr("players.asOf", { date: day(d.meta.victimesAu) }) : undefined}>{view === "tous" ? tr("players.title", { n: d.victims.filter((v) => v.total).length }) : tr("players.duels")}</Title>
-        <Segmented label={tr("common.view")} value={view} onChange={setView} options={[["tous", tr("players.everyone")], ["duels", tr("players.duels")]]} />
-      </div>
-      {view === "tous" ? <All /> : <Duels />}
+      <Title sub={view === "all" ? tr("players.asOf", { date: day(d.meta.victimesAu) }) : undefined}>{view === "all" ? tr("players.title", { n: d.victims.filter((v) => v.total).length }) : tr("players.duels")}</Title>
+      {view === "all" ? <All /> : <Duels />}
     </div>
   );
 }

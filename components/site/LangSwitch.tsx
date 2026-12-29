@@ -1,17 +1,19 @@
 "use client";
 import { Check, ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
 import type { MouseEvent } from "react";
 import { type Lang, LANG_NAME, LANGS, TAG } from "@/lib/i18n";
-import { type PagePath, useI18n } from "./i18n";
+import { pageOf } from "@/lib/pages";
+import { useI18n } from "./i18n";
 import { useMenu } from "./ui";
 
 /** Menu des langues ; le bouton montre le code de la langue active */
-export function LangSwitch({ page = "" }: { page?: PagePath }) {
-  const { lang, tr, routed, change } = useI18n(), [open, setOpen, box] = useMenu<HTMLDivElement>();
+export function LangSwitch() {
+  const { lang, tr, routed, change } = useI18n(), [open, setOpen, box] = useMenu<HTMLDivElement>(), id = pageOf(usePathname()), page = id && `/${id}`;
   const pick = (e: MouseEvent, l: Lang) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); setOpen(false); box.current?.querySelector("button")?.focus();
-    if (l !== lang) void change(l, page);
+    if (l !== lang) void change(l);
   };
   return (
     <div ref={box} className="relative shrink-0">

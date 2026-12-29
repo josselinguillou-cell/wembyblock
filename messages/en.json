@@ -62,23 +62,43 @@
     "q": "Questionable",
     "out": "Out"
   },
-  "tabs": {
-    "label": "Views",
-    "explore": "Explore the blocks",
-    "saisons": "By season",
-    "joueurs": "Blocked players",
-    "intouchables": "The Untouchables",
-    "radar": "Next game radar",
-    "terrain": "Court & video library",
-    "jobs": "Summer jobs"
-  },
-  "tabsShort": {
-    "saisons": "Seasons",
-    "joueurs": "Blocked",
-    "intouchables": "Untouch.",
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "stats": "Stats",
+    "players": "Players",
+    "court": "Court",
     "radar": "Radar",
-    "terrain": "Court",
     "jobs": "Jobs"
+  },
+  "pages": {
+    "stats": {
+      "title": "Wembanyama stats, season by season",
+      "desc": "Victor Wembanyama’s blocks, averages and records season by season, and his race against the NBA legends."
+    },
+    "players": {
+      "title": "Players blocked by Wembanyama",
+      "desc": "Every player Victor Wembanyama has blocked, his battles with the bigs and the untouchables he has never blocked."
+    },
+    "court": {
+      "title": "Wembanyama block map and videos",
+      "desc": "Every Victor Wembanyama block on the court, with its video when there is one."
+    },
+    "radar": {
+      "title": "Radar: who will Wembanyama block next?",
+      "desc": "Victor Wembanyama’s block chances for the next Spurs game, player by player."
+    },
+    "jobs": {
+      "title": "Wemby’s summer jobs",
+      "desc": "Bouncer, cashier, delivery guy… Victor Wembanyama’s best blocks, one job at a time, with the video and the real numbers."
+    }
+  },
+  "doors": {
+    "title": "Explore the blocks",
+    "stats": "Season by season, his records and his race against the legends.",
+    "players": "Who got blocked, and who is still holding out.",
+    "court": "Every block at its spot on the court, with its video.",
+    "radar": "Who gets blocked next game? Set his minutes and see."
   },
   "site": {
     "loading": "Loading",
@@ -203,7 +223,8 @@
     "onWemby": "{name} on Wemby",
     "spurs": "Spurs: {wins} in {games}",
     "seeBlocks": "See every block on him",
-    "duelNote": "Regular season. Games both played in and the rival’s blocks on Wembanyama: 2023-24 to {s}. Wembanyama’s blocks on the rival: through {date}."
+    "duelNote": "Regular season. Games both played in and the rival’s blocks on Wembanyama: 2023-24 to {s}. Wembanyama’s blocks on the rival: through {date}.",
+    "untouchables": "Untouchables"
   },
   "unt": {
     "sub": "Of at least {all} players he has faced in his career, {n} have been blocked.",
