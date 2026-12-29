@@ -93,12 +93,12 @@ const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---- Réglages du jeu : tout ce qui change la difficulté est ici ---- */
 const TEMPS=.5,                       // une pulsation de la musique, en secondes ; chaque ballon arrive sur une pulsation
- FEN=.1,PARFAIT=.04,                // tolérance autour du bon moment, en secondes
+ FEN=.09,PARFAIT=.035,                // tolérance autour du bon moment, en secondes
  REPOS=.45,                           // après un geste dans le vide, le bras est indisponible
- ALLURE=[1.25,1,1.8],PLUS=.05,MOINS=.1, // allure de départ, mini, maxi ; gagnée par contre, perdue par erreur (accélère tout, musique comprise)
+ ALLURE=[1.45,1.1,1.9],PLUS=.06,MOINS=.08, // allure de départ, mini, maxi ; gagnée par contre, perdue par erreur (accélère tout, musique comprise)
  // garanties : même à l'allure maxi, chaque ballon reste arrêtable (vraies secondes entre parenthèses)
- SAUT_MIN=.5,VIT_MAX=170,               // saut (0,28 s), vitesse de course
- FEN_MIN=.08,                         // tolérance réelle minimale, en vraies secondes
+ SAUT_MIN=.5,VIT_MAX=170,               // saut (0,26 s), vitesse de course
+ FEN_MIN=.065,                         // tolérance réelle minimale, en vraies secondes
  MAIN=[160,150],CERCLE=[343,168];     // point de contre et panier
 // geste de Wemby : le bras monte au ballon, tient, redescend
 const BRAS={monte:.07,tient:.19,baisse:.26},GESTE=BRAS.monte+BRAS.tient+BRAS.baisse;
@@ -108,7 +108,7 @@ const ECART_MIN=Math.ceil((GESTE+2*Math.max(FEN,FEN_MIN*ALLURE[2]))/TEMPS*4)/4;
 const debut=[["dunk",5,.8,"essai"],["ami",4,.6,"ami1"],["dunk",4,.5],["tir",3,.55]];
 // sauts volontairement inégaux (de 0,5 à 0,8) : compter dans sa tête ne suffit pas
 const milieu=()=>melange([["dunk",4,.55,"",1],["ami",3,.55],["dunk",2,.8],["dunk",3,.5],["tir",3,.55],["ami",4,.55,"",1],["dunk",5,.52,"",2],["tir",4,.52,"",1]]);
-const fin=()=>melange([["dunk",2,.5],["ami",1.5,.5],["dunk",1.5,.5],["tir",2,.52],["dunk",4,.5,"",2],["ami",1.5,.5],["dunk",2,.8],["ami",4,.5,"",1]]);
+const fin=()=>melange([["dunk",2,.5],["ami",1.5,.5],["dunk",1.5,.5],["tir",3,.52,"",1],["dunk",4,.5,"",2],["ami",1.5,.5],["dunk",2,.8],["ami",4,.5,"",1]]);
 const melange=(a)=>{for(let i=a.length;i>1;){const j=floor(random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const PAIE={contre:12,parfait:5,colosse:20,entre:-8,ami:-15,vide:-1,taille:2.24};
 const DIT={ok:["Désolé, c’est complet.","Pas ce soir.","Soirée privée.","Vous n’êtes pas sur la liste.","Tenue incorrecte.","Revenez en juin."],top:["Refusé, et proprement.","Non. Merci. Au revoir.","La sortie est par là."],
