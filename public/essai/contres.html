@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Essai privé : trois actions, sur la vraie vidéo</title>
+<style>
+@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Oswald;src:url(oswald-latin-wght-normal.woff2);font-weight:200 700;font-display:swap}
+:root{color-scheme:dark;--bg:#07090c;--carte:#0d1115;--trait:#222a31;--encre:#eef3f5;--gris:#9aa7af;--sarcelle:#00a39b;--clair:#7ff5ee;--or:#c98500}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--encre);font:15px/1.5 Inter,system-ui,sans-serif;padding:24px 16px 48px}
+main{max-width:1240px;margin:auto;display:grid;gap:16px}
+h1{font:600 clamp(26px,4vw,40px)/1.1 Oswald,sans-serif;text-transform:uppercase}
+.match{color:var(--gris);margin-top:6px}
+.onglets{display:flex;gap:8px;overflow-x:auto;padding:3px}.onglets button{flex:none;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--trait);background:var(--carte)}.onglets button[aria-current]{border-color:var(--clair);color:var(--clair)}.onglets button:disabled{color:var(--gris);cursor:default}.onglets span{font-weight:400;font-size:12px}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.lecteur{aspect-ratio:16/9;background:#000}
+.lecteur iframe{width:100%;height:100%;border:0;display:block}
+.fait{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:22px;display:flex;flex-direction:column;justify-content:center;min-height:210px}
+.fait .nom{color:var(--clair);font-weight:600}
+.fait .val{font:600 clamp(52px,6vw,76px)/1.05 Oswald,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 2px;white-space:nowrap}
+.fait .val small{font-size:.42em;font-weight:500;margin-left:.2em}
+.fait .marge{color:var(--gris);font-size:13px}
+.fait .txt{margin-top:12px}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 15px Inter,sans-serif;color:inherit;cursor:pointer}
+.b{min-height:46px;padding:0 20px;border-radius:8px;border:1px solid var(--trait);background:var(--carte)}
+.b.p{background:#00b2a9;border-color:#00b2a9;color:#04201e}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--clair);outline-offset:2px}
+.etat{color:var(--gris);font-size:14px}
+.courbe{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:16px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline}
+.leg b{font:600 22px Oswald,sans-serif;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.6em}
+.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
+svg{display:block;width:100%;margin-top:8px;touch-action:pan-y;cursor:pointer}
+svg text{fill:var(--gris);font:12px Inter,sans-serif}
+svg .fort{fill:var(--encre);font-weight:600;font-size:13px}
+.faits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.faits button{text-align:left;background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.faits .q{font-size:13px;font-weight:500;color:var(--gris)}
+.faits .v{font:600 25px/1.15 Oswald,sans-serif;white-space:nowrap}
+.faits .m{font-size:12px;font-weight:400;color:var(--gris)}
+.faits .star{border-color:#4a3a12}.faits .on{border-color:var(--clair);background:#0c2526}
+.faits .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--trait);font-size:12px;color:var(--encre);margin-right:6px}
+.faits .on .n{background:var(--clair);color:#04201e}
+.faits .tu .v,.faits .tu .m{opacity:.12}.faits .v,.faits .m{transition:opacity .15s}
+.note,summary{color:var(--gris);font-size:13px}
+.note{max-width:75ch}
+table{border-collapse:collapse;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:4px 16px 4px 0;border-bottom:1px solid var(--trait);font-weight:400}
+@media(max-width:900px){.scene{grid-template-columns:minmax(0,1fr)}.fait{height:216px;padding:18px}.faits{grid-template-columns:repeat(2,minmax(0,1fr))}.b{flex:1 1 40%;padding:0 12px}.b.p{flex-basis:100%}.etat{flex-basis:100%}body{padding-top:16px}}
+</style>
+</head>
+<body>
+<main>
+<nav class="onglets" aria-label="Choisir un contre"><button data-c="giannis">Giannis</button><button data-c="dallas">Dallas, 3 contres</button><button disabled>DaQuan Jeffries <span>bientôt</span></button><button disabled>Holmgren, NBA Cup <span>bientôt</span></button></nav>
+<header><h1 id="titre"></h1><p class="match" id="match"></p></header>
+<div class="scene">
+  <div class="lecteur"><iframe id="yt" title="Vidéo du match, lecteur YouTube" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <section class="fait" id="fait" aria-live="off"><div class="nom"></div><div class="val"></div><div class="marge"></div><p class="txt"></p></section>
+</div>
+<div class="barre"><button class="b p" id="go">Lancer l’analyse</button><button class="b" id="lent">Ralenti seul</button><button class="b" id="reel">Vitesse réelle</button><span class="etat" id="etat" role="status">Une fois à vitesse réelle, puis au ralenti.</span></div>
+<section class="courbe" aria-label="Hauteur du ballon et des pieds de Wembanyama pendant l’action">
+  <div class="leg"><span><i style="background:var(--or)"></i>Ballon <b id="hb"></b></span><span><i style="background:var(--sarcelle)"></i>Pieds de Wembanyama <b id="hp"></b></span><span id="extra"></span></div>
+  <svg id="g" role="img"></svg>
+</section>
+<div class="faits" id="faits"></div>
+<p class="note">Mesures relevées image par image sur cette vidéo, puis calées sur les lignes du terrain. Positions à ± 15 cm, instants à ± 0,05 s. <span id="src"></span> La force du contre ne se mesure pas sur une vidéo : elle n’est pas affichée.</p>
+<details><summary>Voir les relevés</summary><table><thead><tr><th>Vidéo</th><th>Ballon</th><th>Pieds</th></tr></thead><tbody id="tab"></tbody></table></details>
+</main>
+<script>
+"use strict";
+const YT="https://www.youtube-nocookie.com",$=(i)=>document.getElementById(i);
+/* Un contre : t = secondes de la vidéo - d0. segs = passages mesurés, une courbe par passage. */
+const RECUL=[[.9,0],[1,.2],[1.2,.8],[1.4,1.5],[1.6,2.15],[1.8,2.95],[2,3.8],[2.2,4.55],[2.4,5.2],[2.6,5.5]],ECART=[[.4,4.95],[.6,3.77],[.8,2.79],[1,2.28],[1.2,1.93],[1.4,1.61],[1.6,1.25],[1.8,.98],[2,.87],[2.2,.85],[2.4,.89],[2.6,.84],[2.8,.65],[3,.49],[3.2,.43],[3.4,.49],[3.6,.64],[3.8,.85],[4,1.13],[4.2,1.55],[4.3,1.65]]; // Giannis : mètres défendus depuis t = 0,9 ; distance entre les deux joueurs
+const CONTRES={
+giannis:{video:"MOC89zOfk90",d0:357,titre:"Le contre sur Giannis",match:"Bucks 124, Spurs 121. 4e quart-temps, 27 secondes à jouer, le 4 janvier 2024.",
+ repos:["Distance défendue","5,5","m","± 30 cm","Face à Giannis lancé, Wembanyama recule sans se faire déborder, puis contre au-dessus du cercle."],
+ avant:["Giannis attaque","24","secondes","Au chrono de l’image","Il reçoit le ballon et part vers le cercle."],
+ segs:[[.4,4.3]],ballon:[[[0.4,0.78],[0.48,0.5],[0.56,0.12],[0.63,0.45],[0.72,0.8],[0.8,0.95],[0.9,0.97],[1,1.02],[1.08,0.98],[1.17,0.58],[1.25,0.12],[1.33,0.5],[1.42,0.85],[1.5,1.08],[1.6,1.18],[1.68,1],[1.76,0.55],[1.82,0.12],[1.89,0.52],[2,0.98],[2.1,1.1],[2.2,1.04],[2.3,0.98],[2.4,1.05],[2.5,1.52],[2.6,2.05],[2.65,2.24],[2.7,2.55],[2.75,2.74],[2.8,2.98],[2.85,3.1],[2.9,3.22],[2.95,3.28],[3,3.31],[3.03,3.32],[3.07,3.23],[3.11,3.13],[3.16,2.98],[3.2,2.84],[3.25,2.64],[3.3,2.42],[3.36,2.13],[3.42,1.79],[3.48,1.43],[3.55,0.95],[3.61,0.51],[3.659,0.12],[3.72,0.5],[3.79,0.85],[3.86,1.08],[4,1.2],[4.15,1.12],[4.3,1.05]]],pieds:[[[.4,0],[2.66,0],[2.7,.03],[2.75,.1],[2.8,.2],[2.85,.31],[2.9,.39],[2.95,.45],[3,.48],[3.05,.49],[3.1,.48],[3.15,.45],[3.2,.38],[3.25,.28],[3.3,.18],[3.35,.05],[3.38,0],[4.3,0]]],
+ axe:[[1,"5:58"],[2,"5:59"],[3,"6:00"],[4,"6:01"]],reperes:[[1,"Attaque","middle"],[2.69,"Appel","end"],[3.03,"Contre","start"],[3.66,"Ballon au sol","start",600]],
+ extra:t=>`Écart avec Giannis <b>${virg(lis(ECART,t),1)} m</b>`,src:"",
+ faits:[
+ {a:1.2,nom:"Vitesse de Giannis",v:"19",u:"km/h",m:"± 2 km/h",txt:"Sa pointe pendant l’attaque, balle en main."},
+ {a:1.75,star:1,nom:"Distance défendue",v:"5,5",u:"m",m:"± 30 cm",txt:"Wembanyama recule avec lui sans se faire déborder.",live:t=>t<2.6?virg(lis(RECUL,t),1):null},
+ {a:2.62,nom:"Temps de réaction",v:"0,1",u:"s",av:"moins de",m:"± 0,05 s",txt:"Giannis monte au dunk, Wembanyama décolle presque en même temps."},
+ {a:2.8,nom:"De l’appel au contre",v:"0,35",u:"s",m:"± 0,05 s",txt:"Le temps qu’il lui faut pour aller chercher le ballon.",live:t=>t<3.03?virg(t-2.69,2):null},
+ {a:3.03,nom:"Hauteur du contre",v:"3,30",u:"m",m:"± 15 cm",txt:"Main droite, 25 cm au-dessus du cercle."},
+ {a:3.4,nom:"Détente",v:"50",u:"cm",m:"± 15 cm",txt:"L’espace sous ses pieds au moment du contre."}]},
+dallas:{video:"niezTcwlzL8",d0:270,titre:"Trois contres en 13 secondes",match:"Spurs 56, Mavericks 48. 2e quart-temps, moins de quatre minutes avant la pause, le 4 novembre 2026.",
+ repos:["Une seule possession","3","contres","En 13 secondes de jeu","Flagg, Washington, puis Gafford : Dallas tire trois fois, Wembanyama contre trois fois."],
+ avant:["Première tentative","0","contre","Dallas attaque","Cooper Flagg part en course vers le cercle."],
+ segs:[[7.1,9.35],[17.9,20.45],[21.7,24.8]],ballon:[[[7.1,0.9],[7.2,1.1],[7.3,1.05],[7.45,1.35],[7.6,2.05],[7.8,2.58],[7.9,2.8],[7.95,2.87],[8.03,3.07],[8.1,3.26],[8.19,3.4],[8.3,3.66],[8.4,3.86],[8.52,3.96],[8.62,3.94],[8.72,3.81],[8.82,3.59],[8.92,3.27],[9.02,2.85],[9.12,2.34],[9.22,1.72],[9.35,0.9]],[[17.9,0.9],[18.2,0.45],[18.3,0.65],[18.5,0.45],[18.7,0.95],[18.85,1.15],[19.0,1.5],[19.2,2.05],[19.3,2.24],[19.35,2.36],[19.45,2.64],[19.5,2.86],[19.57,3.13],[19.64,3.32],[19.7,3.49],[19.8,3.81],[19.9,4.03],[20,4.15],[20.1,4.18],[20.2,4.1],[20.3,3.93],[20.45,3.45]],[[21.7,0.9],[21.8,1.07],[22.1,1.2],[22.4,0.95],[22.6,1.8],[22.75,2.64],[22.85,3.0],[22.95,3.18],[23,3.22],[23.05,3.2],[23.1,3.12],[23.2,2.9],[23.3,2.58],[23.4,2.17],[23.5,1.5],[23.62,0.13],[23.8,1.62],[23.9,2.03],[24,2.35],[24.1,2.57],[24.2,2.69],[24.3,2.71],[24.4,2.64],[24.5,2.46],[24.6,2.19],[24.7,1.8],[24.8,1.45]]],
+ pieds:[[[7.1,0],[7.9,0],[7.95,.06],[8.03,.2],[8.1,.33],[8.19,.42],[8.24,.45],[8.32,.46],[8.42,.34],[8.55,.1],[8.6,0],[9.35,0]],[[17.9,0],[19.47,0],[19.55,.18],[19.64,.36],[19.69,.42],[19.78,.46],[19.88,.38],[19.98,.2],[20.06,0],[20.45,0]],[[21.7,0],[22.82,0],[22.87,.05],[23,.1],[23.05,.1],[23.15,.04],[23.2,0],[24.8,0]]],
+ axe:[[8,"4:38"],[9,"4:39",600],[19,"4:49"],[20,"4:50",600],[22,"4:52",600],[23,"4:53"],[24,"4:54",600]],reperes:[[8.19,"Flagg","middle"],[19.64,"Washington","middle"],[23,"Gafford","middle"]],
+ extra:t=>`Contres <b>${t<8.19?0:t<19.64?1:t<23?2:3} sur 3</b>`,src:"Les secondes de jeu viennent de la feuille de match\u00a0(3:51, 3:44 et 3:38).",
+ faits:[
+ {a:8.19,nom:"1er contre, Flagg",v:"3,40",u:"m",m:"± 15 cm",txt:"Main droite. Le ballon sort, Dallas le garde."},
+ {a:19.64,nom:"2e contre, Washington",v:"3,30",u:"m",m:"± 15 cm",txt:"Encore la main droite. Dallas garde la possession."},
+ {a:20.1,nom:"Entre les deux premiers",v:"7",u:"s",av:"",m:"Feuille de match",txt:"Et Gafford tirera six secondes plus tard."},
+ {a:23,nom:"3e contre, Gafford",v:"3,20",u:"m",m:"± 15 cm",txt:"Cette fois de la main gauche."},
+ {a:23.45,nom:"Détente au 3e contre",v:"10",u:"cm",m:"± 15 cm",txt:"Presque sans sauter, contre environ 45 cm aux deux premiers."},
+ {a:24,nom:"Du 1er au 3e contre",v:"13",u:"s",av:"",m:"Feuille de match",star:1,txt:"Trois contres sur une seule possession, et le ballon est enfin aux Spurs."}]}};
+let C,FAITS,D0,i0=0;
+const virg=(x,n)=>x.toFixed(n).replace(".",","),hau=(h)=>h<1?Math.round(h*20)*5+" cm":virg(Math.round(h*20)/20,2)+" m";
+const lis=(P,t)=>{if(t<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(t<=P[i][0]){const[a,x]=P[i-1],[b,y]=P[i];return x+(y-x)*(t-a)/(b-a)}return P.at(-1)[1]};
+
+/* Lecteur : commandes et position par l'API IFrame de YouTube */
+const lect=$("yt");let der,pret=false,mode=null,vise=null,muet=false,coupe=false,demande=0;
+const dis=(m)=>lect.contentWindow&&lect.contentWindow.postMessage(JSON.stringify({...m,id:1,channel:"widget"}),YT),cmd=(f,...a)=>dis({event:"command",func:f,args:a});
+const charge=()=>{der={ct:D0,at:0,r:1,s:-1};pret=false;mode=vise=null;muet=coupe=false;lect.src=`${YT}/embed/${C.video}?${new URLSearchParams({start:String(Math.floor(D0+C.segs[0][0])),playsinline:"1",rel:"0",enablejsapi:"1",hl:"fr",origin:location.origin})}`};
+setInterval(()=>{if(!pret)dis({event:"listening"})},300);
+addEventListener("message",(e)=>{
+  if(e.origin!==YT||e.source!==lect.contentWindow)return;
+  let x;try{x=typeof e.data==="string"?JSON.parse(e.data):e.data}catch{return}
+  if(!pret){pret=true;for(const n of["onError","onStateChange"])cmd("addEventListener",n)}
+  if(x.event==="onError")return etat("YouTube refuse la lecture de cette vidéo ici.");
+  const i=x.info;if(!i||typeof i!=="object")return;
+  const n=performance.now();
+  if(i.playerState!=null)der={...der,ct:pos(),at:n,s:i.playerState};
+  if(i.playbackRate!=null)der={...der,ct:pos(),at:n,r:i.playbackRate};
+  if(i.muted!=null)muet=i.muted;
+  if(i.currentTime!=null)der={...der,ct:i.currentTime,at:n};
+});
+/* entre deux nouvelles du lecteur (environ 4 par seconde), la position est prolongée à la vitesse de lecture */
+function pos(){return der.ct+(der.s===1?Math.min(1,(performance.now()-der.at)/1000)*der.r:0)}
+const etat=(s)=>{$("etat").textContent=s};
+function son(c){if(c&&!muet){cmd("mute");coupe=true}else if(!c&&coupe){cmd("unMute");coupe=false}}
+function lance(m,r,t){mode=m;vise=D0+t;cmd("setPlaybackRate",r);son(r<1);cmd("seekTo",vise,true);cmd("playVideo");etat(r<1?"Ralenti, quatre fois moins vite, sans le son.":"Vitesse réelle.");demande=performance.now()}
+function libre(){mode=null;cmd("setPlaybackRate",1);son(false);etat("Vitesse réelle.")}
+const reel=(m)=>lance(m,1,C.segs[0][0]-.3),lent=(i)=>{i0=i;lance("lent",.25,C.segs[i][0]-.1)};
+$("go").onclick=()=>reel("puis");$("lent").onclick=()=>lent(0);$("reel").onclick=()=>reel("reel");
+const segDe=(t)=>{let k=0,d=1e9;C.segs.forEach(([a,b],i)=>{const e=Math.max(a-t,t-b,0);if(e<d){d=e;k=i}});return k},borne=(t)=>{const[a,b]=C.segs[segDe(t)];return Math.min(b,Math.max(a,t))};
+const aller=(t)=>{i0=segDe(t);lance("lent",.25,Math.max(C.segs[i0][0]-.1,t))};
+
+/* Courbe */
+let X,Y,T,L,H;
+function trace(){
+  const g=$("g");L=g.clientWidth;H=L<600?230:270;g.setAttribute("viewBox",`0 0 ${L} ${H}`);g.style.height=H+"px";
+  const mg=34,md=14,h=38,b=24,trou=L<600?10:26,n=C.segs.length,px=(L-mg-md-trou*(n-1)-8*n)/C.segs.reduce((s,[a,b])=>s+b-a,0),deb=[];let x=mg;
+  for(const[a,z]of C.segs){deb.push(x+4);x+=(z-a)*px+8+trou}
+  X=(t)=>{const i=segDe(t);return deb[i]+(borne(t)-C.segs[i][0])*px};
+  T=(x)=>{let i=0;deb.forEach((d,k)=>{if(x>=d-4-trou/2)i=k});return Math.min(C.segs[i][1],Math.max(C.segs[i][0],C.segs[i][0]+(x-deb[i])/px))};
+  Y=(m)=>H-b-m/(C.haut||(C.ballon.length>1?4.4:3.6))*(H-h-b);
+  const li=(P)=>P.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+  let s="";for(const m of[0,1,2,3]){s+=`<text x="${mg-8}" y="${Y(m)+4}" text-anchor="end">${m}${m===3?" m":""}</text>`;C.segs.forEach(([a,z])=>{s+=`<line x1="${X(a)-4}" x2="${X(z)+4}" y1="${Y(m)}" y2="${Y(m)}" stroke="#1b2228"/>`})}
+  for(const[t,n,l]of C.axe)if(L>=(l||0))s+=`<text x="${X(t)}" y="${H-5}" text-anchor="middle">${n}</text>`;
+  C.segs.forEach(([a,z],i)=>{s+=`<line x1="${X(a)-4}" x2="${X(z)+4}" y1="${Y(3.05)}" y2="${Y(3.05)}" stroke="#9aa7af" stroke-dasharray="5 5"/>`;if(i===n-1)s+=`<text x="${X(z)+4}" y="${Y(3.05)-7}" text-anchor="end">Cercle, 3,05 m</text>`});
+  for(const[t,n,a,l]of C.reperes)if(L>=(l||0))s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${h-8}" y2="${H-b}" stroke="#2c363e"/><text class="fort" x="${X(t)+(a==="end"?4:a==="start"?-4:0)}" y="${h-14}" text-anchor="${a}">${n}</text>`;
+  C.pieds.forEach((P)=>{s+=`<path d="${li(P)}" fill="none" stroke="var(--sarcelle)" stroke-width="2.5" stroke-linejoin="round"/>`});
+  C.ballon.forEach((P)=>{s+=`<path d="${li(P)}" fill="none" stroke="var(--or)" stroke-width="2.5" stroke-linejoin="round"/>`});
+  s+=`<line id="tete" y1="${h-8}" y2="${H-b}" stroke="#7ff5ee" stroke-width="2"/><circle id="pb" r="6" fill="var(--or)" stroke="#fff" stroke-width="2"/><circle id="pp" r="6" fill="var(--sarcelle)" stroke="#fff" stroke-width="2"/>`;
+  g.innerHTML=s;
+}
+let survol=null;const tDe=(e)=>{const r=$("g").getBoundingClientRect();return T(e.clientX-r.left)};
+$("g").addEventListener("pointermove",(e)=>{if(e.pointerType==="mouse")survol=tDe(e)});$("g").addEventListener("pointerleave",()=>{survol=null});$("g").addEventListener("click",(e)=>aller(tDe(e)));
+
+const min=(t)=>{const v=D0+t;return Math.floor(v/60)+":"+virg(v%60,2).padStart(5,"0")};
+function choisit(id){
+  C=CONTRES[id];FAITS=C.faits;D0=C.d0;survol=null;vu="";voile=9;
+  $("titre").textContent=C.titre;$("match").textContent=C.match;$("src").textContent=C.src;etat("Une fois à vitesse réelle, puis au ralenti.");
+  document.querySelectorAll(".onglets [data-c]").forEach((b)=>b.dataset.c===id?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"));
+  $("faits").innerHTML=FAITS.map((f,i)=>`<button data-i="${i}"${f.star?' class="star"':""}><span class="q"><span class="n">${i+1}</span>${f.nom}</span><span class="v">${f.av??"env."} ${f.v} ${f.u}</span><span class="m">${f.m}</span></button>`).join("");
+  $("tab").innerHTML=C.ballon.map((P,i)=>P.map(([t,h])=>`<tr><td>${min(t)}</td><td>${virg(h,2)} m</td><td>${virg(lis(C.pieds[i],t),2)} m</td></tr>`).join("")).join("");
+  $("g").setAttribute("aria-label","Hauteur du ballon et des pieds de Wembanyama. "+FAITS.map((f)=>`${f.nom} : ${f.v} ${f.u}`).join(", ")+".");
+  charge();trace();
+}
+$("faits").onclick=(e)=>{const b=e.target.closest("button");if(b)aller(FAITS[b.dataset.i].a-.1)};
+document.querySelector(".onglets").onclick=(e)=>{const b=e.target.closest("[data-c]");if(b){history.replaceState(null,"","#"+b.dataset.c);choisit(b.dataset.c)}};
+const[nom,val,marge,txt]=$("fait").children;let vu="",voile=9;
+const ecris=(e,s)=>{if(e.innerHTML!==s)e.innerHTML=s};
+function image(){
+  const v=pos(),t=v-D0,n=performance.now();
+  if(vise!=null&&Math.abs(v-vise)<.6)vise=null;
+  if(vise!=null&&n-demande>5000&&der.s!==1)etat("Si rien ne démarre, touchez d’abord le bouton de lecture de la vidéo.");
+  const deb=C.segs[0][0],fin=C.segs.at(-1)[1];
+  if(mode&&vise==null&&der.s===1){
+    if(t<deb-1||t>fin+2)libre();
+    else if(mode==="lent"){if(t>C.segs[i0][1]+.1){if(i0<C.segs.length-1)lent(i0+1);else libre()}}
+    else if(t>fin+.1){if(mode==="puis")lent(0);else libre()}
+  }
+  const c=survol??t,dans=c>=deb&&c<=fin+.2,tt=borne(c),si=segDe(c);
+  let k=-1;if(dans)FAITS.forEach((f,i)=>{if(c>=f.a)k=i});
+  const f=FAITS[k];
+  if(f){
+    const q=f.live&&f.live(c);
+    ecris(nom,f.nom);ecris(val,(q?"":`<small style="margin:0 .25em 0 0">${f.av??"env."}</small>`)+(q||f.v)+`<small>${f.u}</small>`);ecris(marge,f.m);ecris(txt,f.txt);
+  }else{const[a,b,u,m,x]=dans&&(mode||survol!=null)?C.avant:C.repos;ecris(nom,a);ecris(val,`${b}<small>${u}</small>`);ecris(marge,m);ecris(txt,x)}
+  if(vu!==k){vu=k;[...$("faits").children].forEach((b,i)=>b.classList.toggle("on",i===k))}
+  const cache=mode&&dans?k:9;if(cache!==voile){voile=cache;[...$("faits").children].forEach((b,i)=>b.classList.toggle("tu",i>cache))}
+  const hb=lis(C.ballon[si],tt),hp=lis(C.pieds[si],tt),x=X(tt);
+  ecris($("extra"),C.extra(tt));
+  ecris($("hb"),hau(hb));ecris($("hp"),hau(hp));
+  $("tete").setAttribute("x1",x);$("tete").setAttribute("x2",x);
+  $("pb").setAttribute("cx",x);$("pb").setAttribute("cy",Y(hb));$("pp").setAttribute("cx",x);$("pp").setAttribute("cy",Y(hp));
+  requestAnimationFrame(image);
+}
+new ResizeObserver(()=>{if($("g").clientWidth!==L)trace()}).observe($("g"));choisit(CONTRES[location.hash.slice(1)]?location.hash.slice(1):"giannis");requestAnimationFrame(image);
+</script>
+</body>
+</html>
