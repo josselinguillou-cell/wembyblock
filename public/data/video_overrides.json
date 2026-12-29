@@ -562,9 +562,9 @@
     ]
   },
   "2026-01-13-OKC": {
-    "sources": { "fr": null, "en": "96bocWTm5eU", "es": null, "pt": null, "zh": null, "ja": "EZOgJsXtHSw" },
+    "sources": { "fr": null, "en": "7FKqcQnClOM", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
-      { "id": "0022500568-214", "quarter": 2, "clock": "9:02", "victimName": "Chet Holmgren", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
+      { "id": "0022500568-214", "quarter": 2, "clock": "9:02", "victimName": "Chet Holmgren", "defaultStartTime": null, "startTimes": { "fr": null, "en": 195, "es": null, "pt": null, "zh": null, "ja": null } }
     ]
   },
   "2026-01-10-BOS": {
