@@ -1158,10 +1158,10 @@
     ]
   },
   "2024-04-12-DEN": {
-    "sources": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": null, "en": "lBKZbz-YH2A", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
-      { "id": "0022301180-195", "quarter": 2, "clock": "9:01", "victimName": "Reggie Jackson", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
-      { "id": "0022301180-610", "quarter": 4, "clock": "1:58", "victimName": "Nikola Jokić", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
+      { "id": "0022301180-195", "quarter": 2, "clock": "9:01", "victimName": "Reggie Jackson", "defaultStartTime": null, "startTimes": { "fr": null, "en": 160, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "0022301180-610", "quarter": 4, "clock": "1:58", "victimName": "Nikola Jokić", "defaultStartTime": null, "startTimes": { "fr": null, "en": 530, "es": null, "pt": null, "zh": null, "ja": null } }
     ]
   },
   "2024-04-09-MEM": {
