@@ -14,7 +14,7 @@ body{background:var(--bg);color:var(--encre);font:15px/1.5 Inter,system-ui,sans-
 main{max-width:1240px;margin:auto;display:grid;gap:16px}
 h1{font:600 clamp(26px,4vw,40px)/1.1 Oswald,sans-serif;text-transform:uppercase}
 .match{color:var(--gris);margin-top:6px}
-.onglets{display:flex;gap:8px;overflow-x:auto;padding:3px}.onglets button{flex:none;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--trait);background:var(--carte)}.onglets button[aria-current]{border-color:var(--clair);color:var(--clair)}.onglets button:disabled{color:var(--gris);cursor:default}.onglets span{font-weight:400;font-size:12px}
+.onglets{display:flex;gap:8px;overflow-x:auto;padding:3px}.onglets button{flex:none;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--trait);background:var(--carte)}.onglets button[aria-current]{border-color:var(--clair);color:var(--clair)}body:not(.attente) #note{display:none}.attente .courbe,.attente details,.attente .mesure{display:none}.attente .faits{grid-template-columns:repeat(4,minmax(0,1fr))}.attente .faits button{cursor:default}
 .scene{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
 .lecteur{aspect-ratio:16/9;background:#000}
 .lecteur iframe{width:100%;height:100%;border:0;display:block}
@@ -50,24 +50,24 @@ svg .fort{fill:var(--encre);font-weight:600;font-size:13px}
 .note{max-width:75ch}
 table{border-collapse:collapse;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
 td,th{text-align:right;padding:4px 16px 4px 0;border-bottom:1px solid var(--trait);font-weight:400}
-@media(max-width:900px){.scene{grid-template-columns:minmax(0,1fr)}.fait{height:216px;padding:18px}.faits{grid-template-columns:repeat(2,minmax(0,1fr))}.b{flex:1 1 40%;padding:0 12px}.b.p{flex-basis:100%}.etat{flex-basis:100%}body{padding-top:16px}}
+@media(max-width:900px){.scene{grid-template-columns:minmax(0,1fr)}.fait{height:216px;padding:18px}.faits,.attente .faits{grid-template-columns:repeat(2,minmax(0,1fr))}.b{flex:1 1 40%;padding:0 12px}.b.p{flex-basis:100%}.etat{flex-basis:100%}body{padding-top:16px}}
 </style>
 </head>
 <body>
 <main>
-<nav class="onglets" aria-label="Choisir un contre"><button data-c="giannis">Giannis</button><button data-c="dallas">Dallas, 3 contres</button><button disabled>DaQuan Jeffries <span>bientôt</span></button><button disabled>Holmgren, NBA Cup <span>bientôt</span></button></nav>
+<nav class="onglets" aria-label="Choisir un contre"><button data-c="giannis">Giannis</button><button data-c="dallas">Dallas, 3 contres</button><button data-c="holmgren">Holmgren</button><button data-c="simons">Simons</button><button data-c="ggjackson">GG Jackson</button><button data-c="suggs">Suggs</button><button data-c="jeffries">Jeffries</button></nav>
 <header><h1 id="titre"></h1><p class="match" id="match"></p></header>
 <div class="scene">
   <div class="lecteur"><iframe id="yt" title="Vidéo du match, lecteur YouTube" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <section class="fait" id="fait" aria-live="off"><div class="nom"></div><div class="val"></div><div class="marge"></div><p class="txt"></p></section>
 </div>
-<div class="barre"><button class="b p" id="go">Lancer l’analyse</button><button class="b" id="lent">Ralenti seul</button><button class="b" id="reel">Vitesse réelle</button><span class="etat" id="etat" role="status">Une fois à vitesse réelle, puis au ralenti.</span></div>
+<div class="barre"><button class="b p mesure" id="go">Lancer l’analyse</button><button class="b mesure" id="lent">Ralenti seul</button><button class="b mesure" id="reel">Vitesse réelle</button><button class="b" id="note">Relever la seconde</button><span class="etat" id="etat" role="status">Une fois à vitesse réelle, puis au ralenti.</span></div>
 <section class="courbe" aria-label="Hauteur du ballon et des pieds de Wembanyama pendant l’action">
   <div class="leg"><span><i style="background:var(--or)"></i>Ballon <b id="hb"></b></span><span><i style="background:var(--sarcelle)"></i>Pieds de Wembanyama <b id="hp"></b></span><span id="extra"></span></div>
   <svg id="g" role="img"></svg>
 </section>
 <div class="faits" id="faits"></div>
-<p class="note">Mesures relevées image par image sur cette vidéo, puis calées sur les lignes du terrain. Positions à ± 15 cm, instants à ± 0,05 s. <span id="src"></span> La force du contre ne se mesure pas sur une vidéo : elle n’est pas affichée.</p>
+<p class="note" id="mesures">Mesures relevées image par image sur cette vidéo, puis calées sur les lignes du terrain. Positions à ± 15 cm, instants à ± 0,05 s. <span id="src"></span> La force du contre ne se mesure pas sur une vidéo : elle n’est pas affichée.</p>
 <details><summary>Voir les relevés</summary><table><thead><tr><th>Vidéo</th><th>Ballon</th><th>Pieds</th></tr></thead><tbody id="tab"></tbody></table></details>
 </main>
 <script>
@@ -102,7 +102,23 @@ dallas:{video:"niezTcwlzL8",d0:270,titre:"Trois contres en 13 secondes",match:"S
  {a:20.1,nom:"Entre les deux premiers",v:"7",u:"s",av:"",m:"Feuille de match",txt:"Et Gafford tirera six secondes plus tard."},
  {a:23,nom:"3e contre, Gafford",v:"3,20",u:"m",m:"± 15 cm",txt:"Cette fois de la main gauche."},
  {a:23.45,nom:"Détente au 3e contre",v:"10",u:"cm",m:"± 15 cm",txt:"Presque sans sauter, contre environ 45 cm aux deux premiers."},
- {a:24,nom:"Du 1er au 3e contre",v:"13",u:"s",av:"",m:"Feuille de match",star:1,txt:"Trois contres sur une seule possession, et le ballon est enfin aux Spurs."}]}};
+ {a:24,nom:"Du 1er au 3e contre",v:"13",u:"s",av:"",m:"Feuille de match",star:1,txt:"Trois contres sur une seule possession, et le ballon est enfin aux Spurs."}]},
+/* Contres sans relevé à l'image : seulement le contexte et la feuille de match officielle. */
+holmgren:{video:"YYFxbC3T6iI",d0:0,titre:"Le contre sur Chet Holmgren",match:"Spurs 78, Thunder 77. Demi-finale de NBA Cup, 4e quart-temps, 11:21 à jouer, le 13 décembre 2025.",
+ repos:["Possession étouffée","8","secondes","Feuille de match","Oklahoma City garde le ballon, mais n’arrive plus à tirer à temps."],
+ faits:[{nom:"Avance des Spurs",v:"1",u:"point",m:"Au moment du contre"},{nom:"Du contre aux 24 secondes",v:"8",u:"s",m:"Oklahoma City perd le ballon",star:1},{nom:"Du contre à son panier",v:"24",u:"s",m:"80-77 pour les Spurs"},{nom:"Série stoppée",v:"16",u:"victoires",m:"Spurs vainqueurs 111-109"}]},
+simons:{video:"jPfxcAaA-oM",d0:0,titre:"Le contre sur Anfernee Simons",match:"Trail Blazers 9, Spurs 7. 1er quart-temps, 8:53 à jouer, le 26 janvier 2024.",
+ repos:["Il se rattrape","6","secondes","Feuille de match","Wembanyama perd le ballon, revient de derrière et contre Simons."],
+ faits:[{nom:"De l’erreur au contre",v:"6",u:"s",m:"8:59, puis 8:53",star:1},{nom:"Du contre au panier",v:"7",u:"s",m:"3 points de Tre Jones"},{nom:"Les Spurs passent devant",v:"10-9",u:"",m:"À 8:46"},{nom:"Résultat",v:"116-100",u:"",m:"23 points, 12 rebonds"}]},
+ggjackson:{video:"751Ze20Ud8w",d0:0,titre:"Le contre sur GG Jackson",match:"Grizzlies 68, Spurs 66. 3e quart-temps, 0:54 à jouer, le 22 mars 2024.",
+ repos:["Du contre au dunk","6","secondes","Feuille de match","Il contre, prend le rebond, lance Vassell et conclut lui-même en alley-oop."],
+ faits:[{nom:"Du contre au rebond",v:"3",u:"s",m:"0:54, puis 0:51"},{nom:"Du contre au dunk",v:"6",u:"s",m:"0:54, puis 0:48",star:1},{nom:"Égalisation",v:"68-68",u:"",m:"Passe de Vassell"},{nom:"Résultat",v:"97-99",u:"",m:"Défaite, malgré 31 points"}]},
+suggs:{video:"fyFk8n6jfSo",d0:0,titre:"Le contre sur Jalen Suggs",match:"Spurs 70, Magic 63. 3e quart-temps, 8:21 à jouer, le 1er février 2026.",
+ repos:["Des deux côtés du terrain","8","secondes","Feuille de match","Un alley-oop de Wembanyama, puis un contre de l’autre côté."],
+ faits:[{nom:"Alley-oop",v:"8:29",u:"",m:"Passe de De’Aaron Fox"},{nom:"Du dunk au contre",v:"8",u:"s",m:"8:29, puis 8:21",star:1},{nom:"Contres du match",v:"5",u:"",m:"Dont deux sur Suggs"},{nom:"Résultat",v:"112-103",u:"",m:"Victoire des Spurs"}]},
+jeffries:{video:"U8JaKm47DkI",d0:0,titre:"Le contre sur DaQuan Jeffries",match:"Hornets 67, Spurs 57. 3e quart-temps, 9:54 à jouer, le 7 février 2025.",
+ repos:["Sans sauter","0","cm","Selon Sports Illustrated","Wembanyama lève simplement le bras, un pied planté au sol."],
+ faits:[{nom:"Détente",v:"0",u:"cm",m:"Selon Sports Illustrated",star:1},{nom:"Rebond",v:"9:54",u:"",m:"Pour lui, à la même seconde"},{nom:"Du contre au panier",v:"10",u:"s",m:"Harrison Barnes, 59-67"},{nom:"Contres du match",v:"5",u:"",m:"Défaite 117-116"}]}};
 let C,FAITS,D0,i0=0;
 const virg=(x,n)=>x.toFixed(n).replace(".",","),hau=(h)=>h<1?Math.round(h*20)*5+" cm":virg(Math.round(h*20)/20,2)+" m";
 const lis=(P,t)=>{if(t<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(t<=P[i][0]){const[a,x]=P[i-1],[b,y]=P[i];return x+(y-x)*(t-a)/(b-a)}return P.at(-1)[1]};
@@ -110,7 +126,7 @@ const lis=(P,t)=>{if(t<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(t<=
 /* Lecteur : commandes et position par l'API IFrame de YouTube */
 const lect=$("yt");let der,pret=false,mode=null,vise=null,muet=false,coupe=false,demande=0;
 const dis=(m)=>lect.contentWindow&&lect.contentWindow.postMessage(JSON.stringify({...m,id:1,channel:"widget"}),YT),cmd=(f,...a)=>dis({event:"command",func:f,args:a});
-const charge=()=>{der={ct:D0,at:0,r:1,s:-1};pret=false;mode=vise=null;muet=coupe=false;lect.src=`${YT}/embed/${C.video}?${new URLSearchParams({start:String(Math.floor(D0+C.segs[0][0])),playsinline:"1",rel:"0",enablejsapi:"1",hl:"fr",origin:location.origin})}`};
+const charge=()=>{der={ct:D0,at:0,r:1,s:-1};pret=false;mode=vise=null;muet=coupe=false;lect.src=`${YT}/embed/${C.video}?${new URLSearchParams({start:String(C.segs?Math.floor(D0+C.segs[0][0]):0),playsinline:"1",rel:"0",enablejsapi:"1",hl:"fr",origin:location.origin})}`};
 setInterval(()=>{if(!pret)dis({event:"listening"})},300);
 addEventListener("message",(e)=>{
   if(e.origin!==YT||e.source!==lect.contentWindow)return;
@@ -160,18 +176,22 @@ $("g").addEventListener("pointermove",(e)=>{if(e.pointerType==="mouse")survol=tD
 const min=(t)=>{const v=D0+t;return Math.floor(v/60)+":"+virg(v%60,2).padStart(5,"0")};
 function choisit(id){
   C=CONTRES[id];FAITS=C.faits;D0=C.d0;survol=null;vu="";voile=9;
-  $("titre").textContent=C.titre;$("match").textContent=C.match;$("src").textContent=C.src;etat("Une fois à vitesse réelle, puis au ralenti.");
+  $("titre").textContent=C.titre;$("match").textContent=C.match;document.body.classList.toggle("attente",!C.segs);
+  $("mesures").hidden=!C.segs;etat(C.segs?"Une fois à vitesse réelle, puis au ralenti.":"Mesures à l’image à venir. Mettez en pause sur le contre, puis touchez « Relever la seconde ».");if(C.src!=null)$("src").textContent=C.src;
   document.querySelectorAll(".onglets [data-c]").forEach((b)=>b.dataset.c===id?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"));
-  $("faits").innerHTML=FAITS.map((f,i)=>`<button data-i="${i}"${f.star?' class="star"':""}><span class="q"><span class="n">${i+1}</span>${f.nom}</span><span class="v">${f.av??"env."} ${f.v} ${f.u}</span><span class="m">${f.m}</span></button>`).join("");
-  $("tab").innerHTML=C.ballon.map((P,i)=>P.map(([t,h])=>`<tr><td>${min(t)}</td><td>${virg(h,2)} m</td><td>${virg(lis(C.pieds[i],t),2)} m</td></tr>`).join("")).join("");
+  $("faits").innerHTML=FAITS.map((f,i)=>`<button data-i="${i}"${f.star?' class="star"':""}><span class="q"><span class="n">${i+1}</span>${f.nom}</span><span class="v">${f.av??(C.segs?"env.":"")} ${f.v} ${f.u}</span><span class="m">${f.m}</span></button>`).join("");
+  if(C.segs){$("tab").innerHTML=C.ballon.map((P,i)=>P.map(([t,h])=>`<tr><td>${min(t)}</td><td>${virg(h,2)} m</td><td>${virg(lis(C.pieds[i],t),2)} m</td></tr>`).join("")).join("");
   $("g").setAttribute("aria-label","Hauteur du ballon et des pieds de Wembanyama. "+FAITS.map((f)=>`${f.nom} : ${f.v} ${f.u}`).join(", ")+".");
-  charge();trace();
+  L=0;trace()}
+  charge();
 }
-$("faits").onclick=(e)=>{const b=e.target.closest("button");if(b)aller(FAITS[b.dataset.i].a-.1)};
+$("note").onclick=()=>{const v=pos();etat(`Seconde relevée : ${Math.floor(v/60)}:${virg(v%60,1).padStart(4,"0")}. Envoyez-moi ce repère.`)};
+$("faits").onclick=(e)=>{const b=e.target.closest("button");if(b&&C.segs)aller(FAITS[b.dataset.i].a-.1)};
 document.querySelector(".onglets").onclick=(e)=>{const b=e.target.closest("[data-c]");if(b){history.replaceState(null,"","#"+b.dataset.c);choisit(b.dataset.c)}};
 const[nom,val,marge,txt]=$("fait").children;let vu="",voile=9;
 const ecris=(e,s)=>{if(e.innerHTML!==s)e.innerHTML=s};
 function image(){
+  if(!C.segs){const[a,b,u,m,x]=C.repos;ecris(nom,a);ecris(val,`${b}<small>${u}</small>`);ecris(marge,m);ecris(txt,x);return requestAnimationFrame(image)}
   const v=pos(),t=v-D0,n=performance.now();
   if(vise!=null&&Math.abs(v-vise)<.6)vise=null;
   if(vise!=null&&n-demande>5000&&der.s!==1)etat("Si rien ne démarre, touchez d’abord le bouton de lecture de la vidéo.");
@@ -197,7 +217,7 @@ function image(){
   $("pb").setAttribute("cx",x);$("pb").setAttribute("cy",Y(hb));$("pp").setAttribute("cx",x);$("pp").setAttribute("cy",Y(hp));
   requestAnimationFrame(image);
 }
-new ResizeObserver(()=>{if($("g").clientWidth!==L)trace()}).observe($("g"));choisit(CONTRES[location.hash.slice(1)]?location.hash.slice(1):"giannis");requestAnimationFrame(image);
+new ResizeObserver(()=>{if(C?.segs&&$("g").clientWidth&&$("g").clientWidth!==L)trace()}).observe($("g"));choisit(CONTRES[location.hash.slice(1)]?location.hash.slice(1):"giannis");requestAnimationFrame(image);
 </script>
 </body>
 </html>
