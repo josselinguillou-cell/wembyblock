@@ -71,6 +71,7 @@ dd{text-align:right;font-weight:600;margin:0}
  <h1>Le Videur</h1>
  <p>Touchez l’écran quand le ballon arrive à la hauteur de la main de Wemby.</p>
  <div class="regles"><div class="c"><svg viewBox="0 0 90 100" id="r1" aria-hidden="true"></svg>Maillot de couleur&nbsp;: contrez.</div><div class="l"><svg viewBox="0 0 90 100" id="r2" aria-hidden="true"></svg>Maillot noir&nbsp;: laissez passer.</div></div>
+ <p>Certains clients font semblant de sauter.</p>
  <button class="p" id="go">Prendre le service</button>
 </div></div>
 <div class="ecran" id="fin" hidden><div class="carte fiche">
@@ -92,13 +93,13 @@ const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---- Réglages du jeu : tout ce qui change la difficulté est ici ---- */
 const TEMPS=.5,                       // une pulsation de la musique, en secondes ; chaque ballon arrive sur une pulsation
- FEN=.17,PARFAIT=.06,                 // tolérance autour du bon moment, en secondes
+ FEN=.11,PARFAIT=.035,                // tolérance autour du bon moment, en secondes
  REPOS=.65,                           // après un geste dans le vide, le bras est indisponible
  MAIN=[160,150],CERCLE=[343,168];     // point de contre et panier
-// genre, pulsations depuis le client précédent, durée du saut
-const debut=[["dunk",6,.85,"essai"],["dunk",5,.7],["ami",5,.7,"ami1"],["tir",5,.65],["dunk",4,.6]];
-const milieu=()=>melange([["feinte",5,.55],["ami",4,.6],["dunk",3,.52],["tir",3,.55]]);
-const fin=()=>melange([["feinte",5,.5],["ami",3,.5],["dunk",2,.46],["dunk",3,.44],["ami",2,.46]]);
+// genre, pulsations depuis le client précédent, durée du saut, rôle, nombre de feintes ; « ami » + feintes = coéquipier qui hésite
+const debut=[["dunk",5,.8,"essai"],["ami",4,.6,"ami1"],["dunk",4,.5],["tir",3,.5]];
+const milieu=()=>melange([["dunk",4,.44,"",1],["ami",3,.44],["dunk",2,.42],["dunk",3,.38],["tir",3,.42],["ami",4,.44,"",1],["dunk",5,.4,"",2]]);
+const fin=()=>melange([["dunk",2,.36],["ami",1,.36],["dunk",1,.34],["tir",2,.38],["dunk",4,.34,"",2],["ami",2,.34],["dunk",2,.31],["ami",4,.35,"",1],["dunk",1,.34]]);
 const melange=(a)=>{for(let i=a.length;i>1;){const j=floor(random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const PAIE={contre:12,parfait:5,colosse:20,entre:-8,ami:-15,vide:-1,taille:2.24};
 const DIT={ok:["Désolé, c’est complet.","Pas ce soir.","Soirée privée.","Vous n’êtes pas sur la liste.","Tenue incorrecte.","Revenez en juin."],top:["Refusé, et proprement.","Non. Merci. Au revoir.","La sortie est par là."],
@@ -131,7 +132,7 @@ function pose(v,t){ // position du client et de son ballon à l'instant t (avant
   const ba=[x+40,mel(425,mel(SOL-20,430,b),q)];
   return{h,i:.2,b:ba,m1:[ba[0]-6,min(ba[1]-14,448)],m2:[x-24-sin(ph)*16,h[1]-24],p1:[x+sin(ph)*36,SOL-max(0,cos(ph))*30],p2:[x-sin(ph)*36,SOL-max(0,-cos(ph))*30]}}
  const x=pasX;
- if(t<D+v.feinte){const n=v.gros?2:1,k=abs(sin((t-D)/v.feinte*PI*n)),h=[x+k*4,455-k*17],b=[x+mel(36,42,k),mel(425,318,k)];
+ if(t<D+v.feinte){const n=v.nf,k=abs(sin((t-D)/v.feinte*PI*n)),h=[x+k*4,455-k*17],b=[x+mel(36,42,k),mel(425,318,k)];
   return{h,i:.12,b,m1:[b[0]-4,b[1]+14],m2:[b[0]-16,b[1]+8],p1:[x+20,SOL],p2:[x-20,SOL]}}
  const s=(t-D-v.feinte)/v.saut,dep=[x+36,425];
  const u=min(1,s),e=1-(1-u)**1.7,a=max(0,t-v.tc)/.4;
@@ -186,16 +187,17 @@ $("son").onclick=()=>{son=!son;majSon();try{localStorage.videurSon=son?"1":"0"}c
 let V=[],t=0,etat="attente",gel=0,secousse=0,pulse=-1,bulle=null,fx=[],res,ecarts,der=performance.now(),vue=[0,-60,400,660],affiche=null,filet=0;
 const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}};
 function commence(){
- const suite=[...debut,...milieu(),...fin(),["feinte",7,.6,"colosse"]];let q=0;
- V=suite.map(([genre,ecart,saut,role],i)=>{q+=ecart;const ami=genre==="ami",gros=role==="colosse",vit=gros?95:min(200,150+i*7),feinte=genre==="feinte"?(gros?1.3:.65):0,tc=q*TEMPS;
+ const suite=[...debut,...milieu(),...fin(),["dunk",7,.4,"colosse",3]];let q=0;
+ V=suite.map(([genre,ecart,saut,role,nf=0],i)=>{q+=ecart;const ami=genre==="ami",gros=role==="colosse",vit=gros?95:min(240,150+i*9),feinte=nf*(.42+random()*.2),tc=q*TEMPS;
   const x0=min(-70,vue[0]-70);
-  return{genre,ami,gros,role,saut,feinte,tc,vit,t0:tc-saut-feinte-((genre==="tir"?18:45)-x0)/vit,mail:ami?"#20262b":gros?"#c81f45":MAILLOTS[i%MAILLOTS.length],num:gros?99:floor(random()*54)+1,peau:hasard(PEAUX),ch:floor(random()*4),cc:hasard(["#221611","#5b3218","#e0a83c","#221611"])}});
+  return{genre,ami,gros,role,saut,feinte,nf,tc,vit,t0:tc-saut-feinte-((genre==="tir"?18:45)-x0)/vit,mail:ami?"#20262b":gros?"#c81f45":MAILLOTS[i%MAILLOTS.length],num:gros?99:floor(random()*54)+1,peau:hasard(PEAUX),ch:floor(random()*4),cc:hasard(["#221611","#5b3218","#e0a83c","#221611"])}});
  res={ok:0,top:0,non:0,oups:0,vide:0,colosse:0};ecarts=[];t=min(0,V[0].t0+.2);pulse=floor(t/TEMPS);bras.t=-99;bulle=null;fx=[];affiche=null;gel=0;etat="jeu";mine("droit");
  $("nb").textContent=0;$("pts").innerHTML=V.map(()=>"<i></i>").join("");$("debut").hidden=$("fin").hidden=true;der=performance.now();
 }
 const point=(v,c)=>{$("pts").children[V.indexOf(v)].className=c};
 function touche(){
- if(etat!=="jeu"||gel>0||t-bras.t<(bras.rate?REPOS:.2))return;
+ const arret=V[0]?.role==="essai"&&!V[0].fini&&t>=V[0].tc;
+ if(etat!=="jeu"||gel>0||(!arret&&t-bras.t<(bras.rate?REPOS:.2)))return;
  let v=null;for(const c of V)if(!c.fini&&abs(t-c.tc)<=FEN&&(!v||abs(t-c.tc)<abs(t-v.tc)))v=c;
  bras.t=t;bras.rate=!v;bras.vers=MAIN;bruit(900,.09,.12);
  if(!v){res.vide++;if(!bulle)dire("vide",.7);return}
@@ -244,7 +246,7 @@ function termine(){
 function dessine(){
  wemby(t);
  $("gens").innerHTML=V.map((v)=>t<v.tc+2.2?client(v,t):"").join("");
- const e=V.find((v)=>(v.role==="essai"||V.indexOf(v)===1)&&!v.fini&&t>v.tc-v.saut-.6);
+ const e=V.find((v)=>v.role==="essai"&&!v.fini&&t>v.tc-v.saut-.6);
  $("guide").innerHTML=e?`<circle cx="${MAIN[0]}" cy="${MAIN[1]}" r="27" fill="#ffffff55" stroke="#fff" stroke-width="4"/><circle cx="${MAIN[0]}" cy="${MAIN[1]}" r="${r1(27+max(0,e.tc-t)*90)}" fill="none" stroke="#fff" stroke-width="4"/>`:"";
  let s="";fx=fx.filter((f)=>t-f.t<.75);
  for(const f of fx){const z=t-f.t,k=bor(z/.12),o=1-bor((z-.5)/.25);
