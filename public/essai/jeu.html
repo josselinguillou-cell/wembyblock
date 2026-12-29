@@ -97,9 +97,13 @@ const TEMPS=.5,                       // une pulsation de la musique, en seconde
  REPOS=.45,                           // après un geste dans le vide, le bras est indisponible
  ALLURE=[1.25,1,1.8],PLUS=.05,MOINS=.1, // allure de départ, mini, maxi ; gagnée par contre, perdue par erreur (accélère tout, musique comprise)
  // garanties : même à l'allure maxi, chaque ballon reste arrêtable (vraies secondes entre parenthèses)
- SAUT_MIN=.5,ECART_MIN=1.5,VIT_MAX=170, // saut (0,28 s), pulsations entre deux ballons (0,42 s), vitesse de course
+ SAUT_MIN=.5,VIT_MAX=170,               // saut (0,28 s), vitesse de course
  FEN_MIN=.08,                         // tolérance réelle minimale, en vraies secondes
  MAIN=[160,150],CERCLE=[343,168];     // point de contre et panier
+// geste de Wemby : le bras monte au ballon, tient, redescend
+const BRAS={monte:.07,tient:.19,baisse:.26},GESTE=BRAS.monte+BRAS.tient+BRAS.baisse;
+// écart minimum entre deux ballons = geste complet + premier contre au plus tard + suivant au plus tôt, arrondi au quart de pulsation supérieur
+const ECART_MIN=Math.ceil((GESTE+2*Math.max(FEN,FEN_MIN*ALLURE[2]))/TEMPS*4)/4;
 // genre, pulsations depuis le client précédent, durée du saut, rôle, nombre de feintes ; « ami » + feintes = coéquipier qui hésite
 const debut=[["dunk",5,.8,"essai"],["ami",4,.6,"ami1"],["dunk",4,.5],["tir",3,.55]];
 // sauts volontairement inégaux (de 0,5 à 0,8) : compter dans sa tête ne suffit pas
@@ -172,7 +176,7 @@ $("wemby").innerHTML=`<g id="jambes"></g><g id="haut-w"><g>${W.bras}</g><g id="t
 let humeur="droit";const mine=(h)=>{if(h!==humeur){humeur=h;$("tw").innerHTML=W[h]}};
 const bras={t:-9,vers:MAIN,rate:false};
 function wemby(t){
- const z=t-bras.t,k=z<0?0:z<.07?doux(z/.07):z<.26?1:1-doux(bor((z-.26)/.26)),hop=26*k,resp=calme?0:sin(t*PI/TEMPS)*1.6;
+ const z=t-bras.t,k=z<0?0:z<BRAS.monte?doux(z/BRAS.monte):z<BRAS.monte+BRAS.tient?1:1-doux(bor((z-BRAS.monte-BRAS.tient)/BRAS.baisse)),hop=26*k,resp=calme?0:sin(t*PI/TEMPS)*1.6;
  const y=WY-hop+resp;$("haut-w").setAttribute("transform",`translate(${WX} ${r1(y)}) scale(${E})`);
  const ep=[60,157],but=[(bras.vers[0]-WX)/E,(bras.vers[1]-y)/E],di=atan2(but[1]-ep[1],but[0]-ep[0]),pg=mp([40,139],[but[0]-cos(di)*24,but[1]-sin(di)*24],k);
  const d=hypot(pg[0]-ep[0],pg[1]-ep[1]),c=plie(ep,pg,max(mel(48,40,k),d/2*1.02),1),a=mel(-6,di*180/PI+90,k);
@@ -281,7 +285,7 @@ addEventListener("keydown",(e)=>{if((e.code==="Space"||e.code==="Enter")&&etat==
 $("copie").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texte)}catch{ok=false}$("copie").textContent=ok?"Copié":"Copie refusée"};
 requestAnimationFrame(image);
 /* prise pour les essais automatiques */
-window.__jeu={get t(){return t},get V(){return V},get etat(){return etat},get res(){return res},get allure(){return allure},get maxi(){return maxi},touche,fen,ALLURE};
+window.__jeu={get t(){return t},get V(){return V},get etat(){return etat},get res(){return res},get allure(){return allure},get maxi(){return maxi},touche,fen,ALLURE,GESTE,ECART_MIN,get geste(){return t-bras.t}};
 }
 </script>
 </body>
