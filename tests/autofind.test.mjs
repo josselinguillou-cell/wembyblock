@@ -95,11 +95,15 @@ test("Bilibili : identifiant, adresse et flux zh seulement", () => {
 
 test("remplissage : une valeur saisie n'est jamais remplacée", () => {
   const found = { fr: { id: id("f"), starts: { a: 30 } }, en: { id: id("e"), starts: { a: 40 } }, es: { id: null, reason: "" } };
-  const draft = { sources: { fr: "", en: id("z"), es: "", pt: "", zh: "", ja: "" }, times: { a: { fr: "", en: "", es: "", pt: "", zh: "", ja: "", default: "" } } };
+  const draft = { sources: { fr: "", en: id("z"), es: "", pt: "", zh: "", ja: "" }, times: { a: { fr: "", en: "", es: "", pt: "", zh: "", ja: "", default: "" } }, custom: { a: { fr: "", en: "", es: "", pt: "", zh: "", ja: "" } } };
   const r = fillDraft(draft, found);
   assert.deepEqual([r.filled, r.times, r.draft.sources.fr, r.draft.sources.en, r.draft.times.a.fr, r.draft.times.a.en, draft.sources.fr], [["fr"], 1, id("f"), id("z"), "30", "", ""]);
   const g = fillGame({ sources: per({ en: id("z") }), blocks: [{ id: "a", defaultStartTime: null, startTimes: per() }] }, found);
   assert.deepEqual([g.sources, g.blocks[0].startTimes], [per({ fr: id("f"), en: id("z") }), per({ fr: 30 })]);
+  // Contre avec sa propre vidéo : un départ repéré dans la vidéo du match ne le concerne pas.
+  const own = { ...draft, custom: { a: { ...draft.custom.a, fr: id("d") } } };
+  assert.deepEqual([fillDraft(own, found).times, fillDraft(own, found).draft.custom.a.fr], [0, id("d")]);
+  assert.deepEqual(fillGame({ sources: per(), blocks: [{ id: "a", defaultStartTime: null, startTimes: per(), customSources: { fr: id("d") } }] }, found).blocks[0].startTimes, per({ en: 40 }));
 });
 
 test("pré-remplissage : match joué dans la nuit, avant l'import des statistiques", () => {

@@ -61,6 +61,7 @@ Ce fichier fait foi pour les vidéos. Il contient tous les matchs où Wembanyama
 - **Bilibili** : le flux `zh` accepte aussi un identifiant Bilibili (`BV` et 10 caractères).
 - **Ajouter une vidéo** : collez les 11 caractères qui suivent `watch?v=` dans l'adresse YouTube, sous la région voulue.
 - **Caler un contre** : notez la seconde où il a lieu, retirez 5, et écrivez le résultat sous la région de la vidéo (contre à 0:42 : `37`). `defaultStartTime` sert aux régions restées à `null`. Sans aucune valeur, la vidéo démarre au début et la fiche le précise.
+- **Vidéo dédiée à un contre** : quand le résumé du match ne montre pas un contre, ajoutez `customSources` à ce contre, avec les seules régions utiles : `"customSources": { "en": "…" }`. Le lecteur essaie d'abord les vidéos dédiées (région du visiteur, puis repli habituel), ensuite `sources`. Pour une région qui a une vidéo dédiée, `startTimes` donne le départ dans celle-ci, plus dans la vidéo du match.
 - **Vérifier** : `npm run check:data` signale un identifiant ou une seconde mal écrits. Enregistrez ensuite le fichier dans le dépôt : le site se redéploie seul.
 - **Compléter** : `npm run videos:sync` ajoute les nouveaux matchs et contres, et remplit les cases vides avec les vidéos trouvées par le robot Python. Il ne change jamais une valeur déjà saisie. La mise à jour quotidienne le lance aussi.
 
@@ -82,6 +83,8 @@ Page privée, absente du menu et de `sitemap.xml`, et refusée aux moteurs de re
 | `ADMIN_PASSWORD` | 12 caractères au moins, sinon la connexion est refusée. La changer ferme les sessions ouvertes, qui durent 12 heures. |
 | `GITHUB_TOKEN` | Jeton GitHub *fine-grained* limité à ce dépôt, avec le seul droit *Contents : Read and write*. |
 | `GITHUB_REPO` | `propriétaire/dépôt`, ou le nom du dépôt seul. La branche est `main`, sauf si `GITHUB_BRANCH` en indique une autre. |
+
+Dans le tableau des contres, « + Vidéo dédiée » déplie les six champs d'un seul contre, et le badge « Vidéo personnalisée » signale ceux qui n'utilisent pas la vidéo du match.
 
 « Enregistrer et Publier » relit le fichier sur GitHub, y reporte les seuls matchs modifiés, le contrôle, puis crée un commit ; Vercel redéploie. « Tester la publication » crée un vrai commit qui ne change que `lastTestedAt`. « Exporter le JSON » fonctionne sans jeton. En local, mettez ces variables dans `.env.local`.
 

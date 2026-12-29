@@ -30,17 +30,18 @@ function Preview({ id }: { id: string }) {
   );
 }
 
-export function SourceField({ region, name, value, stale, search, onChange }: { region: Region; name: string; value: string; stale: boolean; search: { label: string; url: string; hint: string }; onChange: (v: string) => void }) {
+/** id : à préciser quand la même région figure plusieurs fois dans la page ; stale : avertissement, ou vide */
+export function SourceField({ id: field = "source", region, name, value, stale, search, onChange }: { id?: string; region: Region; name: string; value: string; stale: string; search: { label: string; url: string; hint: string }; onChange: (v: string) => void }) {
   const id = videoId(value, region), bad = !!value.trim() && !id;
   return (
     <div className="rounded-lg border border-line p-3">
-      <label htmlFor={`source-${region}`} className="flex items-baseline gap-2 text-sm"><b className="font-mono uppercase text-teal">{region}</b><span className="text-mut">{name}</span></label>
+      <label htmlFor={`${field}-${region}`} className="flex items-baseline gap-2 text-sm"><b className="font-mono uppercase text-teal">{region}</b><span className="text-mut">{name}</span></label>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input id={`source-${region}`} className={`field num min-w-40 flex-1 ${bad ? "border-rose!" : ""}`} placeholder={region === "zh" ? "BV… ou adresse Bilibili" : "ID ou adresse YouTube"} spellCheck={false} autoComplete="off" value={value} aria-invalid={bad} onChange={(e) => onChange(videoId(e.target.value, region) ?? e.target.value)} />
+        <input id={`${field}-${region}`} className={`field num min-w-40 flex-1 ${bad ? "border-rose!" : ""}`} placeholder={region === "zh" ? "BV… ou adresse Bilibili" : "ID ou adresse YouTube"} spellCheck={false} autoComplete="off" value={value} aria-invalid={bad} onChange={(e) => onChange(videoId(e.target.value, region) ?? e.target.value)} />
         <a className="btn px-3! text-[13px]! whitespace-nowrap max-sm:flex-1" href={search.url} title={`Chercher sur ${search.label}. ${search.hint}`} aria-label={`Chercher sur ${search.label} (nouvel onglet)`} target="_blank" rel="noopener noreferrer"><Search size={15} aria-hidden="true" />{search.label}</a>
       </div>
       {bad && <p className="mt-1.5 text-xs text-rose">Aucun identifiant {region === "zh" ? "Bilibili ou YouTube" : "YouTube"} reconnu.</p>}
-      {stale && <p className="mt-1.5 text-xs text-orange">La vidéo a changé : vérifiez les départs {region.toUpperCase()} ci-dessous.</p>}
+      {stale && <p className="mt-1.5 text-xs text-orange">{stale}</p>}
       {id && <Preview key={id} id={id} />}
     </div>
   );

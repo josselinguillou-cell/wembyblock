@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { adminPassword, clearFailures, createSession, recordFailure, samePassword, SESSION_S, tooMany, validSession } from "../lib/adminAuth.ts";
-import { changed, draftOf, readDraft, seconds, videoSearch, youtubeId } from "../lib/adminVideos.ts";
+import { changed, draftOf, isCustom, readDraft, seconds, videoOf, videoSearch, youtubeId } from "../lib/adminVideos.ts";
 
 test("identifiant YouTube tiré d'une adresse", () => {
   const id = "jVzL9SO-Q7Q";
@@ -39,6 +39,20 @@ test("saisie d'un match", () => {
   assert.deepEqual([errors, edit.times["1-2"].en, edit.sources.fr], [0, 83, "jVzL9SO-Q7Q"]);
   d.sources.es = "faux";
   assert.equal(readDraft(d).errors, 1);
+});
+
+test("saisie d'une vidéo dédiée à un contre", () => {
+  const per = (x) => ({ fr: null, en: null, es: null, pt: null, zh: null, ja: null, ...x }), main = "jVzL9SO-Q7Q", own = "sY4YGMW77oA";
+  const block = { id: "1-2", quarter: 1, clock: "1:00", victimName: "X", defaultStartTime: null, startTimes: per() }, game = { sources: per({ en: main }), blocks: [block] }, d = draftOf(game);
+  assert.deepEqual([changed(game, d), isCustom(d, "1-2"), videoOf(d, "1-2", "en"), videoOf(d, "1-2", "zh")], [false, false, main, null]);
+  d.custom["1-2"].en = `https://youtu.be/${own}?t=3`; d.custom["1-2"].zh = "https://www.bilibili.com/video/BV1GVSjzGERi/";
+  assert.deepEqual([changed(game, d), isCustom(d, "1-2"), videoOf(d, "1-2", "en")], [true, true, own]);
+  assert.deepEqual(readDraft(d).edit.custom, { "1-2": per({ en: own, zh: "BV1GVSjzGERi" }) });
+  d.custom["1-2"] = { ...d.custom["1-2"], en: main, zh: "" };
+  assert.equal(isCustom(d, "1-2"), false, "même vidéo que le match");
+  d.custom["1-2"].fr = "BV1GVSjzGERi";
+  assert.equal(readDraft(d).errors, 1, "Bilibili hors de zh");
+  assert.equal(changed({ ...game, blocks: [{ ...block, customSources: { fr: own } }] }, draftOf({ ...game, blocks: [{ ...block, customSources: { fr: own } }] })), false);
 });
 
 test("session et mot de passe", () => {

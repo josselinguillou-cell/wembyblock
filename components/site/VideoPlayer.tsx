@@ -78,7 +78,8 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
       <div className="mt-2.5 flex flex-wrap items-center gap-1 text-xs text-mut" role="group" aria-label={tr("clip.sources")}>
         <span className="mr-1">{tr("clip.source")}</span>
         {REGIONS.map((r) => {
-          const s = all.find((x) => x.region === r), on = !!s && s.region === now?.region, no = !!s && refused.includes(s.youtubeId);
+          // La région en cours montre la vidéo lue ; les autres, leur première vidéo encore lisible, celle du contre d'abord.
+          const own = all.filter((x) => x.region === r), s = now?.region === r ? now : own.find((x) => !refused.includes(x.youtubeId)) ?? own[0], on = !!s && s.region === now?.region, no = !!s && refused.includes(s.youtubeId);
           return <button key={r} disabled={!s} aria-pressed={on} title={s ? [s.channel, no && tr("clip.refused")].filter(Boolean).join(" · ") : tr("clip.noStream")} onClick={() => { if (s && (!on || lost)) pick(s); }}
             className={`min-h-8 min-w-9 rounded-md border px-1.5 font-medium uppercase transition-colors duration-200 disabled:cursor-default disabled:border-transparent disabled:opacity-40 ${on ? "border-teal text-ink" : "border-line enabled:hover:border-dim enabled:hover:text-ink"} ${no ? "line-through" : ""}`}>{r}</button>;
         })}

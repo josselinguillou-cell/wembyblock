@@ -34,6 +34,40 @@ test("sources d'un contre", () => {
   assert.deepEqual(sourcesOf({}, { date: "x", opponent: "OKC", youtubeId: null }), []);
 });
 
+test("vidéo dédiée à un contre : lue avant celles du match", () => {
+  const clip = { date: "2026-01-13", opponent: "OKC", gameId: "001", eventId: 7 }, block = { id: "001-7", defaultStartTime: null, startTimes: per({ en: 90, fr: 12 }) };
+  const with_ = (customSources, sources = per({ fr: id("f"), en: id("e") })) => sourcesOf({ overrides: { "2026-01-13-OKC": { sources, blocks: [{ ...block, customSources }] } } }, clip);
+  const seen = (all, order, first) => playlist(all, order, first).map((s) => [s.region, s.youtubeId[0], s.start]), FR = regionOrder("FR", "fr"), JP = regionOrder("JP", "ja");
+  // Sa région, puis les autres vidéos dédiées, puis le match. Le départ d'une région ne vaut plus pour la vidéo du match.
+  assert.deepEqual(seen(with_({ en: id("c") }), FR), [["en", "c", 90], ["fr", "f", 12], ["en", "e", null]]);
+  assert.deepEqual(seen(with_({ en: id("c"), fr: id("d") }), FR), [["fr", "d", 12], ["en", "c", 90], ["fr", "f", null], ["en", "e", null]]);
+  assert.deepEqual(seen(with_({ en: id("c"), fr: id("d") }), JP), [["en", "c", 90], ["fr", "d", 12], ["en", "e", null], ["fr", "f", null]]);
+  // Un flux choisi à la main ne fait pas quitter la vidéo dédiée.
+  assert.deepEqual(seen(with_({ en: id("c") }), FR, "fr")[0], ["en", "c", 90]);
+  // Match sans vidéo, champ absent, vide ou identique à la vidéo du match
+  assert.deepEqual(seen(with_({ en: id("c") }, per()), FR), [["en", "c", 90]]);
+  for (const c of [undefined, {}, per(), { en: id("e") }]) assert.deepEqual(seen(with_(c), FR).sort(), [["en", "e", 90], ["fr", "f", 12]], JSON.stringify(c));
+});
+
+test("vidéo dédiée : enregistrée, gardée par la synchronisation, contrôlée", () => {
+  const clip = (eventId, clock) => ({ gameId: "001", eventId, date: "2026-01-13", opponent: "OKC", quarter: 1, clock, victimName: "X", youtubeId: id("a"), startTime: 30 });
+  const data = { games: [["2026-01-13", "OKC", 2, 2025]], clips: [clip(7, "10:02"), clip(9, "9:58")], videos: {} }, key = "2026-01-13-OKC", first = syncOverrides(data);
+  const edit = (custom) => ({ [key]: { sources: first[key].sources, times: {}, custom } }), saved = applyEdits(first, edit({ "001-7": per({ en: id("c") }) }));
+  assert.deepEqual(saved[key].blocks.map((b) => b.customSources), [{ en: id("c") }, undefined]);
+  assert.ok(!("customSources" in saved[key].blocks[1]), "champ absent quand il est vide");
+  assert.deepEqual(JSON.parse(stringifyOverrides(saved)), saved);
+  assert.deepEqual(checkOverrides(saved, data), []);
+  // Sans aucun départ, la vidéo dédiée reste, et le départ de la vidéo du match ne lui est pas attribué.
+  const blank = structuredClone(saved); for (const b of blank[key].blocks) b.startTimes = per();
+  assert.deepEqual(syncOverrides(data, blank)[key].blocks.map((b) => [b.customSources?.en, b.startTimes.en]), [[id("c"), null], [undefined, 30]]);
+  assert.deepEqual(syncOverrides({ ...data, clips: [clip(9, "9:58")] }, blank)[key].blocks.length, 2, "contre disparu, vidéo gardée");
+  // Page ouverte avant l'ajout du champ : rien n'est effacé. Champs vidés : la vidéo dédiée est retirée.
+  assert.deepEqual(applyEdits(saved, { [key]: { sources: first[key].sources, times: {} } }), saved);
+  assert.deepEqual(applyEdits(saved, edit({ "001-7": per() })), first);
+  const wrong = (customSources) => checkOverrides({ [key]: { ...first[key], blocks: [{ ...first[key].blocks[0], customSources }] } }, data).length;
+  assert.deepEqual([wrong({ en: id("c"), fr: null }), wrong({ zh: "BV1GVSjzGERi" }), wrong({ fr: "BV1GVSjzGERi" }), wrong({ en: "court" }), wrong({ de: id("c") }), wrong(null), wrong([])], [0, 0, 1, 1, 1, 1, 1]);
+});
+
 test("synchronisation : rien de saisi n'est perdu", () => {
   const clip = (eventId, clock) => ({ gameId: "001", eventId, date: "2026-01-13", opponent: "OKC", quarter: 1, clock, victimName: "X", youtubeId: id("a"), startTime: eventId === 7 ? 30 : null });
   const data = { games: [["2026-01-13", "OKC", 2, 2025], ["2026-01-15", "HOU", 0, 2025]], clips: [clip(9, "9:58"), clip(7, "10:02")], videos: { "2026-01-13": { videoSources: [{ source: "us_global", youtubeId: id("a"), starts: { "001-7": 30 } }, { source: "jp", youtubeId: id("j") }] } } };
