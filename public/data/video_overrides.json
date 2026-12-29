@@ -81,7 +81,7 @@
     "blocks": [
       { "id": "q1-9:47", "quarter": 1, "clock": "9:47", "victimName": "Paul George", "defaultStartTime": null, "startTimes": { "fr": null, "en": 41, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "7aN__xpEZYE" } },
       { "id": "q1-2:30", "quarter": 1, "clock": "2:30", "victimName": "Neemias Queta", "defaultStartTime": null, "startTimes": { "fr": null, "en": 95, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "7aN__xpEZYE" } },
-      { "id": "q1-0:32", "quarter": 1, "clock": "0:32", "victimName": "Payton Pritchard", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q1-0:32", "quarter": 1, "clock": "0:32", "victimName": "Payton Pritchard", "defaultStartTime": null, "startTimes": { "fr": null, "en": 523, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "e-_KRJ1RnNk" } },
       { "id": "q2-10:31", "quarter": 2, "clock": "10:31", "victimName": "Paul George", "defaultStartTime": null, "startTimes": { "fr": null, "en": 135, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "7aN__xpEZYE" } },
       { "id": "q2-9:26", "quarter": 2, "clock": "9:26", "victimName": "Paul George", "defaultStartTime": null, "startTimes": { "fr": null, "en": 162, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "7aN__xpEZYE" } },
       { "id": "q3-9:20", "quarter": 3, "clock": "9:20", "victimName": "Paul George", "defaultStartTime": null, "startTimes": { "fr": null, "en": 309, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "7aN__xpEZYE" } },
