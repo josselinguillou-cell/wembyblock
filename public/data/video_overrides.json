@@ -179,16 +179,16 @@
     ]
   },
   "2026-11-04-DAL": {
-    "sources": { "fr": null, "en": "CGMqqffvAZw", "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": null, "en": "niezTcwlzL8", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q1-11:22", "quarter": 1, "clock": "11:22", "victimName": "Cooper Flagg", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q1-1:28", "quarter": 1, "clock": "1:28", "victimName": "Cooper Flagg", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
-      { "id": "q2-3:51", "quarter": 2, "clock": "3:51", "victimName": "Cooper Flagg", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
-      { "id": "q2-3:44", "quarter": 2, "clock": "3:44", "victimName": "P.J. Washington", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
-      { "id": "q2-3:38", "quarter": 2, "clock": "3:38", "victimName": "Daniel Gafford", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q2-3:51", "quarter": 2, "clock": "3:51", "victimName": "Cooper Flagg", "defaultStartTime": null, "startTimes": { "fr": null, "en": 274, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q2-3:44", "quarter": 2, "clock": "3:44", "victimName": "P.J. Washington", "defaultStartTime": null, "startTimes": { "fr": null, "en": 283, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q2-3:38", "quarter": 2, "clock": "3:38", "victimName": "Daniel Gafford", "defaultStartTime": null, "startTimes": { "fr": null, "en": 291, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q3-11:16", "quarter": 3, "clock": "11:16", "victimName": "Daniel Gafford", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
-      { "id": "q3-9:49", "quarter": 3, "clock": "9:49", "victimName": "P.J. Washington", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
-      { "id": "q4-4:50", "quarter": 4, "clock": "4:50", "victimName": "Naji Marshall", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
+      { "id": "q3-9:49", "quarter": 3, "clock": "9:49", "victimName": "P.J. Washington", "defaultStartTime": null, "startTimes": { "fr": null, "en": 320, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q4-4:50", "quarter": 4, "clock": "4:50", "victimName": "Naji Marshall", "defaultStartTime": null, "startTimes": { "fr": null, "en": 545, "es": null, "pt": null, "zh": null, "ja": null } }
     ]
   },
   "2026-11-02-UTA": {
