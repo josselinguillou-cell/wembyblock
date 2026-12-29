@@ -1499,9 +1499,9 @@
     ]
   },
   "2024-01-12-CHA": {
-    "sources": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": null, "en": "cRLtc0KcT48", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
-      { "id": "0022300541-220", "quarter": 2, "clock": "11:20", "victimName": "Nick Richards", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "0022300541-220", "quarter": 2, "clock": "11:20", "victimName": "Nick Richards", "defaultStartTime": null, "startTimes": { "fr": null, "en": 0, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "0022300541-250", "quarter": 2, "clock": "9:20", "victimName": "Nick Richards", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
     ]
   },
