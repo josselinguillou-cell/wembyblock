@@ -97,7 +97,7 @@ export const JOBS: Job[] = [
     },
   },
   {
-    id: "depanneur", video: "wwC8HY__AZY", d0: 225, customers: ["Anthony Black"], score: ["Spurs", 43, "Magic", 40], quarter: 2, clock: "7:02", date: "2026-02-01", start: 226,
+    id: "depanneur", video: "wwC8HY__AZY", d0: 225, customers: ["Anthony Black"], score: ["Spurs", 43, "Magic", 40], quarter: 2, clock: "7:02", date: "2026-02-01", start: 226, tail: 5,
     rest: { n: "bRun", t: "bRest", v: len(20, 0), m: pm(len(1, 0)), pre: "about" },
     facts: [
       { at: 2.3, n: "bGap", t: "bGap", v: len(4, 0), m: pm(len(0.3)), pre: "about", live: (t) => (t < 3.8 ? at(LATE, t) : null) },
