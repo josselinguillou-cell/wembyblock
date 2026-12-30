@@ -86,6 +86,8 @@ Page privée, absente du menu et de `sitemap.xml`, et refusée aux moteurs de re
 
 Dans le tableau des contres, « + Vidéo dédiée » déplie les six champs d'un seul contre, et le badge « Vidéo personnalisée » signale ceux qui n'utilisent pas la vidéo du match.
 
+La colonne « Job d'été » classe chaque contre (Videur, Caissier…) et le menu du même nom, au-dessus des matchs, liste les contres d'un job ou ceux qui restent à classer. Ce tri vit dans `data/block_jobs.json`, hors de `public/` : seule la route protégée l'envoie, jamais le site. Le dépôt étant public, le fichier y reste lisible.
+
 « Enregistrer et Publier » relit le fichier sur GitHub, y reporte les seuls matchs modifiés, le contrôle, puis crée un commit ; Vercel redéploie. « Tester la publication » crée un vrai commit qui ne change que `lastTestedAt`. « Exporter le JSON » fonctionne sans jeton. En local, mettez ces variables dans `.env.local`.
 
 ### Détection automatique des 6 vidéos
