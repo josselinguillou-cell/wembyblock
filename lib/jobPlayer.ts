@@ -4,7 +4,7 @@ export type Stop = [t: number, read: number];
 export const YT = "https://www.youtube-nocookie.com";
 export type Mode = "both" | "slow" | "real" | null;
 export type Status = "hint" | "real" | "hintSlow" | "hintStart" | "refused";
-interface Options { frame: HTMLIFrameElement; d0: number; segs?: [number, number][]; stops: () => Stop[]; onTime: (t: number, mode: Mode) => void; onStatus: (s: Status) => void }
+interface Options { frame: HTMLIFrameElement; d0: number; segs?: [number, number][]; /** Secondes de plus à vitesse réelle avant le ralenti */ tail?: number; stops: () => Stop[]; onTime: (t: number, mode: Mode) => void; onStatus: (s: Status) => void }
 
 export class JobPlayer {
   private last = { ct: 0, at: 0, rate: 1, state: -1 };
@@ -70,7 +70,7 @@ export class JobPlayer {
     if (this.resume && performance.now() > this.resume) { this.resume = 0; this.cmd("playVideo"); }
     else if (this.resume && playing && performance.now() > this.held + 800) this.resume = 0; // relancé à la main
     if (segs && this.mode && this.goal == null && playing && !this.resume) {
-      const end = segs[segs.length - 1][1];
+      const end = segs[segs.length - 1][1] + (this.mode === "both" ? this.o.tail ?? 0 : 0);
       const out = t < segs[0][0] - 1 || t > end + 2;
       if (!out) this.entered = true;
       if (out) { if (this.entered) this.free(); }

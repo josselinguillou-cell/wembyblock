@@ -13,7 +13,7 @@ export type Margin = { pm: Value } | { key: "sheet" | "clock" | "si" | "span" | 
 export interface Fact { n: string; t?: string; v: Value; m: Margin; star?: true; pre?: "about" | "under"; at?: number; live?: (t: number) => number | null }
 export interface Mark { at: number; key?: "attack" | "jump" | "hand" | "block" | "catch" | "shot" | "basket" | "floor"; name?: string; anchor?: "start" | "end"; wide?: true }
 export interface Tracking { segs: [number, number][]; ball: Curve[]; feet: Curve[]; axis: [t: number, label: string, wide?: true][]; marks: Mark[]; top: number; before: Fact; blocks: number[]; gap?: Curve; rival?: string; note?: "noteDallas" | "noteShot" }
-export interface Job { id: JobId; video: string; d0: number; customers: string[]; score: [string, number, string, number]; quarter: number; clock: string; date: string; start?: number; rest: Fact; facts: Fact[]; track?: Tracking }
+export interface Job { id: JobId; video: string; d0: number; customers: string[]; score: [string, number, string, number]; quarter: number; clock: string; date: string; start?: number; /** Secondes de plus à vitesse réelle avant le ralenti */ tail?: number; rest: Fact; facts: Fact[]; track?: Tracking }
 export type JobId = "videur" | "caissier" | "magasinier" | "depanneur" | "livreur" | "menuisier";
 
 const len = (v: number, d = 2): Value => ({ k: "len", v, d }), sec = (v: number, d = 0): Value => ({ k: "s", v, d }), txt = (v: string): Value => ({ k: "txt", v }), n = (v: number): Value => ({ k: "n", v });
@@ -117,7 +117,7 @@ export const JOBS: Job[] = [
     },
   },
   {
-    id: "livreur", video: "wpm3EWLvsdQ", d0: 0, customers: ["Noah Clowney", "Terance Mann"], score: ["Spurs", 66, "Nets", 48], quarter: 2, clock: "0:37", date: "2025-10-26", start: 5,
+    id: "livreur", video: "wpm3EWLvsdQ", d0: 0, customers: ["Noah Clowney", "Terance Mann"], score: ["Spurs", 66, "Nets", 48], quarter: 2, clock: "0:37", date: "2025-10-26", start: 5, tail: 5,
     rest: { n: "nAll", t: "nRest", v: sec(13.5, 1), m: S05, pre: "about" },
     facts: [
       { at: 7.14, n: "n1", t: "n1", v: len(3.6), m: CM15, pre: "about" },

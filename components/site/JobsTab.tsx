@@ -103,10 +103,10 @@ function Analysis({ job }: { job: Job }) {
   const stops = useRef<Stop[]>([]), { track, d0 } = job, segs = track?.segs, start = job.start ?? Math.floor(d0 + (segs?.[0][0] ?? 0)), [now, setNow] = useState<{ t: number; mode: Mode }>({ t: -99, mode: null }), [hover, setHover] = useState<number | null>(null), [status, setStatus] = useState<Status>("hint");
   useEffect(() => {
     if (!frame.current) return;
-    const p = new JobPlayer({ frame: frame.current, d0, segs, stops: () => stops.current, onTime: (t, mode) => setNow({ t, mode }), onStatus: setStatus });
+    const p = new JobPlayer({ frame: frame.current, d0, segs, tail: job.tail, stops: () => stops.current, onTime: (t, mode) => setNow({ t, mode }), onStatus: setStatus });
     player.current = p;
     return () => p.stop();
-  }, [d0, segs]);
+  }, [d0, segs, job.tail]);
   // L'adresse du lecteur ne change pas avec la langue du site : la lecture en cours n'est pas interrompue.
   const [src] = useState(() => `${YT}/embed/${job.video}?${new URLSearchParams({ start: String(start), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`);
 
