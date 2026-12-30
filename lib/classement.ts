@@ -80,7 +80,8 @@ export function litPartie(jeton: unknown, jeu: Jeu, maintenant = Date.now()): st
 
 /* ---- Comptes : connexion Google. Seule une empreinte de l'identifiant Google est gardée, jamais l'adresse mail ni le nom. ---- */
 export const COOKIE_JOUEUR = "wb_joueur", COOKIE_ETAT = "wb_google", SESSION_S = 180 * 86_400;
-export const google = () => { const id = process.env.GOOGLE_CLIENT_ID, cle = process.env.GOOGLE_CLIENT_SECRET; return id && cle ? { id, cle } : null; };
+/** trim : un copier-coller dans Vercel peut ajouter une espace. */
+export const google = () => { const id = process.env.GOOGLE_CLIENT_ID?.trim(), cle = process.env.GOOGLE_CLIENT_SECRET?.trim(); return id && cle ? { id, cle } : null; };
 export const ouvert = () => base() !== null && google() !== null;
 export const idDe = (sub: string) => empreinte(`google|${sub}`).slice(0, 22);
 export function creeSession(id: string, maintenant = Date.now()) {
