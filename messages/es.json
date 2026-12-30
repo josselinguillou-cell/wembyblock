@@ -800,6 +800,7 @@
     },
     "play": "Jugar al minijuego",
     "playLang": "Juego en francés",
-    "ranking": "Ver la clasificación"
+    "ranking": "Ver la clasificación",
+    "top": "Los tres mejores jugadores"
   }
 }

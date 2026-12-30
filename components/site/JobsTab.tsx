@@ -9,6 +9,7 @@ import { site } from "@/lib/site";
 import { watchUrl } from "@/lib/videoSources";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
+import { TopThree } from "./TopThree";
 import { Title } from "./ui";
 import { ExtLink } from "./VideoPlayer";
 
@@ -159,6 +160,7 @@ export function JobsTab() {
         <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><a className="btn btn-on max-sm:w-full" href={`/jeux/${id}.html`}><Gamepad2 size={18} aria-hidden="true" />{tr("jobs.play")}</a>{site.ranking && <a className="btn max-sm:w-full" href={`/jeux/classement.html#${id}`}><Trophy size={17} aria-hidden="true" />{tr("jobs.ranking")}</a>}{i.lang !== "fr" && <span className="text-sm text-mut">{tr("jobs.playLang")}</span>}</p>
       </header>
       <Analysis key={id} job={job} />
+      <TopThree />
     </>
   );
 }
