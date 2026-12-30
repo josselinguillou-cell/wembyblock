@@ -2,7 +2,15 @@
   "lastTestedAt": "2026-12-28T18:24:11.085Z",
   "2026-12-29-MEM": {
     "sources": { "fr": null, "en": "5SHSHMKjrSw", "es": null, "pt": "kGPGxY_MmFg", "zh": null, "ja": null },
-    "blocks": []
+    "blocks": [
+      { "id": "q1-10:51", "quarter": 1, "clock": "10:51", "victimName": "Cedric Coward", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q1-10:22", "quarter": 1, "clock": "10:22", "victimName": "Cameron Boozer", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q2-10:25", "quarter": 2, "clock": "10:25", "victimName": "Zach Edey", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q2-10:05", "quarter": 2, "clock": "10:05", "victimName": "Jerami Grant", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q2-9:10", "quarter": 2, "clock": "9:10", "victimName": "Zach Edey", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q3-9:56", "quarter": 3, "clock": "9:56", "victimName": "Cameron Boozer", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q4-9:43", "quarter": 4, "clock": "9:43", "victimName": "Cameron Boozer", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
+    ]
   },
   "2026-12-25-NYK": {
     "sources": { "fr": "lRtmCq9meJU", "en": "71V-iwNKNsQ", "es": "_b9FRzkg7OM", "pt": "PeNvrqWxUb0", "zh": "BV1GVSjzGERi", "ja": "a-vaiFanPEQ" },
