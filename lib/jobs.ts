@@ -76,7 +76,7 @@ export const JOBS: Job[] = [
     },
   },
   {
-    id: "magasinier", video: "U8JaKm47DkI", d0: 115, customers: ["DaQuan Jeffries"], score: ["Hornets", 67, "Spurs", 57], quarter: 3, clock: "9:54", date: "2025-02-07", start: 115, tail: 5,
+    id: "magasinier", video: "U8JaKm47DkI", d0: 115, customers: ["DaQuan Jeffries"], score: ["Hornets", 67, "Spurs", 57], quarter: 3, clock: "9:54", date: "2025-02-07", start: 115, tail: 11,
     rest: { n: "kRest", t: "kRest", v: len(0), m: { key: "si" } },
     facts: [
       { at: 2.37, n: "gLift", t: "kLift", v: len(0), m: { key: "si" }, star: true },
