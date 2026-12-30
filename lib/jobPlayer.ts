@@ -7,6 +7,8 @@ interface Options { frame: HTMLIFrameElement; d0: number; segs?: [number, number
 export class JobPlayer {
   private last = { ct: 0, at: 0, rate: 1, state: -1 };
   private ready = false; private mode: Mode = null; private goal: number | null = null; private asked = 0; private seg = 0;
+  /** auto : le bouton de lecture de YouTube lance aussi l'analyse, une fois. entered : le passage mesuré a commencé (une publicité peut le précéder). */
+  private auto = true; private entered = false;
   private muted = false; private cut = false; private raf = 0; private hello: ReturnType<typeof setInterval>;
   private shown = NaN; private shownMode: Mode = null;
 
@@ -41,9 +43,9 @@ export class JobPlayer {
     if (off && !this.muted) { this.cmd("mute"); this.cut = true; } else if (!off && this.cut) { this.cmd("unMute"); this.cut = false; }
   }
   private play(mode: Mode, rate: number, t: number) {
-    this.mode = mode; this.goal = this.o.d0 + t; this.asked = performance.now();
+    this.auto = false; this.entered = false; this.mode = mode; this.goal = this.o.d0 + t; this.asked = performance.now();
     this.cmd("setPlaybackRate", rate); this.sound(rate < 1); this.cmd("seekTo", this.goal, true); this.cmd("playVideo");
-    this.o.onStatus(rate < 1 ? "hintSlow" : "real");
+    this.o.onStatus(rate < 1 ? "hintSlow" : mode === "both" ? "hint" : "real");
   }
   private free() { this.mode = null; this.cmd("setPlaybackRate", 1); this.sound(false); this.o.onStatus("real"); }
   real(mode: "both" | "real") { if (this.o.segs) this.play(mode, 1, this.o.segs[0][0] - 0.3); }
@@ -56,11 +58,15 @@ export class JobPlayer {
 
   private tick = () => {
     const { segs, d0 } = this.o, v = this.position(), t = v - d0;
-    if (this.goal != null && Math.abs(v - this.goal) < 0.6) this.goal = null;
+    const playing = this.last.state === 1;
+    if (segs && playing && this.auto) { this.auto = false; if (t > -5 && t < segs[0][0] + 0.6) { this.mode = "both"; this.o.onStatus("hint"); } }
+    if (this.goal != null && playing && v > this.goal - 0.6 && v < this.goal + 1.5) this.goal = null;
     if (this.goal != null && performance.now() - this.asked > 5000 && this.last.state !== 1) { this.asked = Infinity; this.o.onStatus("hintStart"); }
-    if (segs && this.mode && this.goal == null && this.last.state === 1) {
+    if (segs && this.mode && this.goal == null && playing) {
       const end = segs[segs.length - 1][1];
-      if (t < segs[0][0] - 1 || t > end + 2) this.free();
+      const out = t < segs[0][0] - 1 || t > end + 2;
+      if (!out) this.entered = true;
+      if (out) { if (this.entered) this.free(); }
       else if (this.mode === "slow") { if (t > segs[this.seg][1] + 0.1) { if (this.seg < segs.length - 1) this.slow(this.seg + 1); else this.free(); } }
       else if (t > end + 0.1) { if (this.mode === "both") this.slow(); else this.free(); }
     }
