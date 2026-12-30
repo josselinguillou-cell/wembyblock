@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Le Dépanneur, mini-jeu</title>
-<meta name="claude:search" content="Mini-jeu de course en français, jouable au téléphone. Un dépanneur très grand, vu de dos, perd son ballon et a six secondes pour rattraper le voleur sur une route à trois couloirs : on glisse à gauche ou à droite pour éviter les obstacles et ramasser des clés. Dessin à plat, fond vert, fiche de paie humoristique à la fin.">
+<meta name="claude:search" content="Mini-jeu de course en français, jouable au téléphone. Un dépanneur très grand, vu de dos, perd son ballon et a douze secondes pour rattraper le voleur sur une route à trois couloirs : on glisse à gauche ou à droite pour éviter les obstacles et ramasser des clés. Dessin à plat, fond vert, fiche de paie humoristique à la fin.">
 <style>
 @font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:Oswald;src:url(oswald-latin-wght-normal.woff2);font-weight:200 700;font-display:swap}
@@ -55,14 +55,14 @@ dd{text-align:right;font-weight:600;margin:0}
  <g id="route"></g><g id="decor"></g>
  <g><rect x="14" y="-12" width="196" height="50" rx="10" fill="#14181c"/><rect x="19" y="-7" width="186" height="40" rx="7" fill="#e4572e"/><text x="112" y="23" font-size="25" fill="#fff">SOS WEMBY</text></g>
  <g id="monde"></g>
- <g id="pendule" transform="translate(325 13)"><rect x="-58" y="-27" width="116" height="54" rx="8" fill="#14181c"/><rect x="-53" y="-22" width="106" height="44" rx="5" fill="none" stroke="#59656e" stroke-width="2"/><text id="chrono" y="13" font-size="36" fill="#ffd84a">6,0</text></g>
+ <g id="pendule" transform="translate(325 13)"><rect x="-58" y="-27" width="116" height="54" rx="8" fill="#14181c"/><rect x="-53" y="-22" width="106" height="44" rx="5" fill="none" stroke="#59656e" stroke-width="2"/><text id="chrono" y="13" font-size="36" fill="#ffd84a">12,0</text></g>
  <g id="fx"></g>
 </g>
 </svg>
 <div id="haut"><b id="nb" aria-label="Ballons récupérés">0</b><div id="pts" aria-hidden="true"></div><button id="son" aria-pressed="true">Son activé</button></div>
 <div class="ecran" id="debut"><div class="carte">
  <h1>Le Dépanneur</h1>
- <p>Wemby perd son ballon et a 6 secondes pour se rattraper. Glissez le doigt à gauche ou à droite pour changer de couloir, puis placez-vous derrière le voleur pour le contrer.</p>
+ <p>Wemby perd son ballon et a 12 secondes pour se rattraper. Glissez le doigt à gauche ou à droite pour changer de couloir, puis placez-vous derrière le voleur pour le contrer.</p>
  <div class="regles"><div class="c"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Obstacles&nbsp;: évitez. Certains pneus roulent&nbsp;!</div><div class="l"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Clés&nbsp;: ramassez, elles accélèrent.</div></div>
  <button class="p" id="go">Partir en intervention</button>
 </div></div>
@@ -72,7 +72,7 @@ dd{text-align:right;font-weight:600;margin:0}
  <div class="net"><span id="lib">Net à payer</span><b id="net"></b></div>
  <p class="avis" id="avis"></p><p class="petit" id="precis"></p>
  <div class="act"><button class="p" id="re">Rejouer</button><button id="copie">Copier ma fiche</button></div>
- <div class="vrai"><p><b>Le vrai contre.</b> Le 26 janvier 2024 face à Portland, Wembanyama perd le ballon, puis contre Anfernee Simons 6 secondes plus tard, selon la feuille de match.</p><a class="lien" href="https://www.youtube.com/watch?v=jPfxcAaA-oM" target="_blank" rel="noopener">Voir la vidéo du match</a></div>
+ <div class="vrai"><p><b>Le vrai contre.</b> Le 26 janvier 2024 face à Portland, Wembanyama perd le ballon, puis contre Anfernee Simons 6 secondes plus tard, selon la feuille de match. Deux fois plus vite que votre chrono.</p><a class="lien" href="https://www.youtube.com/watch?v=jPfxcAaA-oM" target="_blank" rel="noopener">Voir la vidéo du match</a></div>
 </div></div>
 <script>
 {
@@ -84,15 +84,15 @@ const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---- Réglages : tout ce qui change la difficulté est ici ---- */
 const TEMPS=.5,                       // pulsation de la musique, en secondes
- COURSES=8,CHRONO=6,                  // interventions par partie, et vraies secondes pour chacune
- ALLURE=[1.5,1.25,2.05],PLUS=.1,MOINS=.1, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
- AVANCE=[4.1,4.6,5.2],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
+ COURSES=5,CHRONO=12,                 // interventions par partie, et vraies secondes pour chacune
+ ALLURE=[1.8,1.5,2.4],PLUS=.15,MOINS=.12, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
+ AVANCE=[8.4,9.4,10.2],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
  CHUTE=.75,BONUS=.35,                  // secondes perdues sur un obstacle, gagnées par clé
- ECART=.74,ECART2=1.06,               // distance entre deux rangées (0,36 s au rythme maxi) ; plus longue s'il faut traverser deux couloirs (0,52 s)
+ ECART=.78,ECART2=1.12,               // distance entre deux rangées (0,33 s au rythme maxi) ; plus longue s'il faut traverser deux couloirs (0,47 s)
  TOUT_DROIT=.12,DEUX_LIBRES=.18,      // chances de ne pas devoir bouger, et d'avoir deux couloirs libres
- ROULE=.24,ROULE_Z=[1.7,.95],         // chances d'un pneu qui change de couloir ; il part puis s'arrête à ces distances (0,46 s pour réagir)
+ ROULE=.24,ROULE_Z=[1.7,.95],         // chances d'un pneu qui change de couloir ; il part puis s'arrête à ces distances (0,40 s pour réagir)
  GLISSE=.13;                          // vraies secondes pour changer de couloir
-const PAIE={contre:15,sec:4,cle:2,chute:-2,rate:-8,taille:2.24};
+const PAIE={contre:24,sec:4,cle:2,chute:-2,rate:-8,taille:2.24};
 const DIT={oups:["Oups, mon ballon !","Je casse…","Ça m’a glissé des mains.","Panne de dribble."],ok:["…je répare !","Pièce d’origine récupérée.","Dépanné. Sans devis.","Garantie deux ans."],
  non:["Je repasse demain ?","Il manquait une pièce.","Je vous fais un avoir."],chute:["Aïe.","Qui a laissé ça là ?","Voirie, bonjour."]};
 
@@ -150,13 +150,13 @@ let C=null,t=0,course=0,etat="attente",allure=1,maxi=1,secousse=0,pulse=-1,bulle
 const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}};
 /* Une rangée laisse toujours un couloir libre, et ce couloir reste joignable depuis la rangée d'avant */
 function rangees(premiere){const R=[],K=Object.keys(OBST).filter((k)=>k!=="roue");let d=premiere?1.5:1.2,p=1,cles=0;
- for(let i=0;d<19;i++){let q=random()<TOUT_DROIT?p:hasard([0,1,2].filter((c)=>c!==p));if(premiere&&!i)q=hasard([0,2]);
+ for(let i=0;d<42;i++){let q=random()<TOUT_DROIT?p:hasard([0,1,2].filter((c)=>c!==p));if(premiere&&!i)q=hasard([0,2]);
   if(i)d+=(abs(q-p)>1?ECART2:ECART)+random()*.08;
   const o=[0,1,2].map((c)=>c===q?null:hasard(K)),a=[0,1,2].filter((c)=>c!==q);let m=null;
   if(premiere&&!i){o[0]=o[2]=null;o[1]="cone"}
   else if(random()<ROULE&&!(premiere&&i<3)){const v=hasard(a.filter((c)=>abs(c-q)===1));o[v]="roue";m={de:q,a:v};if(i&&abs(q-p)<=1&&v===p)d+=.12} // il cache le bon couloir, puis le libère
-  else if(random()<DEUX_LIBRES){const v=hasard(a);o[v]=cles<2?(cles++,"cle"):null}
-  else if(cles<2&&random()<.12){o[q]="cle";cles++}
+  else if(random()<DEUX_LIBRES){const v=hasard(a);o[v]=cles<5?(cles++,"cle"):null}
+  else if(cles<5&&random()<.12){o[q]="cle";cles++}
   R.push({d,o,p:q,m});p=q}
  return R}
 const place=(r,c,z)=>r.m&&r.o[c]==="roue"&&r.m.a===c?mel(r.m.a,r.m.de,bor((z-ROULE_Z[1])/(ROULE_Z[0]-ROULE_Z[1])))-1:c-1;
@@ -166,7 +166,7 @@ function nouvelle(){const pr=course===0;
  dire("oups",1);note(500,180,.3,.12,"square")}
 function commence(){course=0;res={ok:0,rate:0,cles:0,chutes:0,reste:0,sec:[]};allure=maxi=ALLURE[0];t=0;pulse=-1;bulle=affiche=null;fx=[];etat="jeu";$("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(COURSES);$("debut").hidden=$("fin").hidden=true;der=performance.now();nouvelle()}
 function bouge(s){if(etat!=="jeu"||!C||C.phase!=="course")return;const n=min(2,max(0,C.cible+s));if(n===C.cible)return;C.cible=n;C.appris=true;bruit(1200,.07,.12)}
-const zv=()=>C.gap*.45+.34;
+const zv=()=>C.gap*.25+.34;
 function percute(r,c){const k=r.o[c];if(!k)return;r.o[c]=null;
  if(k==="cle"){res.cles++;C.gap=max(0,C.gap-BONUS);fx.push({t,x:ecX(C.x,0),y:400,m:"TURBO",c:"#ffd84a"});note(880,1760,.18,.14,"triangle");return}
  res.chutes++;C.chute=CHUTE;C.debris={k,c,t};secousse=calme?0:9;dire("chute",.7);note(150,45,.25,.6);bruit(700,.2,.5);try{navigator.vibrate?.(40)}catch{}}
