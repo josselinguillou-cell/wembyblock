@@ -545,6 +545,7 @@
     "hint": "Once at real speed, then in slow motion.",
     "hintSlow": "Slow motion without sound, with freeze-frames to read the numbers.",
     "hintStart": "If nothing starts, tap the video’s play button first.",
+    "done": "Analysis complete: all the figures are shown.",
     "refused": "YouTube won’t play this video here.",
     "sheet": "Numbers from the official play-by-play.",
     "video": "Game video, YouTube player",

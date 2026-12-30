@@ -10,7 +10,7 @@ export type Value =
   | { k: "txt"; v: string };
 /** Marge ou source affichée sous un chiffre : écart de mesure, ou clé de `jobs.m` */
 export type Margin = { pm: Value } | { key: "sheet" | "clock" | "si" | "span" | "score" | "line" | "lossPts" | "lossBlk" | "inPlay"; vars?: Record<string, string | number> };
-export interface Fact { n: string; t?: string; v: Value; m: Margin; star?: true; pre?: "about" | "under"; at?: number; live?: (t: number) => number | null }
+export interface Fact { n: string; t?: string; v: Value; m: Margin; star?: true; pre?: "about" | "under"; at?: number; /** Valeur qui défile avec la vidéo, jusqu'à l'instant `until` */ live?: (t: number) => number; until?: number }
 export interface Mark { at: number; key?: "attack" | "jump" | "hand" | "block" | "catch" | "shot" | "basket" | "peak" | "crowd" | "floor"; name?: string; anchor?: "start" | "end"; wide?: true }
 export interface Tracking { segs: [number, number][]; ball: Curve[]; feet: Curve[]; axis: [t: number, label: string, wide?: true][]; marks: Mark[]; top: number; before: Fact; blocks: number[]; gap?: Curve; rival?: string; note?: "noteDallas" | "noteShot" | "noteFly" }
 export interface Job { id: JobId; video: string; d0: number; customers: string[]; score: [string, number, string, number]; quarter: number; clock: string; date: string; start?: number; /** Secondes de plus à vitesse réelle avant le ralenti */ tail?: number; rest: Fact; facts: Fact[]; track?: Tracking }
@@ -40,9 +40,9 @@ export const JOBS: Job[] = [
     rest: { n: "gDef", t: "gRest", v: len(5.5, 1), m: pm(len(0.3)) },
     facts: [
       { at: 1.2, n: "gSpeed", t: "gSpeed", v: { k: "kmh", v: 19 }, m: pm({ k: "kmh", v: 2 }), pre: "about" },
-      { at: 1.75, n: "gDef", t: "gDef", v: len(5.5, 1), m: pm(len(0.3)), pre: "about", star: true, live: (t) => (t < 2.6 ? at(GROUND, t) : null) },
+      { at: 1.75, n: "gDef", t: "gDef", v: len(5.5, 1), m: pm(len(0.3)), pre: "about", star: true, live: (t) => at(GROUND, t), until: 2.6 },
       { at: 2.62, n: "gReact", t: "gReact", v: sec(0.1, 1), m: S05, pre: "under" },
-      { at: 2.8, n: "gJump", t: "gJump", v: sec(0.35, 2), m: S05, pre: "about", live: (t) => (t < 3.03 ? t - 2.69 : null) },
+      { at: 2.8, n: "gJump", t: "gJump", v: sec(0.35, 2), m: S05, pre: "about", live: (t) => t - 2.69, until: 3.03 },
       { at: 3.03, n: "gHeight", t: "gHeight", v: len(3.3), m: CM15, pre: "about" },
       { at: 3.4, n: "gLift", t: "gLift", v: len(0.5), m: CM15, pre: "about" },
     ],
@@ -100,8 +100,8 @@ export const JOBS: Job[] = [
     id: "depanneur", video: "wwC8HY__AZY", d0: 225, customers: ["Anthony Black"], score: ["Spurs", 43, "Magic", 40], quarter: 2, clock: "7:02", date: "2026-02-01", start: 226, tail: 5,
     rest: { n: "bRun", t: "bRest", v: len(20, 0), m: pm(len(1, 0)), pre: "about" },
     facts: [
-      { at: 2.3, n: "bGap", t: "bGap", v: len(4, 0), m: pm(len(0.3)), pre: "about", live: (t) => (t < 3.8 ? at(LATE, t) : null) },
-      { at: 4.1, n: "bRun", t: "bRun", v: len(20, 0), m: pm(len(1, 0)), pre: "about", star: true, live: (t) => (t < 5.6 ? at(RUN, t) : null) },
+      { at: 2.3, n: "bGap", t: "bGap", v: len(4, 0), m: pm(len(0.3)), pre: "about", live: (t) => at(LATE, t), until: 3.8 },
+      { at: 4.1, n: "bRun", t: "bRun", v: len(20, 0), m: pm(len(1, 0)), pre: "about", star: true, live: (t) => at(RUN, t), until: 5.6 },
       { at: 5.62, n: "bSpeed", t: "bSpeed", v: { k: "kmh", v: 25 }, m: pm({ k: "kmh", v: 2 }), pre: "about" },
       { at: 6.17, n: "gHeight", t: "gHeight", v: len(3.6), m: CM15, pre: "about" },
       { at: 6.45, n: "gLift", t: "gLift", v: len(0.55), m: CM15, pre: "about" },

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type I18n, type Key, LOCALE } from "@/lib/i18n";
 import { at, type Fact, type Job, jobImage, JOBS, type JobId, type Margin, type Tracking, type Value } from "@/lib/jobs";
-import { JobPlayer, type Mode, segmentAt, type Status, YT, type Stop } from "@/lib/jobPlayer";
+import { JobPlayer, segmentAt, type Status, type Stop, type View, YT } from "@/lib/jobPlayer";
 import { watchUrl } from "@/lib/videoSources";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
@@ -51,7 +51,7 @@ const Big = ({ n, v, m, t }: { n: string; v: ReactNode; m: string; t?: string })
   </section>
 );
 
-function Chart({ track, d0, t, onHover, onPick }: { track: Tracking; d0: number; t: number; onHover: (t: number | null) => void; onPick: (t: number) => void }) {
+function Chart({ track, d0, t, quiet, onHover, onPick }: { track: Tracking; d0: number; t: number; /** Pendant l'analyse, pas d'autre chiffre que celui du moment */ quiet: boolean; onHover: (t: number | null) => void; onPick: (t: number) => void }) {
   const i = useI18n(), { tr } = i, box = useRef<SVGSVGElement>(null), [W, setW] = useState(0);
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(e.contentRect.width)); o.observe(box.current!); return () => o.disconnect(); }, []);
   const { segs, ball, feet, axis, marks, top, blocks, gap } = track, wide = W >= 600, H = wide ? 270 : 230, L = 34, R = 14, T = 38, B = 24, hole = wide ? 26 : 10;
@@ -67,9 +67,9 @@ function Chart({ track, d0, t, onHover, onPick }: { track: Tracking; d0: number;
   return (
     <div className="card mt-3 p-3 sm:p-4">
       <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        <span><i className="mr-2 inline-block h-1 w-4 rounded bg-orange align-middle" />{tr("jobs.ball")} <b className="num ml-1">{near(hb)}</b></span>
-        <span><i className="mr-2 inline-block h-1 w-4 rounded bg-teal align-middle" />{tr("jobs.feet")} <b className="num ml-1">{near(hf)}</b></span>
-        <span>{gap ? <>{tr("jobs.gap", { who: track.rival! })} <b className="num ml-1">{i.dist(at(gap, now), 1)}</b></> : tr("jobs.count", { n: blocks.filter((b) => t >= b).length, of: blocks.length })}</span>
+        <span><i className="mr-2 inline-block h-1 w-4 rounded bg-orange align-middle" />{tr("jobs.ball")} {!quiet && <b className="num ml-1">{near(hb)}</b>}</span>
+        <span><i className="mr-2 inline-block h-1 w-4 rounded bg-teal align-middle" />{tr("jobs.feet")} {!quiet && <b className="num ml-1">{near(hf)}</b>}</span>
+        {!quiet && <span>{gap ? <>{tr("jobs.gap", { who: track.rival! })} <b className="num ml-1">{i.dist(at(gap, now), 1)}</b></> : tr("jobs.count", { n: blocks.filter((b) => t >= b).length, of: blocks.length })}</span>}
       </p>
       <svg ref={box} role="img" aria-label={tr("jobs.chart")} width="100%" height={H} className="mt-2 block cursor-pointer touch-pan-y fill-mut text-xs"
         onPointerMove={(e: PointerEvent) => { if (e.pointerType === "mouse") onHover(time(e)); }} onPointerLeave={() => onHover(null)} onClick={(e) => onPick(time(e))}>
@@ -94,23 +94,21 @@ const reading = (...texts: string[]) => Math.min(6, Math.max(3, 1.2 + [...texts.
 
 function Analysis({ job }: { job: Job }) {
   const i = useI18n(), { tr, lang } = i, { config } = useDash(), frame = useRef<HTMLIFrameElement>(null), player = useRef<JobPlayer>(null);
-  const stops = useRef<Stop[]>([]), { track, d0 } = job, segs = track?.segs, start = job.start ?? Math.floor(d0 + (segs?.[0][0] ?? 0)), [now, setNow] = useState<{ t: number; mode: Mode }>({ t: -99, mode: null }), [hover, setHover] = useState<number | null>(null), [status, setStatus] = useState<Status>("hint");
+  const stops = useRef<Stop[]>([]), { track, d0 } = job, segs = track?.segs, start = job.start ?? Math.floor(d0 + (segs?.[0][0] ?? 0)), [now, setNow] = useState<View>({ t: -99, mode: null, step: -1, settled: true }), [hover, setHover] = useState<number | null>(null), [status, setStatus] = useState<Status>("hint");
   useEffect(() => {
     if (!frame.current) return;
-    const p = new JobPlayer({ frame: frame.current, d0, segs, tail: job.tail, stops: () => stops.current, onTime: (t, mode) => setNow({ t, mode }), onStatus: setStatus });
+    const p = new JobPlayer({ frame: frame.current, d0, segs, tail: job.tail, stops: () => stops.current, onView: setNow, onStatus: setStatus });
     player.current = p;
     return () => p.stop();
   }, [d0, segs, job.tail]);
   // L'adresse du lecteur ne change pas avec la langue du site : la lecture en cours n'est pas interrompue.
   const [src] = useState(() => `${YT}/embed/${job.video}?${new URLSearchParams({ start: String(start), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`);
 
-  useEffect(() => { stops.current = job.facts.map((f) => [f.at!, reading(label(i, f), f.t ? tr(k(`f.${f.t}.t`)) : margin(i, f.m))]); });
+  useEffect(() => { stops.current = job.facts.map((f) => ({ at: f.at!, until: f.until, read: reading(label(i, f), f.t ? tr(k(`f.${f.t}.t`)) : margin(i, f.m)) })); });
 
-  const t = hover ?? now.t, inside = !!segs && t >= segs[0][0] && t <= segs[segs.length - 1][1] + 0.2;
-  let cur = -1;
-  if (inside) job.facts.forEach((f, n) => { if (t >= f.at!) cur = n; });
-  const f = job.facts[cur] ?? (inside && (now.mode || hover != null) ? track!.before : job.rest), live = f.live?.(t);
-  const hidden = now.mode && inside && hover == null ? cur : Infinity;
+  // Un seul chiffre à la fois : celui du ralenti en cours, ou celui de l'instant survolé sur la courbe.
+  const t = hover ?? now.t, quiet = hover == null && (now.mode === "both" || now.mode === "slow"), cur = hover != null ? job.facts.filter((f) => hover >= f.at!).length - 1 : now.mode === "slow" ? now.step : -1;
+  const f = job.facts[cur] ?? (track && (now.mode || hover != null) ? track.before : job.rest), live = f.live && (hover != null ? hover < f.until! : !now.settled) ? f.live(t) : null;
   return (
     <>
       <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)]">
@@ -129,12 +127,13 @@ function Analysis({ job }: { job: Job }) {
         </div>
       )}
       {!track && status === "refused" && <p role="status" className="note mt-3">{tr("jobs.refused")}</p>}
-      {track && <Chart track={track} d0={d0} t={t} onHover={setHover} onPick={(x) => player.current?.go(x)} />}
+      {track && <Chart track={track} d0={d0} t={t} quiet={quiet} onHover={setHover} onPick={(x) => player.current?.go(x)} />}
       <ul className={`mt-3 grid grid-cols-2 gap-3 ${track ? "sm:grid-cols-3 lg:grid-cols-6" : "lg:grid-cols-4"}`}>
         {job.facts.map((x, n) => {
-          const body = <><span className="text-[13px] leading-snug text-mut">{label(i, x)}</span><b className="big mt-1.5 text-2xl">{value(i, x)}</b><span className="mt-1.5 text-xs text-mut">{margin(i, x.m)}</span></>;
-          const look = `card flex h-full w-full flex-col items-start p-3.5 text-left transition-opacity duration-200 ${n === cur ? "border-teal!" : x.star ? "border-gold/50!" : ""} ${n > hidden ? "opacity-25" : ""}`;
-          return <li key={x.n}>{track && config.iframe ? <button className={look} onClick={() => player.current?.go(x.at! - 0.1)}>{body}</button> : <div className={look}>{body}</div>}</li>;
+          const later = quiet && n > cur, hide = later || (n === cur && live != null) ? "invisible" : "";
+          const body = <><span className="text-[13px] leading-snug text-mut">{label(i, x)}</span><b className={`big mt-1.5 text-2xl ${hide}`}>{value(i, x)}</b><span className={`mt-1.5 text-xs text-mut ${hide}`}>{margin(i, x.m)}</span></>;
+          const look = `card flex h-full w-full flex-col items-start p-3.5 text-left transition-opacity duration-200 ${n === cur ? "border-teal!" : x.star ? "border-gold/50!" : ""} ${later ? "opacity-40" : ""}`;
+          return <li key={x.n}>{track && config.iframe ? <button className={look} onClick={() => player.current?.fact(n)}>{body}</button> : <div className={look}>{body}</div>}</li>;
         })}
       </ul>
       <p className="note mt-4">{track ? tr("jobs.note", { d: length(i, 0.15), t: show(i, { k: "s", v: 0.05, d: 2 }) }) : tr("jobs.sheet")}{track?.note && ` ${tr(k(track.note))}`}</p>

@@ -545,6 +545,7 @@
     "hint": "Una vez a velocidad real y luego a cámara lenta.",
     "hintSlow": "Cámara lenta sin sonido, con pausas en la imagen para leer los datos.",
     "hintStart": "Si no empieza nada, toca primero el botón de reproducción del vídeo.",
+    "done": "Análisis terminado: se muestran todas las cifras.",
     "refused": "YouTube no permite reproducir este vídeo aquí.",
     "sheet": "Cifras del acta oficial del partido.",
     "video": "Vídeo del partido, reproductor de YouTube",
