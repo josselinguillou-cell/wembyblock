@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>L’Astronaute, mini-jeu</title>
+<meta name="claude:search" content="Mini-jeu spatial en français, jouable au téléphone. Un astronaute très grand contre un ballon, qui part dans l'espace : on reste appuyé pour tourner autour d'une planète, on relâche pour repartir, jusqu'au panier posé sur la lune. Dessin à plat, fond bleu nuit, fiche de paie humoristique à la fin.">
+<style>
+@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Oswald;src:url(oswald-latin-wght-normal.woff2);font-weight:200 700;font-display:swap}
+:root{color-scheme:light;--n:#14181c;--rose:#27357a;--or:#ffd84a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--rose);color:var(--n);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+text{font-family:Oswald,sans-serif;font-weight:700;text-anchor:middle}
+#haut{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px;color:#fff;pointer-events:none}
+#haut b{font:700 30px/1 Oswald,sans-serif;min-width:1.2em}
+#pts{flex:1;display:flex;gap:2px;justify-content:center}
+#pts i{flex:0 1 12px;height:12px;border-radius:6px;background:#14181c40}
+#pts .ok{background:#fff}#pts .top{background:var(--or)}#pts .non{background:var(--n)}#pts .vip{background:#14181c80;box-shadow:inset 0 0 0 2px #fff}
+button,.lien{font:600 17px/1.2 Inter,sans-serif;color:var(--n);border:2.5px solid var(--n);border-radius:12px;min-height:50px;padding:10px 18px;background:#fff;cursor:pointer;text-decoration:none;display:grid;place-items:center;text-align:center;touch-action:manipulation}
+button.p{background:var(--or)}
+button:focus-visible,.lien:focus-visible{outline:3px solid var(--n);outline-offset:3px}
+#son{pointer-events:auto;min-height:44px;padding:4px 12px;font-size:14px}
+.ecran{position:fixed;inset:0;overflow:auto;display:grid;padding:16px;background:#14181c66}
+.ecran[hidden]{display:none}
+.carte{margin:auto;width:min(100%,400px);background:#fff;border:3px solid var(--n);border-radius:16px;padding:20px;display:grid;gap:14px}
+h1{font:700 44px/1 Oswald,sans-serif;text-transform:uppercase}
+.regles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.regles div{border-radius:10px;padding:10px;font-weight:600;font-size:15px;line-height:1.3}
+.regles svg{display:block;height:84px;margin:0 auto 8px}
+.c{background:#ffe1e7}.l{background:#e3e8eb}
+.fiche{position:relative;padding:18px 20px}
+.fiche header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--n);padding-bottom:6px}
+.fiche h2{font:700 26px/1.1 Oswald,sans-serif}.fiche header span{font-size:13px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+dd{text-align:right;font-weight:600;margin:0}
+.net{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid var(--n);padding-top:8px;font-weight:600}
+.net b{font:700 38px/1 Oswald,sans-serif}
+.avis{font:600 21px/1.2 Oswald,sans-serif;color:#b3173b}
+.petit{font-size:14px}.vrai{background:#ffe1e7;border-radius:10px;padding:12px;display:grid;gap:8px;font-size:14px}
+.vrai .lien{font-size:15px;min-height:46px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<style>#haut b{color:#fff}#pts i{background:#ffffff40}#pts .ok{background:var(--or);box-shadow:inset 0 0 0 2px var(--n)}#pts .moyen{background:#fff;box-shadow:inset 0 0 0 2px var(--n)}#pts .non{background:var(--n)}#pts i{height:12px;flex-basis:12px}</style>
+</head>
+<body>
+<svg id="jeu" role="img" aria-label="Wemby en astronaute envoie un ballon vers la lune">
+<g id="cam">
+ <rect x="-3000" y="-3000" width="6400" height="6560" fill="#27357a"/>
+ <g id="scene"></g>
+ <g><rect x="14" y="-12" width="212" height="50" rx="10" fill="#14181c"/><rect x="19" y="-7" width="202" height="40" rx="7" fill="#c81f45"/><text x="120" y="22" font-size="24" fill="#fff">WEMBY SPATIAL</text></g>
+ <g id="fx"></g>
+</g>
+</svg>
+<div id="haut"><b id="nb" aria-label="Planètes visitées">0</b><div id="pts" aria-hidden="true"></div><button id="son" aria-pressed="true">Son activé</button></div>
+<div class="ecran" id="debut"><div class="carte">
+ <h1>L’Astronaute</h1>
+ <p>Un contre, et le ballon part dans l’espace. Restez appuyé pour tourner autour d’une planète, relâchez pour repartir. Objectif&nbsp;: le panier de la lune.</p>
+ <div class="regles"><div class="l"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Cercle allumé&nbsp;: appuyez pour vous accrocher.</div><div class="c"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Trous noirs&nbsp;: repartez avant d’être avalé.</div></div>
+ <button class="p" id="go">Décoller</button>
+</div></div>
+<div class="ecran" id="fin" hidden><div class="carte fiche">
+ <header><h2>Fiche de paie</h2><span>Agence Wemby Spatiale</span></header>
+ <dl id="lignes"></dl>
+ <div class="net"><span id="lib">Net à payer</span><b id="net"></b></div>
+ <p class="avis" id="avis"></p><p class="petit" id="precis"></p>
+ <div class="act"><button class="p" id="re">Rejouer</button><button id="copie">Copier ma fiche</button></div>
+ <div class="vrai"><p><b>Le vrai contre.</b> Le 20 octobre 2026 face à Oklahoma City, Wembanyama contre Chet Holmgren à environ 3,10 m de haut. Le ballon vole environ 6,5 m et retombe dans le public (mesures à l’image).</p><a class="lien" href="https://www.youtube.com/watch?v=WYhUADtburY&amp;t=39s" target="_blank" rel="noopener">Voir la vidéo</a></div>
+</div></div>
+<script>
+{
+"use strict";
+const $=(i)=>document.getElementById(i),N="#14181c",{sin,cos,PI,min,max,abs,hypot,floor,round,random,sign,sqrt}=Math;
+const mel=(a,b,k)=>a+(b-a)*k,bor=(x)=>min(1,max(0,x)),dou=(k)=>k*k*(3-2*k),r1=(x)=>x.toFixed(1);
+const hasard=(a)=>a[floor(random()*a.length)],entre=(a,b)=>a+random()*(b-a);
+const calme=matchMedia("(prefers-reduced-motion:reduce)").matches,DOIGT=matchMedia("(pointer:coarse)").matches;
+
+/* ---- Réglages : tout ce qui change la difficulté est ici ---- */
+const TEMPS=.5,                        // pulsation de la musique, en secondes
+ NB=22,OXY=60,                         // planètes jusqu'à la lune, et secondes d'oxygène
+ VIT=[235,350],                        // vitesse du ballon, première planète et dernière
+ PORTEE=[104,88],                      // distance au centre où l'on peut s'accrocher
+ FEN_MIN=.1,                          // un satellite laisse toujours au moins ce temps, en secondes, pour bien relâcher
+ PASY=212,                             // écart vertical entre deux planètes
+ MOBILES=6,TROUS=4,SATS=9,ETOILES=12,  // planètes qui bougent, trous noirs, satellites et étoiles : même nombre à chaque partie
+ TROU_T=1.5,                           // secondes avant d'être avalé par un trou noir
+ TOURS=2.2,                            // tours autour d'une planète avant que le lien lâche
+ AVANCE=.1;                            // un appui jusqu'à 0,1 s trop tôt compte quand même
+const PAIE={planete:6,etoile:4,lune:30,oxy:1.5,perdu:-4,taille:2.24};
+const DIT={perdu:["Houston ?","Ballon perdu. Encore.","Il reviendra. Ou pas.","Mauvaise orbite."],accroche:["Belle orbite.","Ça tourne.","Gravité, merci."],trou:["Trou noir ! Vite !"],lune:["Un grand vol pour le ballon."],contre:["Un petit contre pour l’homme…"]};
+
+/* ---- Repères : le ballon monte, la caméra le suit ---- */
+const SOL=545,S=.55,WX=120,HX=16,G1=-22,G2=422; // G1, G2 : bords du couloir spatial
+
+/* ---- Dessin ---- */
+const li=(p,w,c)=>{const d=p.map((q)=>r1(q[0])+","+r1(q[1])).join(" ");return[[N,w+5],[c,w]].map(([s,l])=>`<polyline points="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${s}" stroke-width="${l}"/>`).join("")};
+const pl=(x,y,a,e,s,o=1)=>`<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(a)}) scale(${e.toFixed(3)})"${o<1?` opacity="${o.toFixed(2)}"`:""}>${s}</g>`,T=`stroke="${N}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const BALLON=`<circle r="18" fill="#f08a24" ${T}/><path d="M-18 0H18M0 -18V18M-13 -13Q-4 0 -13 13M13 -13Q4 0 13 13" fill="none" stroke="${N}" stroke-width="2"/>`;
+const W={"rire": "<g transform=\"translate(100 84) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10 18Q0 21 10 18Q7 29 0 29Q-7 29 -10 18Z\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"#bfe3ff\" opacity=\".22\"/><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"10\"/><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"none\" stroke=\"#eef2f5\" stroke-width=\"5\"/><path d=\"M66 62Q72 46 86 40\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "coin": "<g transform=\"translate(100 84) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8 22Q2 25 9 18\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"#bfe3ff\" opacity=\".22\"/><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"10\"/><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"none\" stroke=\"#eef2f5\" stroke-width=\"5\"/><path d=\"M66 62Q72 46 86 40\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "droit": "<g transform=\"translate(100 84) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8 22H8\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"#bfe3ff\" opacity=\".22\"/><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"10\"/><ellipse cx=\"100\" cy=\"82\" rx=\"46\" ry=\"52\" fill=\"none\" stroke=\"#eef2f5\" stroke-width=\"5\"/><path d=\"M66 62Q72 46 86 40\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "sac": "<rect x=\"58\" y=\"120\" width=\"84\" height=\"130\" rx=\"10\" fill=\"#9aa7af\" stroke=\"#14181c\" stroke-width=\"2.5\"/>", "corps": "<path d=\"M58 156Q58 138 84 134H116Q142 138 142 156L148 262H52Z\" fill=\"#eef2f5\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" />", "devant": "<rect x=\"66\" y=\"130\" width=\"68\" height=\"14\" rx=\"7\" fill=\"#c3ced5\" stroke=\"#14181c\" stroke-width=\"2.5\"/><rect x=\"78\" y=\"176\" width=\"44\" height=\"34\" rx=\"5\" fill=\"#c3ced5\" stroke=\"#14181c\" stroke-width=\"2.5\"/><circle cx=\"89\" cy=\"187\" r=\"5\" fill=\"#c81f45\" stroke=\"#14181c\" stroke-width=\"2\"/><circle cx=\"103\" cy=\"187\" r=\"5\" fill=\"#ffd84a\" stroke=\"#14181c\" stroke-width=\"2\"/><path d=\"M86 201h28\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g transform=\"translate(100 159) rotate(0)\"><rect x=\"-17\" y=\"-7\" width=\"34\" height=\"14\" rx=\"2\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"2\"/><text y=\"4\" style=\"text-anchor:middle;font:700 10px Oswald,sans-serif;fill:#14181c\">WEMBY</text></g>", "main": "<g transform=\"translate(0 0) rotate(0) scale(1 1)\"><path d=\"M-7 -4L-12 -24\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"12.5\" ry=\"12.5\" fill=\"#14181c\"/><path d=\"M-7 -4L-12 -24\" stroke=\"#f0a24a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#f0a24a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#f0a24a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#f0a24a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#f0a24a\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"10.3\" ry=\"10.3\" fill=\"#f0a24a\"/></g>", "poing": "<g transform=\"translate(0 0) rotate(0)\"><path d=\"M-11 -8Q-12 -12 -6 -12H7Q12 -12 12 -6V6Q12 12 5 12H-5Q-11 12 -11 6Z\" fill=\"#f0a24a\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-11 -4H1M-11 2H1M-10 7H1\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"};
+function plie(a,b,l,s){const dx=b[0]-a[0],dy=b[1]-a[1],d=hypot(dx,dy)||1,h=sqrt(max(0,l*l-d*d/4));return[(a[0]+b[0])/2-dy/d*h*s,(a[1]+b[1])/2+dx/d*h*s]}
+/* Wemby de face, pieds en (x, SOL - air) ; c : accroupi 0 à 1 ; b : bras levé 0 à 1 ; tir : ballon en main */
+function wemby(x,air,c,b,{mine="coin",ph=0,tir=0}={}){
+ const e=c*62,y=SOL-air-432*S,ep=[140,157+e],m=[mel(168,129,b),mel(262+e*.6,-32+e,b)],k=plie(ep,m,max(88,hypot(m[0]-ep[0],m[1]-ep[1])/2*1.01),b>.5?1:-1),ep2=[60,158+e];
+ let s="";for(const q of[-1,1]){const p=air>4?[100+q*24,418-min(26,air*.2)*(q>0?1:.2)]:[100+q*28+sin(ph+(q>0?PI:0))*24*(ph?1:0),432-max(0,cos(ph+(q>0?PI:0)))*16*(ph?1:0)],h=[100+q*20,250+e];
+  s+=li([h,plie(h,p,90,-q),p],27,"#eef2f5")+`<path d="M${r1(p[0]-17)} ${r1(p[1]+6)}q-3 -18 17 -18q18 0 20 18z" fill="#e4572e" ${T}/>`}
+ const m2=tir?[92,m[1]+16]:[mel(26,34,b),mel(250,236,b)+e*.7],k2=plie(ep2,m2,max(62,hypot(m2[0]-ep2[0],m2[1]-ep2[1])/2*1.01),tir?-1:1);
+ if(tir)s+=li([ep2,k2,m2],22,"#eef2f5")+pl(m2[0],m2[1],0,1,W.poing);
+ s=`<g transform="translate(0 ${r1(e)})">${W.sac}</g>`+s+`<g transform="translate(0 ${r1(e)})">${W.corps}${W[mine]}${W.devant}</g>`;
+ if(!tir)s+=li([ep2,k2,m2],22,"#eef2f5")+pl(m2[0],m2[1],0,1,W.poing);
+ s+=li([ep,k,m],22,"#eef2f5")+li([[mel(k[0],m[0],.72),mel(k[1],m[1],.72)],m],14,"#eef2f5")+(b>.4?pl(m[0],m[1],0,1.55,W.main):pl(m[0],m[1],0,1,W.poing));
+ return`<ellipse cx="${r1(x)}" cy="${SOL+3}" rx="${r1(38-air*.08)}" ry="6" fill="${N}" opacity=".35"/>`+pl(x-100*S,y,0,S,s)}
+/* ---- Son : tout est fabriqué ici, aucun fichier ---- */
+let ac=null,son=true;try{son=localStorage.astronauteSon!=="0"}catch{}
+const note=(f0,f1,d,v,ty="sine",q=0)=>{if(!ac||!son)return;const t=ac.currentTime+q,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+let bruitB;const bruit=(f,d,v,ty="bandpass")=>{if(!ac||!son)return;if(!bruitB){bruitB=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const x=bruitB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=random()*2-1}const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruitB;q.type=ty;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)};
+const majSon=()=>{$("son").textContent=son?"Son activé":"Son coupé";$("son").setAttribute("aria-pressed",son)};majSon();
+$("son").onclick=()=>{son=!son;majSon();try{localStorage.astronauteSon=son?"1":"0"}catch{}};
+
+
+
+/* ---- Partie ---- */
+let B=null,P=[],SA=[],ET=[],t=0,etat="attente",phase="",z0=0,appui=false,tApp=-9,secousse=0,pulse=-1,bulle=null,affiche=null,fx=[],res,der=performance.now(),vue=[0,-60,400,660],cam=0,oxy=OXY,k0=0,LUNE=null,trace=[],lib=false;
+const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}},fxt=(m,c,star,x,y)=>fx.push({t,m,c,star,x,y});
+const melange=(a)=>{for(let i=a.length-1;i>0;i--){const j=floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const px=(p,q=t)=>p.x+(p.mob?sin(q*1.5+p.f)*p.mob:0);
+const vit=(i)=>mel(VIT[0],VIT[1],bor(i/(NB-1))),portee=(p)=>p.r+mel(PORTEE[0],PORTEE[1],p.i/(NB-1))-28;
+const TEINTES=[["#e4572e","#c74420"],["#5fc3e4","#3b9cbf"],["#f6b73c","#d99420"],["#8fd6a8","#5fb98a"],["#ef5b7b","#c81f45"],["#c9a7f0","#9a6bd0"]];
+/* durée, en secondes, pendant laquelle on peut relâcher de l'orbite de a (sens s) et rejoindre b sans toucher un satellite */
+function fenetre(a,b,s,S){const v=vit(a.i),R=orb(a),po=portee(b)-10;let run=0,m=0;for(let g=0;g<480;g++){const w=g*PI/120*s,x=a.x+cos(w)*R,y=a.y+sin(w)*R,ux=-sin(w)*s,uy=cos(w)*s,l=(b.x-x)*ux+(b.y-y)*uy,d=abs((b.x-x)*uy-(b.y-y)*ux);let ok=l>0&&d<po;
+ if(ok){const e=l-sqrt(po*po-d*d);ok=x+ux*e>G1+8&&x+ux*e<G2-8&&!S.some((q)=>{const k=min(e,max(0,(q.x-x)*ux+(q.y-y)*uy));return hypot(x+ux*k-q.x,y+uy*k-q.y)<33})}
+ run=ok?run+1:0;m=max(m,run)}return min(m,239)*PI/120*R/v}
+/* même composition à chaque partie, tirage au sort des places ; les deux premières planètes sont toujours les mêmes */
+function carte(){const l=melange([...Array(NB-3)].map((_,i)=>i+3)),mob=l.slice(0,MOBILES),tr=[],l2=l.slice(MOBILES);for(const i of l2)if(tr.length<TROUS&&!tr.some((j)=>abs(i-j)<2)&&i<NB-1)tr.push(i);
+ P=[];let cote=1;for(let i=0;i<NB;i++){const x=i===0?205:i===1?110:200+cote*entre(40,105);if(i>0)cote=random()<.8?-cote:cote;if(i===0)cote=1;const trou=tr.includes(i);P.push({i,x,y:70-i*PASY,r:trou?22:i<2?34:entre(22,36),mob:mob.includes(i)?entre(26,44):0,f:random()*6,trou,k:floor(random()*4),c:TEINTES[(i*5+floor(random()*3))%6]})}
+ LUNE={x:200,y:70-NB*PASY-70,r:120};
+ const h=melange([...Array(NB-2)].map((_,i)=>i+1));
+ // satellites : au bord du trajet direct, jamais dans une orbite ; étoiles : sur le trajet
+ SA=[];for(const i of h){if(SA.length>=SATS)break;const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L=hypot(dx,dy);
+  for(let e=0;e<14;e++){const c=random()<.5?-1:1,k=entre(.42,.6),d=entre(48,84),q={x:mel(a.x,b.x,k)-dy/L*c*d,y:mel(a.y,b.y,k)+dx/L*c*d,a:entre(-30,30),f:random()*6,i};if(q.x<14||q.x>386||P.some((u)=>hypot(u.x-q.x,u.y-q.y)<orb(u)+36+u.mob))continue;if(min(fenetre(a,b,1,[q]),fenetre(a,b,-1,[q]))>=FEN_MIN){SA.push(q);break}}}
+ ET=melange([...Array(NB-1)].map((_,i)=>i)).slice(0,ETOILES).map((i)=>{const a=P[i],b=P[i+1],k=entre(.44,.56);return{x:mel(a.x,b.x,k)+entre(-14,14),y:mel(a.y,b.y,k),i}}).filter((e)=>!SA.some((s)=>hypot(s.x-e.x,s.y-e.y)<46))}
+function commence(){res={planetes:0,etoiles:0,perdus:0,lune:false,oxy:0};t=0;oxy=OXY;pulse=-1;bulle=affiche=null;fx=[];trace=[];cam=0;k0=0;lib=false;carte();etat="jeu";phase="contre";z0=0;appui=false;tApp=-9;
+ B={x:-30,y:200,vx:0,vy:0,p:null,der:-1,q:0};$("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(NB);$("debut").hidden=$("fin").hidden=true;der=performance.now()}
+const MAINC=()=>[WX+HX,SOL-(432+22)*S-46]; // endroit du contre de départ
+const proche=(q=0)=>{let m=null,d0=1e9;for(const p of P){const d=hypot(px(p)-B.x-B.vx*q,p.y-B.y-B.vy*q);if(d<portee(p)&&d<d0){d0=d;m=p}}return m};
+function enfonce(){if(etat!=="jeu")return;appui=true;tApp=t;
+ if(phase==="contre"){const f=t-z0;if(f<.9)return;const[x,y]=MAINC();phase="vol";z0=t;tApp=-9;B.x=x;B.y=y;const a=Math.atan2(P[0].y-20-y,P[0].x-62-x),v=vit(0);B.vx=v*cos(a);B.vy=v*sin(a);fxt("CONTRÉ","#ffd84a",1,x,y);dire("contre",1.6);secousse=calme?0:9;note(180,40,.25,.7);bruit(1800,.14,.5);try{navigator.vibrate?.(30)}catch{}return}
+ if(phase==="vol"&&!B.p)accroche()}
+function accroche(){const p=proche();if(!p)return false;const dx=B.x-px(p),dy=B.y-p.y;B.p=p;B.rr=hypot(dx,dy);B.a=Math.atan2(dy,dx);B.s=sign(dx*B.vy-dy*B.vx)||1;B.tour=0;B.t=t;B.auto=false;tApp=-9;
+ if(p.i>B.der){for(let i=B.der+1;i<=p.i;i++)$("pts").children[i].className=i===p.i?"ok":"moyen";res.planetes++;B.der=p.i;$("nb").textContent=res.planetes;if(p.trou)dire("trou",1.2);else if(random()<.25)dire("accroche",.9)}
+ note(p.trou?140:420+p.i*18,p.trou?90:640+p.i*22,.14,.12,"triangle");return true}
+function lache(){const v=vit(B.p.i),w=B.s*v/B.rr;B.vx=-sin(B.a)*B.rr*w;B.vy=cos(B.a)*B.rr*w;B.quitte=B.p;B.p=null;B.auto=false;B.d=t;bruit(1500,.12,.1);note(700,980,.1,.08,"triangle")}
+function releve(){if(!appui)return;appui=false;tApp=-9;if(etat==="jeu"&&phase==="vol"&&B.p&&(!B.auto||B.pris)){B.pris=false;lache()}}
+function presse(){enfonce();if(etat==="jeu"&&phase==="vol"&&B.p&&B.auto)B.pris=true}
+function perdu(m){res.perdus++;fxt(m,"#fff",0);dire("perdu");note(300,90,.4,.14,"sawtooth");bruit(700,.25,.2);secousse=calme?0:6;phase="perdu";z0=t;B.p=null}
+function revient(){const p=P[max(0,B.der)];phase="vol";z0=t;B.p=p;B.auto=true;B.pris=appui;B.rr=orb(p);B.a=PI/2;B.s=p.x>200?1:-1;B.t=t;B.tour=0;trace=[]}
+const orb=(p)=>p.r+34;
+function avance(dt){
+ t+=dt;const p0=floor(t/TEMPS*mel(1,1.4,max(0,B.der)/NB));if(p0!==pulse){pulse=p0;note(82,42,.14,p0%2?.16:.26);if(p0%2)bruit(6500,.035,.04,"highpass");if(p0%4===3)note(392,392,.08,.04,"triangle");if(p0%8===5)note(523,523,.1,.035,"triangle")}
+ affiche=null;const f=t-z0;
+ if(phase==="contre"){const k=bor(f/.9),[x,y]=MAINC();B.x=mel(-40,x-30,k);B.y=mel(330,y+4,k)-sin(k*PI)*60;if(k===1)affiche="Touchez pour contrer";return}
+ if(phase==="lune"){if(f>2.6)termine();return}
+ // premier passage : le temps attend que l'on s'accroche
+ const pr=proche();if(phase==="vol"&&B.der<0&&!B.p&&pr&&hypot(px(pr)-B.x,pr.y-B.y)<portee(pr)-14){affiche="Appuyez et restez appuyé";return}
+ oxy=max(0,oxy-dt);if(oxy<=0){etat="jeu";termine();return}if(oxy<10&&Math.ceil(oxy)!==Math.ceil(oxy+dt))note(1200,1200,.06,.1,"square");
+ if(phase==="perdu"){B.x+=B.vx*dt*.6;B.y+=B.vy*dt*.6;if(f>.7)revient();return}
+ if(B.p){const p=B.p,v=vit(p.i),o=p.trou?max(p.r+4,orb(p)-(t-B.t)/TROU_T*(orb(p)-p.r-4)):orb(p);B.rr+=(o-B.rr)*min(1,dt*(p.trou?9:5));const da=B.s*v/B.rr*dt;B.a+=da;B.tour+=abs(da)/PI/2;B.x=px(p)+cos(B.a)*B.rr;B.y=p.y+sin(B.a)*B.rr;
+  if(B.der<=1&&!B.auto)affiche=B.der?"Relâchez vers la planète suivante":"Relâchez pour repartir tout droit, vers le haut";if(B.auto)affiche="Appuyez, puis relâchez pour repartir";
+  if(!B.auto){if(p.trou&&t-B.t>TROU_T)perdu("AVALÉ");else if(!p.trou&&B.tour>TOURS+(p.i<1?3:0))lache()}else if(p.trou){B.t=t-.3}}
+ else{B.x+=B.vx*dt;B.y+=B.vy*dt;if(appui&&t-tApp<=AVANCE)accroche();
+  for(const p of P)if(hypot(px(p)-B.x,p.y-B.y)<p.r+9){perdu(p.trou?"AVALÉ":"CRASH");return}
+  for(const s of SA)if(hypot(s.x-B.x,s.y+sin(t+s.f)*5-B.y)<25){s.hit=t;perdu("SATELLITE");return}
+  if(hypot(LUNE.x-B.x,LUNE.y-B.y)<LUNE.r+14){phase="lune";z0=t;res.lune=true;res.oxy=oxy;B.lx=B.x;B.ly=B.y;dire("lune",2.4);fxt("ALUNISSAGE","#ffd84a",1,B.x,B.y);note(523,523,.12,.12,"triangle");note(659,659,.12,.12,"triangle",.12);note(784,784,.3,.14,"triangle",.24);return}
+  const n=P[min(NB-1,B.der+1)];if(B.x<G1||B.x>G2||B.y>70+PASY+260||B.y>(P[max(0,B.der)].y+230)||(B.der<NB-1&&B.y<n.y-PASY*1.35)||B.y<LUNE.y-150){perdu("PERDU DANS L’ESPACE");return}}
+ for(const e of ET)if(!e.pris&&hypot(e.x-B.x,e.y-B.y)<27){e.pris=t;res.etoiles++;note(1320,1760,.12,.12,"triangle")}
+ trace.push([B.x,B.y,t]);while(trace.length&&t-trace[0][2]>.35)trace.shift()}
+const eur=(x)=>(x<0?"−\u00a0":"")+abs(x).toFixed(2).replace(".",",")+"\u00a0€";
+let texte="";
+function termine(){
+ etat="fin";const L=[["Planètes visitées : "+res.planetes+" sur "+NB,res.planetes*PAIE.planete],["Étoiles ramassées : "+res.etoiles+" sur "+ET.length,res.etoiles*PAIE.etoile]];
+ if(res.lune)L.push(["Livraison sur la lune",PAIE.lune],["Oxygène rendu : "+floor(res.oxy)+" s",floor(res.oxy)*PAIE.oxy]);L.push(["Prime de hauteur (2,24 m)",PAIE.taille]);if(res.perdus)L.push(["Ballons perdus : "+res.perdus,res.perdus*PAIE.perdu]);
+ const net=L.reduce((s,l)=>s+l[1],0),avis=res.lune&&!res.perdus&&res.planetes===NB?"Trajectoire parfaite. La lune demande un autographe.":res.lune&&res.perdus<3?"Mission accomplie. Le public rend le ballon ?":res.lune?"Arrivé sur la lune, par les petites routes.":res.planetes>NB*.6?"Si près. La lune vous a fait signe.":res.planetes>4?"Panne d’oxygène. Ouvrez une fenêtre.":"Le ballon est retombé dans le public.";
+ $("lignes").innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${eur(b)}</dd>`).join("");$("net").textContent=eur(abs(net));$("lib").textContent=net<0?"Vous nous devez":"Net à payer";$("avis").textContent=avis;
+ let rec=null;try{rec=localStorage.astronauteRecord;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.astronauteRecord=net}catch{}
+ $("precis").textContent=rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`;
+ texte=`L’Astronaute, fiche de paie : ${res.planetes} planètes sur ${NB}, ${res.etoiles} étoiles${res.lune?", ballon livré sur la lune":""}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
+ $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+/* ---- Images ---- */
+const FIXES=[...Array(90)].map((_,i)=>[(i*197)%1500-550,(i*331)%760,i%5?1.6:2.8,i%3]);
+function planete(p,x,on){const r=p.r,[a,b]=p.c;let s="";
+ if(p.trou){for(let i=3;i;i--)s+=`<ellipse rx="${r+i*8}" ry="${r+i*8-3}" fill="none" stroke="${["#ffd84a","#e4572e","#7a3fb0"][i-1]}" stroke-width="4" stroke-dasharray="${20+i*9} ${8+i*4}" transform="rotate(${r1(-t*(150-i*30))})"/>`;return s+`<circle r="${r}" fill="#05070c" stroke="${N}" stroke-width="3"/>`}
+ if(p.k===1)s+=`<path d="M${-r-15} 6A${r+15} 11 0 0 1 ${r+15} -6" fill="none" stroke="${N}" stroke-width="11"/><path d="M${-r-15} 6A${r+15} 11 0 0 1 ${r+15} -6" fill="none" stroke="#f3e3ae" stroke-width="6"/>`;
+ s+=`<circle r="${r1(r)}" fill="${a}" ${T}/>`;
+ if(p.k===0)s+=`<circle cx="${-r*.35}" cy="${-r*.3}" r="${r*.2}" fill="${b}"/><circle cx="${r*.35}" cy="${r*.1}" r="${r*.28}" fill="${b}"/><circle cx="${-r*.2}" cy="${r*.5}" r="${r*.15}" fill="${b}"/>`;
+ else if(p.k===2)s+=`<path d="M${-r*.93} ${-r*.3}H${r*.93}M${-r*.96} ${r*.12}H${r*.96}M${-r*.8} ${r*.52}H${r*.8}" stroke="${b}" stroke-width="${r*.17}"/><circle r="${r1(r)}" fill="none" ${T}/>`;
+ else if(p.k===3)s+=`<path d="M${-r} 0H${r}M0 ${-r}V${r}M${-r*.7} ${-r*.7}Q${-r*.2} 0 ${-r*.7} ${r*.7}M${r*.7} ${-r*.7}Q${r*.2} 0 ${r*.7} ${r*.7}" fill="none" stroke="${N}" stroke-width="2.5"/>`;
+ else s+=`<path d="M${-r-15} 6A${r+15} 11 0 0 0 ${r+15} -6" fill="none" stroke="${N}" stroke-width="11"/><path d="M${-r-15} 6A${r+15} 11 0 0 0 ${r+15} -6" fill="none" stroke="#f3e3ae" stroke-width="6"/>`;
+ return s}
+const SAT=`<path d="M-34 0H34" stroke="${N}" stroke-width="7"/><path d="M-34 0H34" stroke="#c3ced5" stroke-width="3"/><rect x="-44" y="-11" width="25" height="22" fill="#3b6fd0" ${T}/><rect x="19" y="-11" width="25" height="22" fill="#3b6fd0" ${T}/><path d="M-32 -11V11M31 -11V11M-44 0H-19M19 0H44" stroke="#bfe3ff" stroke-width="1.800"/><rect x="-12" y="-14" width="24" height="28" rx="4" fill="#eef2f5" ${T}/><path d="M0 -14V-24" stroke="${N}" stroke-width="3"/><circle cy="-26" r="4" fill="#c81f45" ${T}/>`,
+ ETOILE=`<path d="M0 -15L4.500 -5L15 -4L7 3.500L9.500 14L0 8L-9.500 14L-7 3.500L-15 -4L-4.500 -5Z" fill="#ffd84a" ${T}/>`,
+ FUSEE=`<path d="M-24 0L-34 26H34L24 0Z" fill="#c81f45" ${T}/><path d="M-24 4V-92Q-22 -140 0 -160Q22 -140 24 -92V4Z" fill="#eef2f5" ${T}/><path d="M-23 -100Q-16 -140 0 -160Q16 -140 23 -100Z" fill="#c81f45" ${T}/><circle cy="-72" r="13" fill="#bfe3ff" ${T}/><path d="M-24 -30H24" stroke="${N}" stroke-width="2.500"/>`;
+function dessine(){
+ const jeu=etat!=="attente"&&B;if(jeu){const w=phase==="lune"?LUNE.y-565:min(0,(B.p&&!B.auto?mel(B.y,B.p.y,.7):B.y)-(B.der<0?300:445));cam+=(w-cam)*(etat==="jeu"?.09:.2)}else cam=0;
+ const c=-cam;let s="";const L=vue[0],H=vue[3],haut=vue[1];
+ for(const[x,y,r,q]of FIXES){const Y=((y+c*(.12+q*.08))%(H+40)+H+40)%(H+40)+haut-20;s+=`<circle cx="${x}" cy="${r1(Y)}" r="${r}" fill="#fff" opacity="${(.45+.3*sin(t*2+x)).toFixed(2)}"/>`}
+ s+=`<g transform="translate(0 ${r1(c)})">`;
+ s+=`<path d="M${G1-26} 640V${LUNE?LUNE.y-300:-900}M${G2+26} 640V${LUNE?LUNE.y-300:-900}" stroke="#fff" stroke-width="3" stroke-dasharray="3 22" stroke-linecap="round" opacity=".5"/>`;
+ if(c<620){s+=`<ellipse cx="200" cy="1645" rx="2300" ry="1100" fill="#8fd6a8" ${T}/><path d="M-60 566q60 -16 150 -10q90 10 60 22q-90 16 -210 -12M250 590q70 -18 160 -4q40 12 -30 18q-90 4 -130 -14" fill="#5fb98a"/>`+pl(330,556,0,1.05,FUSEE)}
+ if(jeu){
+  // la lune et son panier
+  if(LUNE.y+c>haut-260){s+=pl(LUNE.x,LUNE.y,0,1,`<circle r="${LUNE.r}" fill="#f3e3ae" ${T}/><circle cx="-52" cy="-20" r="20" fill="#dcc988"/><circle cx="38" cy="38" r="26" fill="#dcc988"/><circle cx="-18" cy="58" r="13" fill="#dcc988"/><circle cx="58" cy="-34" r="12" fill="#dcc988"/>`);
+   const fl=phase==="lune"?t-z0:-1,X=LUNE.x+62,Y=LUNE.y-LUNE.r-96;s+=`<path d="M${X+30} ${Y+112}V${Y-34}" stroke="${N}" stroke-width="13"/><path d="M${X+30} ${Y+112}V${Y-34}" stroke="#7d8a93" stroke-width="8"/><rect x="${X+20}" y="${Y-62}" width="12" height="76" rx="3" fill="#fff" ${T}/>`;
+   s+=`<g transform="translate(0 ${r1(LUNE.y-LUNE.r+10-SOL)})">${wemby(LUNE.x-46,fl>0?abs(sin(fl*4))*26:0,0,fl>0?1:0,{mine:"rire"})}</g>`;
+   if(fl>=0){const k=bor(fl/.9),x=mel(B.lx,X,k),y=mel(B.ly,Y,k)-sin(k*PI)*150;if(fl<1.3)s+=pl(x,fl<.9?y:Y+(fl-.9)*160,t*400,1,BALLON)}
+   s+=`<path d="M${X-19} ${Y+2}l7 30M${X-7} ${Y+2}l3 30M${X+7} ${Y+2}l-3 30M${X+19} ${Y+2}l-7 30M${X-16} ${Y+16}h32" stroke="#fff" stroke-width="2.500"/><path d="M${X-21} ${Y}h42" stroke="${N}" stroke-width="10" stroke-linecap="round"/><path d="M${X-21} ${Y}h42" stroke="#f0622d" stroke-width="5.500" stroke-linecap="round"/>`}
+  const pr=phase==="vol"&&!B.p?proche():null;
+  for(const p of P){if(p.y+c<haut-140||p.y+c>haut+H+140)continue;const x=px(p),on=pr===p||B.p===p,pt=portee(p);
+   if(p.mob)s+=`<path d="M${r1(p.x-p.mob)} ${p.y}H${r1(p.x+p.mob)}" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".7"/>`;
+   if(p.i>=B.der)s+=`<circle cx="${r1(x)}" cy="${p.y}" r="${r1(pt)}" fill="${on?"#ffd84a":"#fff"}" fill-opacity="${on?.2:.07}" stroke="${on?"#ffd84a":"#fff"}" stroke-width="${on?4:2.5}" stroke-dasharray="${on?"none":"7 8"}" stroke-opacity="${on?1:.6}"/>`;
+   s+=pl(x,p.y,p.k===3?t*20:0,1,planete(p,x))}
+  for(const e of ET){if(e.y+c<haut-40||e.y+c>haut+H+40)continue;if(!e.pris)s+=pl(e.x,e.y,sin(t*3+e.i)*12,1,ETOILE);else if(t-e.pris<.35)s+=pl(e.x,e.y-(t-e.pris)*90,0,1+(t-e.pris)*2,ETOILE,1-(t-e.pris)/.35)}
+  for(const q of SA){if(q.y+c<haut-60||q.y+c>haut+H+60)continue;s+=pl(q.x,q.y+sin(t+q.f)*5,q.a+(q.hit&&t-q.hit<1?(t-q.hit)*400:0),.92,SAT)}
+  // Wemby au départ
+  if(c<560){const f=t-z0,co=phase==="contre",sa=!co&&B.der<0?bor(1-(t-z0)/.6):0;s+=wemby(WX,sa?sin(sa*PI)*30:0,co?.3+.1*sin(t*5):0,co?0:sa?1:B.der<0?.4:0,{mine:co?"droit":"rire"})}
+  if(phase!=="lune"){
+   if(trace.length>1&&phase==="vol")for(let i=1;i<trace.length;i+=2)s+=`<circle cx="${r1(trace[i][0])}" cy="${r1(trace[i][1])}" r="${r1(2+i/trace.length*8)}" fill="#f08a24" opacity="${(.12+i/trace.length*.3).toFixed(2)}"/>`;
+   if(B.p){const x=px(B.p),y=B.p.y,k=B.p.trou?bor((t-B.t)/TROU_T):bor(B.tour/TOURS),rouge=k>.7&&!B.auto;s+=`<path d="M${r1(x)} ${y}L${r1(B.x)} ${r1(B.y)}" stroke="${N}" stroke-width="8"/><path d="M${r1(x)} ${y}L${r1(B.x)} ${r1(B.y)}" stroke="${rouge?"#ff6b5e":"#ffd84a"}" stroke-width="4" stroke-dasharray="${rouge?"6 5":"none"}"/>`;
+    const w=B.s,dx=-sin(B.a)*w,dy=cos(B.a)*w,n=B.der<2?9:4;for(let i=2;i<2+n;i++)s+=`<circle cx="${r1(B.x+dx*i*14)}" cy="${r1(B.y+dy*i*14)}" r="${r1(4.6-i*.25)}" fill="#fff" stroke="${N}" stroke-width="1.500"/>`}
+   const pd=phase==="perdu"?bor((t-z0)/.7):0;s+=pl(B.x,B.y,t*300,(1-pd)*.86+.001,BALLON)}
+ }else{s+=wemby(WX+60,0,.12+sin(t*3)*.06,0,{mine:"rire"})+pl(300,150+sin(t)*8,0,1,planete({r:36,k:1,c:TEINTES[2]},0))+pl(70,60,0,1,planete({r:24,k:0,c:TEINTES[4]},0))}
+ s+="</g>";$("scene").innerHTML=s;
+ s="";if(jeu){const k=oxy/OXY,b=oxy<10&&etat==="jeu";s+=`<rect x="240" y="-12" width="146" height="50" rx="10" fill="${N}"/><text x="313" y="13" font-size="17" fill="${b?"#ff6b5e":"#fff"}">OXYGÈNE ${Math.ceil(oxy)} S</text><rect x="252" y="21" width="122" height="9" rx="4.500" fill="#59656e"/><rect x="252" y="21" width="${r1(122*k)}" height="9" rx="4.500" fill="${b?"#ff6b5e":"#7ff5ee"}"/>`}
+ fx=fx.filter((f)=>t-f.t<.8);
+ for(const f of fx){const z=t-f.t,k=bor(z/.12);
+  if(f.star&&z<.18)s+=`<path transform="translate(${r1(f.x)} ${r1(f.y+c)}) scale(${(.45+k*.5).toFixed(2)})" d="M0 -58L12 -24L44 -40L27 -9L60 4L26 15L38 48L7 28L-10 60L-16 26L-50 36L-29 7L-58 -10L-24 -16L-34 -48L-8 -27Z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`;
+  const g=f.m.length>14?26:32,l=f.m.length*g*.5+34;s+=`<g opacity="${(1-bor((z-.55)/.25)).toFixed(2)}" transform="translate(200 584) rotate(-3) scale(${(1.6-.6*k).toFixed(2)})"><rect x="${r1(-l/2)}" y="${-g*.75}" width="${r1(l)}" height="${g*1.5}" rx="8" fill="${f.c}" stroke="${N}" stroke-width="4"/><text y="${g*.36}" font-size="${g}" fill="${f.c==="#fff"?"#c81f45":N}">${f.m}</text></g>`}
+ if(bulle&&t>bulle.a)bulle=null;
+ if(bulle&&etat==="jeu"){const l=bulle.x.length*8.300+30;s+=`<g transform="translate(200 70)"><rect x="${r1(-l/2)}" y="-20" width="${r1(l)}" height="40" rx="8" fill="#fff" stroke="${N}" stroke-width="3"/><text y="7" font-size="18" style="font-weight:600" fill="${N}">${bulle.x}</text></g>`}
+ if(affiche&&etat==="jeu"&&!fx.length)s+=`<g transform="translate(200 586)"><rect x="-190" y="-19" width="380" height="36" rx="8" fill="${N}"/><text y="7" font-size="17" style="font-weight:600" fill="#fff">${affiche}</text></g>`;
+ $("fx").innerHTML=s;
+ $("cam").setAttribute("transform",secousse>.3?`translate(${r1((random()-.5)*secousse*2)} ${r1((random()-.5)*secousse*2)})`:"");secousse*=.86}
+function taille(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const H=max(705,400*h/w),L=H*w/h;vue=[200-L/2,612-H,L,H];$("jeu").setAttribute("viewBox",vue.map(r1).join(" "))}
+addEventListener("resize",taille);taille();
+function image(n){const dt=min(.05,max(0,(n-der)/1000));der=n;if(etat==="jeu")avance(dt);else t+=dt;dessine();requestAnimationFrame(image)}
+$("r1").innerHTML=pl(0,-30,0,.8,`<circle r="50" fill="#ffd84a" fill-opacity=".35" stroke="#d99420" stroke-width="4"/>`+planete({r:26,k:0,c:TEINTES[0]},0))+pl(32,-56,0,.62,BALLON);$("r2").innerHTML=pl(0,-30,0,.82,planete({r:20,trou:1,c:TEINTES[0]},0));
+const depart=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}commence()};
+$("go").onclick=depart;$("re").onclick=depart;
+const J=$("jeu");J.addEventListener("pointerdown",(e)=>{e.preventDefault();try{J.setPointerCapture(e.pointerId)}catch{}presse()});
+for(const k of["pointerup","pointercancel"])addEventListener(k,releve);addEventListener("blur",releve);
+addEventListener("keydown",(e)=>{if(etat==="jeu"&&(e.key===" "||e.key==="Enter")){e.preventDefault();if(!e.repeat)presse()}});
+addEventListener("keyup",(e)=>{if(e.key===" "||e.key==="Enter")releve()});
+$("copie").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texte)}catch{ok=false}$("copie").textContent=ok?"Copié":"Copie refusée"};
+requestAnimationFrame(image);
+/* prise pour les essais automatiques */
+window.__jeu={get t(){return t},get B(){return B},get P(){return P},get SA(){return SA},get ET(){return ET},get LUNE(){return LUNE},get phase(){return phase},get etat(){return etat},get res(){return res},get oxy(){return oxy},get appui(){return appui},presse,releve,px,vit,portee,proche,NB,PASY,G1,G2,orb,fenetre};
+}
+</script>
+</body>
+</html>
