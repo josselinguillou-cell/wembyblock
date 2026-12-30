@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Le Livreur, mini-jeu</title>
+<meta name="claude:search" content="Mini-jeu d'adresse en français, jouable au téléphone. Un livreur très grand contre deux clients qui renvoient leur colis, puis livre le ballon d'un tir à trois points : on tire vers le bas pour régler la hauteur et on relâche pour sauter ou tirer. Dessin à plat, fond orange, fiche de paie humoristique à la fin.">
+<style>
+@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Oswald;src:url(oswald-latin-wght-normal.woff2);font-weight:200 700;font-display:swap}
+:root{color-scheme:light;--n:#14181c;--rose:#ffa15c;--or:#ffd84a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--rose);color:var(--n);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+text{font-family:Oswald,sans-serif;font-weight:700;text-anchor:middle}
+#haut{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px;color:#fff;pointer-events:none}
+#haut b{font:700 30px/1 Oswald,sans-serif;min-width:1.2em}
+#pts{flex:1;display:flex;gap:2px;justify-content:center}
+#pts i{flex:0 1 12px;height:12px;border-radius:6px;background:#14181c40}
+#pts .ok{background:#fff}#pts .top{background:var(--or)}#pts .non{background:var(--n)}#pts .vip{background:#14181c80;box-shadow:inset 0 0 0 2px #fff}
+button,.lien{font:600 17px/1.2 Inter,sans-serif;color:var(--n);border:2.5px solid var(--n);border-radius:12px;min-height:50px;padding:10px 18px;background:#fff;cursor:pointer;text-decoration:none;display:grid;place-items:center;text-align:center;touch-action:manipulation}
+button.p{background:var(--or)}
+button:focus-visible,.lien:focus-visible{outline:3px solid var(--n);outline-offset:3px}
+#son{pointer-events:auto;min-height:44px;padding:4px 12px;font-size:14px}
+.ecran{position:fixed;inset:0;overflow:auto;display:grid;padding:16px;background:#14181c66}
+.ecran[hidden]{display:none}
+.carte{margin:auto;width:min(100%,400px);background:#fff;border:3px solid var(--n);border-radius:16px;padding:20px;display:grid;gap:14px}
+h1{font:700 44px/1 Oswald,sans-serif;text-transform:uppercase}
+.regles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.regles div{border-radius:10px;padding:10px;font-weight:600;font-size:15px;line-height:1.3}
+.regles svg{display:block;height:84px;margin:0 auto 8px}
+.c{background:#ffe1e7}.l{background:#e3e8eb}
+.fiche{position:relative;padding:18px 20px}
+.fiche header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--n);padding-bottom:6px}
+.fiche h2{font:700 26px/1.1 Oswald,sans-serif}.fiche header span{font-size:13px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+dd{text-align:right;font-weight:600;margin:0}
+.net{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid var(--n);padding-top:8px;font-weight:600}
+.net b{font:700 38px/1 Oswald,sans-serif}
+.avis{font:600 21px/1.2 Oswald,sans-serif;color:#b3173b}
+.petit{font-size:14px}.vrai{background:#ffe1e7;border-radius:10px;padding:12px;display:grid;gap:8px;font-size:14px}
+.vrai .lien{font-size:15px;min-height:46px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<style>#haut b{color:var(--n)}#pts i{background:#14181c40}#pts .ok{background:var(--or);box-shadow:inset 0 0 0 2px var(--n)}#pts .moyen{background:#fff;box-shadow:inset 0 0 0 2px var(--n)}#pts .non{background:var(--n)}#pts i{height:12px;flex-basis:12px}</style>
+</head>
+<body>
+<svg id="jeu" role="img" aria-label="Wemby en livreur, entre deux clients mécontents">
+<g id="cam">
+ <rect x="-3000" y="-3000" width="6400" height="3560" fill="#ffa15c"/>
+ <g id="fond"></g>
+ <rect x="-3000" y="545" width="6400" height="3000" fill="#59656e"/><rect x="-3000" y="545" width="6400" height="13" fill="#c3ced5"/>
+ <g id="rue"></g>
+ <g><rect x="14" y="-12" width="212" height="50" rx="10" fill="#14181c"/><rect x="19" y="-7" width="202" height="40" rx="7" fill="#7a3fb0"/><text x="120" y="22" font-size="24" fill="#fff">WEMBY EXPRESS</text></g>
+ <g id="etape"></g><g id="monde"></g><g id="fx"></g>
+</g>
+</svg>
+<div id="haut"><b id="nb" aria-label="Colis livrés">0</b><div id="pts" aria-hidden="true"></div><button id="son" aria-pressed="true">Son activé</button></div>
+<div class="ecran" id="debut"><div class="carte">
+ <h1>Le Livreur</h1>
+ <p>Deux clients renvoient leur colis. Contrez les deux, puis livrez-le à trois points. Tirez vers le bas pour régler la hauteur, relâchez pour sauter.</p>
+ <div class="regles"><div class="c"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Contres&nbsp;: la main doit croiser le ballon.</div><div class="l"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Livraison&nbsp;: tirez plus fort si c’est loin.</div></div>
+ <button class="p" id="go">Commencer la tournée</button>
+</div></div>
+<div class="ecran" id="fin" hidden><div class="carte fiche">
+ <header><h2>Fiche de paie</h2><span>Livraison par les airs</span></header>
+ <dl id="lignes"></dl>
+ <div class="net"><span id="lib">Net à payer</span><b id="net"></b></div>
+ <p class="avis" id="avis"></p><p class="petit" id="precis"></p>
+ <div class="act"><button class="p" id="re">Rejouer</button><button id="copie">Copier ma fiche</button></div>
+ <div class="vrai"><p><b>Les vrais contres.</b> Le 26 octobre 2025 face à Brooklyn, Wembanyama contre Noah Clowney, puis Terance Mann environ 1,7 s plus tard (mesure à l’image). Environ 13,5 s après le premier contre, les Spurs marquent à trois points en face.</p><a class="lien" href="https://www.youtube.com/watch?v=wpm3EWLvsdQ" target="_blank" rel="noopener">Voir la vidéo</a></div>
+</div></div>
+<script>
+{
+"use strict";
+const $=(i)=>document.getElementById(i),N="#14181c",{sin,cos,PI,min,max,abs,hypot,floor,round,random,sign,sqrt}=Math;
+const mel=(a,b,k)=>a+(b-a)*k,bor=(x)=>min(1,max(0,x)),dou=(k)=>k*k*(3-2*k),r1=(x)=>x.toFixed(1);
+const hasard=(a)=>a[floor(random()*a.length)],entre=(a,b)=>a+random()*(b-a);
+const calme=matchMedia("(prefers-reduced-motion:reduce)").matches,DOIGT=matchMedia("(pointer:coarse)").matches;
+
+/* ---- Réglages : tout ce qui change la difficulté est ici ---- */
+const TEMPS=.5,                        // pulsation de la musique, en secondes
+ COMMANDES=8,                          // par partie : deux contres et une livraison chacune
+ ALLURE=[1.1,.95,DOIGT?1.65:1.8],PLUS=.13,MOINS=.06, // rythme de départ, mini, maxi ; gagné par commande complète, perdu par commande vide
+ VOL=1.3,VOL_MIN=.74,                  // durée du renvoi jusqu'à Wemby (divisée par l'allure), et minimum réel
+ ENTRE=1.5,ENTRE_MIN=.96,             // temps entre les deux ballons : jamais moins que saut + retombée + nouvelle visée
+ PASSE=8,                              // largeur, de part et d'autre de la main, où le contre est possible
+ SAUT=.3,                              // secondes pour monter, autant pour redescendre
+ TOL=DOIGT?17:15,                      // écart permis entre la main et le ballon
+ VISEE=3,VISEE_MIN=1.7,                // temps pour livrer
+ ARCEAU=DOIGT?16:14,                   // écart permis au panier
+ COURSE=175;                           // pixels de glissé pour la puissance maxi
+const PAIE={contre:6,livre:12,complet:8,retour:-2,perdu:-3,taille:2.24};
+const DIT={contre:["Refus refusé.","Pas de retour ici.","Gardez-le.","Ni repris, ni échangé."],retour:["Retour accepté…","Il l’a renvoyé.","Zut, un avoir."],
+ livre:["Signez ici.","Livré sans sonner.","Même pas plié.","Colis à trois points."],perdu:["Laissé chez le voisin.","Avis de passage.","C’était fragile ?"]};
+
+/* ---- Repères ---- */
+const SOL=545,S=.55,HX=16,MAIN=290,HAUT=200,G=900,ANG=1.1,V=[340,680],DEP=[24,292]; // HX : main par rapport à Wemby ; MAIN : sa hauteur bras levé, pieds au sol ; HAUT : saut maxi
+const saut=(z)=>z<0||z>SAUT*2?0:1-(1-z/SAUT)**2;
+
+/* ---- Dessin ---- */
+const li=(p,w,c)=>{const d=p.map((q)=>r1(q[0])+","+r1(q[1])).join(" ");return[[N,w+5],[c,w]].map(([s,l])=>`<polyline points="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${s}" stroke-width="${l}"/>`).join("")};
+const pl=(x,y,a,e,s,o=1)=>`<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(a)}) scale(${e.toFixed(3)})"${o<1?` opacity="${o.toFixed(2)}"`:""}>${s}</g>`,T=`stroke="${N}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const BALLON=`<circle r="18" fill="#f08a24" ${T}/><path d="M-18 0H18M0 -18V18M-13 -13Q-4 0 -13 13M13 -13Q4 0 13 13" fill="none" stroke="${N}" stroke-width="2"/>`;
+const W={"rire": "<g transform=\"translate(100 72) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10 18Q0 21 10 18Q7 29 0 29Q-7 29 -10 18Z\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(100 72) rotate(0)\"><path d=\"M-26 -17Q-28 -50 0 -51Q28 -50 26 -17Q0 -27 -26 -17Z\" fill=\"#7a3fb0\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-25 -18Q0 -29 27 -18Q41 -14 40 -7Q8 -20 -25 -12Z\" fill=\"#5a2b86\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><text y=\"-29\" style=\"text-anchor:middle;font:700 15px Oswald,sans-serif;fill:#fff\">W</text></g>", "coin": "<g transform=\"translate(100 72) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8 22Q2 25 9 18\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g transform=\"translate(100 72) rotate(0)\"><path d=\"M-26 -17Q-28 -50 0 -51Q28 -50 26 -17Q0 -27 -26 -17Z\" fill=\"#7a3fb0\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-25 -18Q0 -29 27 -18Q41 -14 40 -7Q8 -20 -25 -12Z\" fill=\"#5a2b86\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><text y=\"-29\" style=\"text-anchor:middle;font:700 15px Oswald,sans-serif;fill:#fff\">W</text></g>", "droit": "<g transform=\"translate(100 72) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8 22H8\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g transform=\"translate(100 72) rotate(0)\"><path d=\"M-26 -17Q-28 -50 0 -51Q28 -50 26 -17Q0 -27 -26 -17Z\" fill=\"#7a3fb0\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-25 -18Q0 -29 27 -18Q41 -14 40 -7Q8 -20 -25 -12Z\" fill=\"#5a2b86\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><text y=\"-29\" style=\"text-anchor:middle;font:700 15px Oswald,sans-serif;fill:#fff\">W</text></g>", "corps": "<path d=\"M56 156Q58 136 86 130L100 136L114 130Q142 136 144 156L148 262H52Z\" fill=\"#7a3fb0\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M100 137V262\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M58 162L142 162L143 176L57 176Z\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"74\" y=\"192\" width=\"52\" height=\"18\" rx=\"2\" fill=\"#ffd84a\" stroke=\"#14181c\" stroke-width=\"2\"/><text x=\"100\" y=\"206\" style=\"text-anchor:middle;font:700 13px Oswald,sans-serif;fill:#14181c\">EXPRESS</text>", "main": "<g transform=\"translate(0 0) rotate(0) scale(1 1)\"><path d=\"M-7 -4L-12 -24\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"12.5\" ry=\"12.5\" fill=\"#14181c\"/><path d=\"M-7 -4L-12 -24\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"10.3\" ry=\"10.3\" fill=\"#8b5a3e\"/></g>", "poing": "<g transform=\"translate(0 0) rotate(0)\"><path d=\"M-11 -8Q-12 -12 -6 -12H7Q12 -12 12 -6V6Q12 12 5 12H-5Q-11 12 -11 6Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-11 -4H1M-11 2H1M-10 7H1\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"};
+function plie(a,b,l,s){const dx=b[0]-a[0],dy=b[1]-a[1],d=hypot(dx,dy)||1,h=sqrt(max(0,l*l-d*d/4));return[(a[0]+b[0])/2-dy/d*h*s,(a[1]+b[1])/2+dx/d*h*s]}
+/* Wemby de face, pieds en (x, SOL - air) ; c : accroupi 0 à 1 ; b : bras levé 0 à 1 ; tir : ballon en main */
+function wemby(x,air,c,b,{mine="coin",ph=0,tir=0}={}){
+ const e=c*62,y=SOL-air-432*S,ep=[140,157+e],m=[mel(168,129,b),mel(262+e*.6,-32+e,b)],k=plie(ep,m,max(88,hypot(m[0]-ep[0],m[1]-ep[1])/2*1.01),b>.5?1:-1),ep2=[60,158+e];
+ let s="";for(const q of[-1,1]){const p=air>4?[100+q*24,418-min(26,air*.2)*(q>0?1:.2)]:[100+q*28+sin(ph+(q>0?PI:0))*24*(ph?1:0),432-max(0,cos(ph+(q>0?PI:0)))*16*(ph?1:0)],h=[100+q*20,250+e];
+  s+=li([h,plie(h,p,90,-q),p],27,"#3d2358")+`<path d="M${r1(p[0]-17)} ${r1(p[1]+6)}q-3 -18 17 -18q18 0 20 18z" fill="#fff" ${T}/>`}
+ const m2=tir?[92,m[1]+16]:[mel(26,34,b),mel(250,236,b)+e*.7],k2=plie(ep2,m2,max(62,hypot(m2[0]-ep2[0],m2[1]-ep2[1])/2*1.01),tir?-1:1);
+ if(tir)s+=li([ep2,k2,m2],22,"#7a3fb0")+pl(m2[0],m2[1],0,1,W.poing);
+ s+=`<g transform="translate(0 ${r1(e)})">${W.corps}${W[mine]}</g>`;
+ if(!tir)s+=li([ep2,k2,m2],22,"#7a3fb0")+pl(m2[0],m2[1],0,1,W.poing);
+ s+=li([ep,k,m],22,"#7a3fb0")+li([[mel(k[0],m[0],.72),mel(k[1],m[1],.72)],m],14,"#8b5a3e")+(b>.4?pl(m[0],m[1],0,1.55,W.main):pl(m[0],m[1],0,1,W.poing));
+ return`<ellipse cx="${r1(x)}" cy="${SOL+3}" rx="${r1(38-air*.08)}" ry="6" fill="${N}" opacity=".35"/>`+pl(x-100*S,y,0,S,s)}
+/* client en peignoir, tourné vers Wemby ; k : geste de lancer 0 (tient le ballon) à 1 (bras tendu) */
+const PEAUX=["#e2ab82","#c58a5f","#f0c6a2","#8b5a3e"],ROBES=["#5fc3e4","#8fd6a8","#ef5b7b","#ffd84a"];
+function client(x,q,v,k,choc,avec){const m=[q*mel(29,27,k),mel(-122,-168,k)],e=[q*14,-108],c=plie(e,m,max(22,hypot(m[0]-e[0],m[1]-e[1])/2*1.01),q);
+ return pl(x,SOL,choc?-q*13:0,1,li([[-9,-40],[-10,-6]],9,v.p)+li([[9,-40],[10,-6]],9,v.p)+[-11,11].map((u)=>`<path d="M${u-11} 1q-2 -12 11 -12q12 0 11 12z" fill="#ef5b7b" ${T}/>`).join("")
+  +`<path d="M-20 -104Q0 -118 20 -104L25 -30H-25Z" fill="${v.r}" ${T}/><path d="M-8 -111L2 -72L10 -111M2 -72V-30" fill="none" stroke="${N}" stroke-width="2.5"/><path d="M-22 -70H22" stroke="#fff" stroke-width="7"/><path d="M-22 -74H22M-22 -66H22" stroke="${N}" stroke-width="2"/>`
+  +`<ellipse cy="-131" rx="17" ry="20" fill="${v.p}" ${T}/>${[-14,0,14].map((u)=>`<circle cx="${u}" cy="-150" r="7.500" fill="#c3ced5" ${T}/>`).join("")}<circle cx="${q*3-5}" cy="-133" r="2.600" fill="${N}"/><circle cx="${q*3+6}" cy="-133" r="2.600" fill="${N}"/><path d="${choc?`M${q*3-4} -120a4 5 0 1 0 8 0a4 5 0 1 0 -8 0`:`M${q*3-6} -119q6 -5 12 0`}" fill="${choc?N:"none"}" stroke="${N}" stroke-width="2.500" stroke-linecap="round"/><path d="M${q*3-10} -140l8 3M${q*3+11} -140l-8 3" stroke="${N}" stroke-width="2.500" stroke-linecap="round"/>`
+  +li([e,c,m],11,v.r)+`<circle cx="${r1(m[0])}" cy="${r1(m[1])}" r="7" fill="${v.p}" ${T}/>`+(avec?pl(m[0]+q*6,m[1]-20,0,.94,BALLON):""))}
+const MAISON=(c,n)=>`<path d="M-66 0V-262H66V0Z" fill="${c}" ${T}/><path d="M-76 -262H76V-276H-76Z" fill="#fff" ${T}/><rect x="-36" y="-236" width="30" height="44" fill="#bfe3ff" ${T}/><rect x="8" y="-236" width="30" height="44" fill="#ffd84a" ${T}/><path d="M-34 0V-150H34V0Z" fill="#8b3f2a" ${T}/><circle cx="24" cy="-72" r="4" fill="#ffd84a" ${T}/><rect x="-14" y="-140" width="28" height="18" rx="2" fill="#fff" ${T}/><text y="-126" font-size="13" fill="${N}">${n}</text>`;
+const SCOOT=`<circle cx="-40" cy="-15" r="14" fill="#2c343b" ${T}/><circle cx="42" cy="-15" r="14" fill="#2c343b" ${T}/><path d="M-56 -30Q-40 -46 -12 -34L18 -20L30 -72H42M-56 -30L-10 -14H20" fill="none" stroke="${N}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-56 -30Q-40 -46 -12 -34L18 -20L30 -72M-56 -30L-10 -14H20" fill="none" stroke="#7a3fb0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="-66" y="-84" width="44" height="42" rx="3" fill="#d7a46a" ${T}/><path d="M-44 -84V-42" stroke="#f2dcb9" stroke-width="8"/>`;
+/* panier-boîte aux lettres, arceau en (0,0) */
+const PIED=(h)=>`<path d="M34 -20V${r1(h)}" stroke="${N}" stroke-width="13"/><path d="M34 -20V${r1(h)}" stroke="#7d8a93" stroke-width="8"/><rect x="22" y="-66" width="13" height="78" rx="3" fill="#fff" ${T}/><rect x="40" y="-34" width="44" height="30" rx="4" fill="#ffd84a" ${T}/><path d="M48 -24H76" stroke="${N}" stroke-width="4" stroke-linecap="round"/><text x="62" y="-9" font-size="11" fill="${N}">COLIS</text>`,
+ FILET=`<path d="M-19 2L-12 32M-7 2L-4 32M7 2L4 32M19 2L12 32M-16 16H16" stroke="#fff" stroke-width="2.500"/><path d="M-21 0H23" stroke="${N}" stroke-width="10" stroke-linecap="round"/><path d="M-21 0H23" stroke="#f0622d" stroke-width="5.500" stroke-linecap="round"/>`;
+
+/* ---- Son : tout est fabriqué ici, aucun fichier ---- */
+let ac=null,son=true;try{son=localStorage.livreurSon!=="0"}catch{}
+const note=(f0,f1,d,v,ty="sine",q=0)=>{if(!ac||!son)return;const t=ac.currentTime+q,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+let bruitB;const bruit=(f,d,v,ty="bandpass")=>{if(!ac||!son)return;if(!bruitB){bruitB=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const x=bruitB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=random()*2-1}const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruitB;q.type=ty;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)};
+const majSon=()=>{$("son").textContent=son?"Son activé":"Son coupé";$("son").setAttribute("aria-pressed",son)};majSon();
+$("son").onclick=()=>{son=!son;majSon();try{localStorage.livreurSon=son?"1":"0"}catch{}};
+
+
+
+/* ---- Partie ---- */
+let C=null,O=[],t=0,course=0,etat="attente",allure=1,maxi=1,secousse=0,pulse=-1,bulle=null,affiche=null,fx=[],res,der=performance.now(),vue=[0,-60,400,660],g=null,vis=0,touches={},appris=false;
+const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}},fxt=(m,c,star,x,y)=>fx.push({t,m,c,star,x,y});
+/* Une tournée : hauteurs, côtés, feintes et distances tirés au sort, composition constante */
+function tournee(){const mel2=(a)=>{for(let i=a.length-1;i>0;i--){const j=floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const n=COMMANDES-1,cot=mel2([...Array(n)].map((_,i)=>i%2?1:-1)),fe=mel2([...Array(n*2)].map((_,i)=>i<n*.8)),mob=mel2([...Array(n)].map((_,i)=>i<n*.6)),dist=mel2([...Array(n)].map((_,i)=>i/(n-1)));
+ return[...Array(COMMANDES)].map((_,i)=>{const p=!i,q=p?-1:cot[i-1],h1=p?175:entre(120,262);let h2=p?225:entre(120,262);if(!p&&abs(h2-h1)<38)h2=h1<190?h1+entre(40,70):h1-entre(40,70);
+  return{v:mel2([...ROBES]).slice(0,2).map((r)=>({p:hasard(PEAUX),r})),B:[{q,h:h1,c:entre(40,120)},{q:-q,h:h2,c:entre(40,120)}].map((b,j)=>({...b,c:p?70:b.c,feinte:!p&&fe[(i-1)*2+j],res:null})),
+   hx:p?285:mel(245,340,dist[i-1])+entre(-6,6),hy:p?300:entre(185,325),mob:!p&&mob[i-1],m0:random()*6,n:i*2+1,cm:[0,1].map(()=>hasard(["#fbe3c0","#f4c79a","#f7d7b5","#efb48a"]))}})}
+function nouvelle(){const o=O[course],p=!course,V1=p?2:max(VOL_MIN,VOL/allure),V2=p?2:max(VOL_MIN,VOL/allure*entre(.92,1.08)),E=p?2.6:max(ENTRE_MIN,ENTRE/allure),D=p?.4:.62;
+ o.B[0].T=V1;o.B[1].T=V2;o.B[0].x=D+(o.B[0].feinte?entre(.2,.45):0)+V1;o.B[1].x=o.B[0].x+E;o.B.forEach((b)=>{b.l=b.x-b.T});
+ C={o,phase:"contre",z:t,s:-9,J:0,av:null,tir:null,ok:0,livre:false}}
+function commence(){course=0;res={contres:0,retours:0,livres:0,perdus:0,complets:0,chaud:0};allure=maxi=ALLURE[0];t=0;pulse=-1;bulle=affiche=null;fx=[];g=null;vis=0;touches={};appris=false;etat="jeu";O=tournee();$("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(COMMANDES);$("debut").hidden=$("fin").hidden=true;der=performance.now();nouvelle()}
+const pan=()=>{const f=t-C.z;return C.phase==="contre"?0:C.phase==="marche"?dou(bor(f/.6)):C.phase==="retour"?1+dou(bor(f/.62)):1};
+const wx=()=>{const p=pan();return p<=1?mel(200,74,p):mel(74,200,p-1)};
+const air=()=>C.J*HAUT*saut(t-C.s);
+const panier=(o,q=t)=>o.hx+(o.mob?sin((q+o.m0)*2.6)*24:0);
+/* trajectoire d'un renvoi : u = 0 au lancer, 1 dans l'axe de la main de Wemby */
+const renvoi=(b,u)=>[mel(200+b.q*138,200+HX,u),mel(368,b.h,u)-b.c*4*u*(1-u)];
+/* relâcher : sauter pendant les contres, livrer pendant la visée ; relâché juste avant de retomber, le saut part à l'atterrissage */
+function relache(p){if(etat!=="jeu"||!C)return;
+ if(C.phase==="contre"){const f=t-C.s;if(f<SAUT*2){if(f>SAUT*2-.2)C.av=p;return}C.s=t;C.J=p;C.av=null;bruit(500,.12,.18);note(170,420,.16,.12)}
+ else if(C.phase==="tir"){C.phase="vol";C.z=t;const v=mel(V[0],V[1],p);C.tir={v,x:wx()+DEP[0],y:DEP[1]-36,z:t};note(300,700,.2,.12,"triangle");bruit(900,.12,.15)}}
+function juge(b){const f=t-C.s,y=MAIN-air(),d=y-b.h;
+ if(b.res)return;b.res="non";res.retours++;dire("retour");note(300,120,.3,.12,"sawtooth");fxt(f<SAUT*2?(d>0?"TROP BAS":"TROP HAUT"):f<.95?"TROP TÔT":"TROP TARD","#fff")}
+function contre(b,d){b.res="ok";b.f=t;const[x,y]=[200+HX,MAIN-air()];b.p=[x,y];res.contres++;C.ok++;const pile=d<7;if(pile)res.chaud++;fxt(pile?"PLEINE PAUME":"CONTRÉ","#ffd84a",1,x,y);dire("contre");secousse=calme?0:9;note(180,40,.25,.7);bruit(1800,.14,.5);try{navigator.vibrate?.(30)}catch{}}
+function bilan(ok,m){C.phase="fin";C.z=t;C.livre=ok;const e=$("pts").children[course];
+ if(ok){res.livres++;$("nb").textContent=res.livres;dire("livre",1.2);fxt(m,"#ffd84a",1,C.tir.X,C.o.hy);bruit(3500,.22,.2,"highpass");note(880,1320,.18,.12,"triangle");note(1320,1760,.2,.1,"triangle",.1)}
+ else{res.perdus++;dire("perdu",1.2);fxt(m,"#fff");note(240,120,.4,.14,"sawtooth")}
+ const n=C.ok+(ok?1:0);e.className=n===3?"ok":n?"moyen":"non";if(n===3){res.complets++;allure=min(ALLURE[2],allure+PLUS);maxi=max(maxi,allure)}else if(!n)allure=max(ALLURE[1],allure-MOINS)}
+const visee=()=>course?max(VISEE_MIN,VISEE/allure):8;
+function avance(dt){
+ if(touches.ArrowDown)vis=min(1,vis+dt*1.1);if(touches.ArrowUp)vis=max(0,vis-dt*1.1);
+ affiche=null;const o=C.o;
+ if(!appris){affiche="Tirez vers le bas, puis relâchez";if((g?.p??vis)>.12)appris=true;t+=dt;C.z=t;return}
+ t+=dt;const p=floor(t*allure/TEMPS);if(p!==pulse){pulse=p;note(98,44,.13,p%2?.18:.28);if(p%2)bruit(6000,.04,.05,"highpass");if(p%4===3)note(262,262,.07,.05,"square")}
+ const f=t-C.z;
+ if(C.phase==="contre"){
+  if(C.av!=null&&t-C.s>=SAUT*2){const q=C.av;C.av=null;relache(q)}
+  if(!course)affiche=o.B[0].res?"Encore un, de l’autre côté":"Main à la hauteur du cercle, au bon moment";
+  for(const b of o.B){if(b.res)continue;const u=(f-b.l)/b.T;if(u<.5)continue;const[x,y]=renvoi(b,u),h=t-C.s<SAUT*2?MAIN-air():999,d=abs(h-y);
+   if(abs(x-200-HX)<PASSE){if(d>TOL)b.m=null;else if(d<6||(b.m!=null&&d>b.m))contre(b,min(d,b.m??d));else b.m=d}else if(u>=1){if(b.m!=null)contre(b,b.m);else juge(b)}}
+  if(f>o.B[1].x+.5&&t-C.s>SAUT*2){C.phase="marche";C.z=t}return}
+ if(C.phase==="marche"){if(f>.6){C.phase="tir";C.z=t}return}
+ if(C.phase==="tir"){if(!course)affiche="Tirez plus ou moins fort, puis relâchez";const q=visee(),a=q-f;if(a<1&&Math.ceil(a*3)!==Math.ceil((a+dt)*3))note(1300,1300,.05,.1,"square");if(a<=0){C.tir=null;bilan(false,"TROP TARD")}return}
+ if(C.phase==="vol"){const r=C.tir,[x,y]=balle(t-r.z),[,ya]=balle(t-r.z-dt);
+  if(!r.juge&&y>=o.hy&&ya<o.hy){r.juge=true;const d=x-panier(o);r.X=panier(o);if(abs(d)<=ARCEAU){r.dans=t;bilan(true,abs(d)<4?"EN PLEIN DANS LA BOÎTE":"LIVRÉ")}else{r.touche=abs(d)<30?sign(d):0;r.ty=y;r.tx=x;r.tt=t;bilan(false,d<0?"TROP COURT":"TROP LONG")}}
+  else if(y>SOL){r.X=x;bilan(false,"TROP COURT")}return}
+ if(C.phase==="fin"){if(f>.95){if(course+1>=COMMANDES){course++;termine()}else{C.phase="retour";C.z=t}}return}
+ if(C.phase==="retour"&&f>.62){course++;nouvelle()}}
+function balle(z,r=C.tir){return[r.x+r.v*cos(ANG)*z,r.y-r.v*sin(ANG)*z+G*z*z/2]}
+const eur=(x)=>(x<0?"−\u00a0":"")+abs(x).toFixed(2).replace(".",",")+"\u00a0€";
+let texte="";
+function termine(){
+ etat="fin";const L=[["Contres : "+res.contres+" sur "+COMMANDES*2,res.contres*PAIE.contre],["Livraisons à trois points : "+res.livres+" sur "+COMMANDES,res.livres*PAIE.livre],["Commandes complètes : "+res.complets,res.complets*PAIE.complet],["Prime de hauteur (2,24 m)",PAIE.taille]];
+ if(res.retours)L.push(["Retours acceptés : "+res.retours,res.retours*PAIE.retour]);if(res.perdus)L.push(["Colis perdus : "+res.perdus,res.perdus*PAIE.perdu]);
+ const net=L.reduce((s,l)=>s+l[1],0),k=(res.contres+res.livres)/(COMMANDES*3);
+ const avis=k===1?"Zéro retour. Le service client s’ennuie.":k>=.8?"Presque parfait. Un voisin a gardé le reste.":k>=.6?"Livré, à peu près au bon étage.":k>=.35?"Le colis est arrivé. Pas le bon.":"Avis de passage : personne ne vous a vu.";
+ $("lignes").innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${eur(b)}</dd>`).join("");$("net").textContent=eur(abs(net));$("lib").textContent=net<0?"Vous nous devez":"Net à payer";$("avis").textContent=avis;
+ let rec=null;try{rec=localStorage.livreurRecord;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.livreurRecord=net}catch{}
+ $("precis").textContent=(res.chaud?`Contres pleine paume\u00a0: ${res.chaud}. `:"")+(rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`);
+ texte=`Le Livreur, fiche de paie : ${res.contres} contres sur ${COMMANDES*2}, ${res.livres} livraisons à trois points sur ${COMMANDES}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
+ $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+const FOND=[[90,"#f58c45"],[140,"#ee7f3a"],[70,"#f58c45"],[120,"#ee7f3a"],[105,"#f58c45"]];
+function dessine(){
+ const jeu=C&&etat!=="attente",pn=jeu?pan():0,def=(jeu?course*2+pn:0)*400;let s="",m="",mai="";
+ for(let i=floor((def*.35-900)/80);i<(def*.35+1400)/80;i++){const q=FOND[((i%5)+5)%5];s+=`<path d="M${r1(i*80-def*.35)} 546V${r1(430-q[0]*1.4)}h81V546Z" fill="${q[1]}"/>`}$("fond").innerHTML=s;s="";
+ for(let i=-4;i<9;i++){const x=i*130-def%130;s+=`<path d="M${r1(x)} 584h62" stroke="#fff" stroke-width="6"/>`}$("rue").innerHTML=s;
+ const x=jeu?wx():200,a=jeu&&C.phase==="contre"?air():0,vol=a>0,p=g?g.p:vis,charge=jeu&&etat==="jeu"&&!vol&&(C.phase==="contre"||C.phase==="tir"||C.phase==="marche")?p:0,f=jeu?t-C.z:0;
+ if(jeu)for(let i=max(0,course-1);i<=min(COMMANDES-1,course+1);i++){const o=O[i],d=(i*2*400)-def;
+  if(d>-1300&&d<1300){for(const c of[0,1])mai+=pl(d+(c?368:32),SOL,0,1,MAISON(o.cm[c],o.n+c));
+   if(i>course||i===course)m+=pl(d+400+(i===course?panier(o):o.hx),o.hy,0,1,PIED(SOL-o.hy));
+   for(const b of o.B){const j=o.B.indexOf(b),cur=i===course&&C.phase==="contre",z=cur?f-b.l:i<course||(i===course)?9:-9,k=b.feinte&&z>-.62&&z<-.3?sin((z+.62)/.32*PI)*.75:z>-.12?bor((z+.12)/.12)*bor(1-(z-.35)*3):0;
+    m+=client(d+200+b.q*156,-b.q,o.v[j],k,b.res==="ok"&&t-b.f>.18&&t-b.f<1.2,z<0)}}}
+ else for(const c of[0,1])m+=pl(c?368:32,SOL,0,1,MAISON(c?"#f4c79a":"#fbe3c0",c+1));
+ if(!jeu||course===0)m+=pl(-def+110,SOL+8,0,.8,SCOOT);
+ // Wemby
+ if(jeu){const mar=(C.phase==="marche"||C.phase==="retour"),tir=C.phase==="tir"||(C.phase==="vol"&&f<.45)||(C.phase==="marche"&&f>.4),lv=C.phase==="contre"?(vol?bor((t-C.s)/.07):p*.25):tir?1:0,ac=C.phase==="vol"&&f<.4?-12*sin(f/.4*PI)*-1:0;
+  if(C.phase==="contre"&&!course&&appris)for(const b of o_(C))if(!b.res){m+=`<circle cx="${200+HX}" cy="${b.h}" r="25" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="9 7"/>`;break}
+  m+=wemby(x,a+ac,charge*.9,lv,{mine:C.phase==="fin"?(C.livre?"rire":"droit"):vol?"droit":"coin",ph:mar?f*17:0,tir:tir?1:0});
+  if(C.phase==="tir"||(C.phase==="marche"&&f>.4))m+=pl(x+DEP[0]-9,DEP[1]-32+charge*30,0,.94,BALLON);
+  if(C.phase==="contre"&&charge>0){const y=MAIN-p*HAUT;m+=`<path d="M${x-52} ${r1(y)}H${x+84}" stroke="${N}" stroke-width="8" stroke-linecap="round"/><path d="M${x-52} ${r1(y)}H${x+84}" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/>`+pl(x+HX,y,0,.85,W.main,.55)}
+  if(C.phase==="tir"&&charge>0){const v=mel(V[0],V[1],p),r={v,x:x+DEP[0],y:DEP[1]-36},n=course<2?11:8;for(let i=1;i<=n;i++){const[u,w]=balle(i*.055,r);m+=`<circle cx="${r1(u)}" cy="${r1(w)}" r="${r1(6-i*.3)}" fill="#fff" stroke="${N}" stroke-width="2"/>`}}
+  // renvois
+  for(const b of C.o.B){const u=(t-C.z-b.l)/b.T;
+   if(b.res==="ok"){const z=t-b.f;if(z<.6)m+=pl(b.p[0]+b.q*(z*680),b.p[1]+z*140+500*z*z,z*900*b.q,1,BALLON)}
+   else if(C.phase==="contre"&&u>0){if(u<1.9){const q=min(u,1.12),[bx,by]=renvoi(b,q),h=(u-q)*b.T;m+=pl(bx-b.q*h*200,by+h*120+h*h*500,-b.q*t*400,1,BALLON)}}}
+  // livraison
+  const r=C.tir,X=(2*course*400)-def+400;
+  if(r){const z=t-r.z;let q=null;if(r.dans){const h=t-r.dans;q=h<.35?[X+panier(C.o),C.o.hy+h*150]:null}else if(r.tt){const h=t-r.tt;q=h<.9?[r.tx+(r.touche?r.touche*170*h:r.v*cos(ANG)*h)+X,r.ty+(r.touche?-220*h+500*h*h:500*h*h+300*h)]:null}else if(z<2){q=balle(z);if(q[1]>SOL)q=null}if(q)m+=pl(q[0],q[1],z*420,.94,BALLON)}
+  m+=pl(X+panier(C.o),C.o.hy,0,1,FILET);if(course+1<COMMANDES)m+=pl(X+800+O[course+1].hx,O[course+1].hy,0,1,FILET)}
+ else m+=wemby(200,0,.15+sin(t*3)*.08,0,{mine:"rire"});
+ $("monde").innerHTML=mai+m;
+ // étape en cours et temps restant
+ s="";if(jeu&&etat==="jeu"){const n=C.phase==="contre"?(C.o.B[0].res?"CONTRE 2":"CONTRE 1"):C.phase==="retour"?"SUIVANT":"3 POINTS";s=`<rect x="240" y="-12" width="146" height="50" rx="10" fill="${N}"/><text x="313" y="${C.phase==="tir"?20:23}" font-size="24" fill="#ffd84a">${n}</text>`;if(C.phase==="tir"){const k=bor(1-f/visee());s+=`<rect x="250" y="27" width="${r1(126*k)}" height="6" rx="3" fill="${k<.35?"#ff6b5e":"#ffd84a"}"/>`}}$("etape").innerHTML=s;
+ s="";if(!appris&&etat==="jeu"){const k=(performance.now()%1300)/1300,y=440+dou(bor(k*1.4))*90;s+=`<path d="M288 440V${r1(y)}" stroke="#fff" stroke-width="7" stroke-dasharray="1 13" stroke-linecap="round"/><circle cx="288" cy="${r1(y)}" r="19" fill="#fff" stroke="${N}" stroke-width="4" opacity="${k>.85?.4:.95}"/>`}
+ fx=fx.filter((f)=>t-f.t<.8);
+ for(const f of fx){const z=t-f.t,k=bor(z/.12);
+  if(f.star&&z<.18)s+=`<path transform="translate(${r1(f.x)} ${r1(f.y)}) scale(${(.45+k*.5).toFixed(2)})" d="M0 -58L12 -24L44 -40L27 -9L60 4L26 15L38 48L7 28L-10 60L-16 26L-50 36L-29 7L-58 -10L-24 -16L-34 -48L-8 -27Z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`;
+  const g=f.m.length>14?25:32,l=f.m.length*g*.5+34;s+=`<g opacity="${(1-bor((z-.55)/.25)).toFixed(2)}" transform="translate(200 584) rotate(-3) scale(${(1.6-.6*k).toFixed(2)})"><rect x="${r1(-l/2)}" y="${-g*.75}" width="${r1(l)}" height="${g*1.5}" rx="8" fill="${f.c}" stroke="${N}" stroke-width="4"/><text y="${g*.36}" font-size="${g}" fill="${f.c==="#fff"?"#c81f45":N}">${f.m}</text></g>`}
+ if(bulle&&t>bulle.a)bulle=null;
+ if(bulle&&etat==="jeu"){const l=bulle.x.length*8.300+30;s+=`<g transform="translate(200 70)"><rect x="${r1(-l/2)}" y="-20" width="${r1(l)}" height="40" rx="8" fill="#fff" stroke="${N}" stroke-width="3"/><text y="7" font-size="18" style="font-weight:600" fill="${N}">${bulle.x}</text></g>`}
+ if(affiche&&etat==="jeu"&&!fx.length)s+=`<g transform="translate(200 586)"><rect x="-190" y="-19" width="380" height="36" rx="8" fill="${N}"/><text y="7" font-size="17" style="font-weight:600" fill="#fff">${affiche}</text></g>`;
+ $("fx").innerHTML=s;
+ $("cam").setAttribute("transform",secousse>.3?`translate(${r1((random()-.5)*secousse*2)} ${r1((random()-.5)*secousse*2)})`:"");secousse*=.86}
+const o_=(c)=>c.o.B;
+function taille(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const H=max(705,400*h/w),L=H*w/h;vue=[200-L/2,612-H,L,H];$("jeu").setAttribute("viewBox",vue.map(r1).join(" "))}
+addEventListener("resize",taille);taille();
+function image(n){const dt=min(.05,max(0,(n-der)/1000));der=n;if(etat==="jeu")avance(dt);else t+=dt;dessine();requestAnimationFrame(image)}
+$("r1").innerHTML=pl(0,8,0,1.5,W.main)+pl(4,-46,0,.8,BALLON);$("r2").innerHTML=pl(0,-26,0,1.1,FILET)+pl(0,-50,0,.8,BALLON);
+const depart=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}commence()};
+$("go").onclick=depart;$("re").onclick=depart;
+// tirer n'importe où : la distance donne la puissance, relâcher déclenche ; le petit recul du doigt qui se lève est ignoré
+const J=$("jeu"),force=(x,y)=>bor((hypot(x-g.x,y-g.y)-8)/COURSE);
+J.addEventListener("pointerdown",(e)=>{e.preventDefault();if(etat!=="jeu")return;vis=0;g={id:e.pointerId,x:e.clientX,y:e.clientY,p:0,h:[]};try{J.setPointerCapture(e.pointerId)}catch{}});
+J.addEventListener("pointermove",(e)=>{if(!g||e.pointerId!==g.id)return;const n=performance.now();g.h.push([n,g.p]);while(g.h.length>1&&n-g.h[1][0]>45)g.h.shift();g.p=force(e.clientX,e.clientY)});
+J.addEventListener("pointerup",(e)=>{if(!g||e.pointerId!==g.id)return;const n=performance.now(),a=g.h.find((q)=>n-q[0]<=60);let p=g.p;if(a&&abs(a[1]-p)<.05)p=a[1];g=null;if(p>.02)relache(p)});
+J.addEventListener("pointercancel",()=>{g=null});
+addEventListener("keydown",(e)=>{if(etat!=="jeu")return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();touches[e.key]=true}else if(e.key===" "&&!e.repeat&&vis>.02){e.preventDefault();relache(vis);vis=0}});
+addEventListener("keyup",(e)=>{delete touches[e.key]});
+$("copie").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texte)}catch{ok=false}$("copie").textContent=ok?"Copié":"Copie refusée"};
+requestAnimationFrame(image);
+/* prise pour les essais automatiques */
+window.__jeu={get t(){return t},get C(){return C},get course(){return course},get etat(){return etat},get res(){return res},get maxi(){return maxi},get allure(){return allure},set allure(x){allure=x},relache,apprend(){appris=true},panier,visee,SAUT,MAIN,HAUT,V,ANG,G,DEP,COURSE,wx,ALLURE,get appris(){return appris}};
+}
+</script>
+</body>
+</html>
