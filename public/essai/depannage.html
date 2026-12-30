@@ -83,11 +83,12 @@ const hasard=(a)=>a[floor(random()*a.length)],entre=(a,b)=>a+random()*(b-a);
 const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---- Réglages : tout ce qui change la difficulté est ici ---- */
+const DOIGT=matchMedia("(pointer:coarse)").matches; // glisser prend plus de temps qu'appuyer sur une flèche : le rythme en tient compte
 const TEMPS=.5,                       // pulsation de la musique, en secondes
  COURSES=5,CHRONO=12,                 // interventions par partie, et vraies secondes pour chacune
- ALLURE=[2.3,2,3],PLUS=.2,MOINS=.08, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
+ ALLURE=DOIGT?[1.9,1.65,2.4]:[2.3,2,3],PLUS=.2,MOINS=.08, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
  AVANCE=[8.5,8.9,9.1],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
- TENIR=.8,                            // secondes à passer dans le couloir du voleur pour le contrer (elles s'additionnent, une chute en efface la moitié)
+ TENIR=DOIGT?.65:.8,                            // secondes à passer dans le couloir du voleur pour le contrer (elles s'additionnent, une chute en efface la moitié)
  CHUTE=1,BONUS=.35,                  // secondes perdues sur un obstacle, gagnées par clé
  ECART=.84,ECART2=1.27,               // distance entre deux rangées (0,28 s au rythme maxi) ; plus longue s'il faut traverser deux couloirs (0,42 s)
  TOUT_DROIT=.05,DEUX_LIBRES=.1,      // chances de ne pas devoir bouger, et d'avoir deux couloirs libres
@@ -257,10 +258,13 @@ function image(n){const dt=min(.05,max(0,(n-der)/1000));der=n;if(etat==="jeu")av
 $("r1").innerHTML=pl(-18,8,0,.95,OBST.cone)+pl(24,8,0,.62,OBST.pneus);$("r2").innerHTML=pl(0,8,0,1.05,CLE);
 const depart=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}commence()};
 $("go").onclick=depart;$("re").onclick=depart;
-// glisser change de couloir (deux fois si le geste est long) ; toucher à gauche ou à droite marche aussi
+// glisser change de couloir (deux fois si le geste est long ; revenir en arrière compte aussi, sans lever le doigt) ; toucher à gauche ou à droite marche aussi
 const J=$("jeu");let g=null;
 J.addEventListener("pointerdown",(e)=>{e.preventDefault();g={id:e.pointerId,x:e.clientX,n:0};try{J.setPointerCapture(e.pointerId)}catch{}});
-J.addEventListener("pointermove",(e)=>{if(!g||e.pointerId!==g.id)return;const d=e.clientX-g.x,s=g.n?min(110,innerWidth*.26):24;if(abs(d)>=s){bouge(sign(d));g.x=e.clientX;g.n++}});
+J.addEventListener("pointermove",(e)=>{if(!g||e.pointerId!==g.id)return;
+ for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const x=q.clientX;
+  if(g.n){if((x-g.b)*g.s>0)g.b=x;if((g.b-x)*g.s>=16){g.s=-g.s;g.x=g.b=x;bouge(g.s);continue}} // demi-tour sans lever le doigt : 16 px depuis le point le plus loin
+  const d=x-g.x;if(abs(d)>=(g.n?58:14)&&(!g.n||sign(d)===g.s)){g.s=sign(d);g.x=g.b=x;g.n++;bouge(g.s)}}});
 J.addEventListener("pointerup",(e)=>{if(g&&e.pointerId===g.id){if(!g.n)bouge(e.clientX<innerWidth/2?-1:1);g=null}});J.addEventListener("pointercancel",()=>{g=null});
 addEventListener("keydown",(e)=>{if(etat==="jeu"&&!e.repeat&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();bouge(e.key==="ArrowLeft"?-1:1)}});
 $("copie").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texte)}catch{ok=false}$("copie").textContent=ok?"Copié":"Copie refusée"};
