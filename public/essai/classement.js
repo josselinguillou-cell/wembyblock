@@ -20,6 +20,7 @@
 .cl .age{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}.cl .age input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--n)}
 .cl :is(input,a,button):focus-visible{outline:3px solid var(--n);outline-offset:2px}.cl .non{color:#b3173b;font-weight:600}.cl .non:empty{display:none}.cl .rg{font:700 21px/1.25 Oswald,sans-serif}
 .cl .txt{color:var(--n);font:600 15px/1.3 Inter,sans-serif;text-decoration:underline;padding:0;min-height:44px;display:inline-flex;align-items:center;border:0;background:none;justify-self:start;cursor:pointer}
+.act button{padding-inline:8px}.jeux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jeux a{font:700 19px/1.15 Oswald,sans-serif;color:var(--n);text-decoration:none;border:2.5px solid var(--n);border-radius:12px;min-height:64px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;touch-action:manipulation}.jeux a:first-child{grid-column:1/-1}.jeux small{font:600 13px Inter,sans-serif}.jeux [aria-current]{background:#fff!important;border-style:dashed}.jeux a:focus-visible{outline:3px solid var(--n);outline-offset:3px}.ecran h2{font:700 26px/1.1 Oswald,sans-serif}
 .cl .goo{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 14px;border:1.5px solid #747775;border-radius:10px;background:#fff;color:#1f1f1f;font:600 16px/1.2 Inter,sans-serif;text-decoration:none}.cl .goo svg{width:20px;height:20px;flex:none}`));
 
   const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -50,13 +51,32 @@
   window.Classement = { appel, el, nb, rang, google, pseudo, souci, etat: () => etat };
   if (!jeu) return;
 
+  /* ---- Changer de jeu : marche aussi quand le classement est fermé ---- */
+  const JEUX = [["videur", "Le Videur", "jeu", "#ef5b7b"], ["caissier", "Le Caissier", "caisse", "#f6b73c"], ["magasinier", "Le Magasinier", "stock", "#5fc3e4"], ["depanneur", "Le Dépanneur", "depannage", "#8fd6a8"], ["livreur", "Le Livreur", "livraison", "#ffa15c"], ["astronaute", "L’Astronaute", "espace", "#a3b1f5"], ["menuisier", "Le Menuisier", "atelier", "#e7c08a"]];
+  const choix = el("div", "ecran"), carte = el("div", "carte"), liste = el("nav", "jeux"), retour = el("button", "", "Fermer", { type: "button" });
+  choix.hidden = true; carte.setAttribute("role", "dialog"); carte.setAttribute("aria-modal", "true"); carte.setAttribute("aria-label", "Changer de jeu"); liste.setAttribute("aria-label", "Jeux");
+  for (const [id, nom, page, fond] of JEUX) { const a = el("a", "", nom, { href: `${page}.html` }); a.style.background = fond; if (id === jeu) { a.setAttribute("aria-current", "page"); a.append(el("small", "", "ce jeu")); } liste.append(a); }
+  const tete = el("h2", "", "Changer de jeu"); carte.append(tete, liste, retour); choix.append(carte); document.body.append(choix);
+  let dela = null;
+  const ferme = () => { choix.hidden = true; dela?.focus(); };
+  const ouvre = (e) => { dela = e.currentTarget; choix.hidden = false; choix.scrollTop = 0; liste.querySelector("a:not([aria-current])").focus({ preventScroll: true }); };
+  retour.onclick = ferme; choix.onclick = (e) => { if (e.target === choix) ferme(); };
+  liste.querySelector("[aria-current]").onclick = (e) => { e.preventDefault(); ferme(); };
+  choix.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") return ferme();
+    if (e.key !== "Tab") return;
+    const f = [...choix.querySelectorAll("a,button")], bout = e.shiftKey ? f[0] : f.at(-1); if (document.activeElement === bout) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); }
+  });
+  const bouton = () => el("button", "", "Changer de jeu", { type: "button", onclick: ouvre });
+  $("re").after(bouton()); $("copie").style.gridColumn = "1/-1"; $("go").after(bouton());
+
   /* ---- Dans un jeu : l'écran d'accueil et la fiche de paie ---- */
   let partie = null, numero = 0;
   const accueil = el("div", "cl"), fiche = el("div", "cl"); accueil.hidden = fiche.hidden = true; fiche.setAttribute("role", "status");
   $("go").before(accueil); document.querySelector("#fin .act").before(fiche);
 
-  const resultat = (r) => !r.rang ? [el("p", "rg", "0 sur 1 000"), el("p", "", "Pour entrer au classement, il faut au moins finir la journée sans dette.")] : [
-    el("p", "rg", r.record ? `Record enregistré : ${nb(r.note)} sur 1 000` : `${nb(r.note)} sur 1 000. Votre record reste ${nb(r.meilleure)}.`),
+  const resultat = (r) => !r.rang ? [el("p", "rg", "0 sur\u00a01\u00a0000"), el("p", "", "Pour entrer au classement, il faut au moins finir la journée sans dette.")] : [
+    el("p", "rg", r.record ? `Record enregistré : ${nb(r.note)} sur\u00a01\u00a0000` : `${nb(r.note)} sur\u00a01\u00a0000. Votre record reste ${nb(r.meilleure)}.`),
     el("p", "", `${etat.pseudo}, vous êtes ${rang(r.rang)} sur ${nb(r.total)} au classement ${NOMS[jeu]} et ${rang(r.rangGlobal)} sur ${nb(r.totalGlobal)} au général.`)];
 
   async function lisEtat() {
@@ -68,7 +88,7 @@
     const tete = souci && !etat.connecte ? [el("p", "non", souci)] : [];
     if (!etat.connecte) accueil.replaceChildren(...tete, el("p", "", "Connectez-vous une fois : vos records entreront tout seuls au classement."), google(), tableau());
     else if (!etat.pseudo) accueil.replaceChildren(pseudo("Choisissez votre pseudo public", async () => { await lisEtat(); montreAccueil(await rattrape()); }));
-    else accueil.replaceChildren(...(plus ? resultat(plus) : [el("p", "", etat.moi ? `${etat.pseudo}, votre record est de ${nb(etat.moi.note)} sur 1 000. Vous êtes ${rang(etat.moi.rang)} sur ${nb(etat.total)}.` : `Vous jouez sous le pseudo ${etat.pseudo}.`)]), tableau());
+    else accueil.replaceChildren(...(plus ? resultat(plus) : [el("p", "", etat.moi ? `${etat.pseudo}, votre record est de ${nb(etat.moi.note)} sur\u00a01\u00a0000. Vous êtes ${rang(etat.moi.rang)} sur ${nb(etat.total)}.` : `Vous jouez sous le pseudo ${etat.pseudo}.`)]), tableau());
   }
 
   /* une partie jouée avant la connexion, ou sans réseau, est gardée une heure et renvoyée toute seule */
