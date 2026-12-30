@@ -153,7 +153,7 @@ function lache(){const v=vit(B.p.i),w=B.s*v/B.rr;B.vx=-sin(B.a)*B.rr*w;B.vy=cos(
 function releve(){if(!appui)return;appui=false;tApp=-9;if(etat==="jeu"&&phase==="vol"&&B.p&&(!B.auto||B.pris)){B.pris=false;lache()}}
 function presse(){enfonce();if(etat==="jeu"&&phase==="vol"&&B.p&&B.auto)B.pris=true}
 function perdu(m){res.perdus++;fxt(m,"#fff",0);dire("perdu");note(300,90,.4,.14,"sawtooth");bruit(700,.25,.2);secousse=calme?0:6;phase="perdu";z0=t;B.p=null}
-function revient(){const p=P[max(0,B.der)];phase="vol";z0=t;B.p=p;B.auto=true;B.pris=appui;B.rr=orb(p);B.a=PI/2;B.s=p.x>200?1:-1;B.t=t;B.tour=0;trace=[]}
+function revient(){const p=P[max(0,B.der)];phase="vol";z0=t;B.p=p;B.auto=true;B.pris=appui;B.rr=orb(p);B.a=PI/2;B.s=B.s||(p.x>200?1:-1);B.t=t;B.tour=0;trace=[]}
 const orb=(p)=>p.r+34;
 function avance(dt){
  t+=dt;const p0=floor(t/TEMPS*mel(1,1.4,max(0,B.der)/NB));if(p0!==pulse){pulse=p0;note(82,42,.14,p0%2?.16:.26);if(p0%2)bruit(6500,.035,.04,"highpass");if(p0%4===3)note(392,392,.08,.04,"triangle");if(p0%8===5)note(523,523,.1,.035,"triangle")}
