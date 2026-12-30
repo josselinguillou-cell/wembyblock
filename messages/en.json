@@ -68,7 +68,8 @@
     "players": "Players",
     "replay": "Replay",
     "radar": "Radar",
-    "jobs": "Jobs"
+    "jobs": "Jobs",
+    "games": "Games"
   },
   "pages": {
     "stats": {
@@ -834,6 +835,7 @@
     "depanneur": "Chase the ball thief across three lanes.",
     "livreur": "Stack the parcels into a tower, despite the wind.",
     "astronaute": "Travel from planet to planet all the way to the moon.",
-    "menuisier": "Bounce the ball onto the nails to build the furniture."
+    "menuisier": "Bounce the ball onto the nails to build the furniture.",
+    "open": "Play the mini-games"
   }
 }

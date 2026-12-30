@@ -172,7 +172,7 @@ export function JobsBanner() {
         <div className="p-6 sm:p-8">
           <h2 className="text-3xl font-semibold sm:text-4xl">{tr("jobs.title")}</h2>
           <p className="mt-3 max-w-md leading-relaxed text-mut">{tr("jobs.teaser")}</p>
-          <Link className="btn btn-on mt-6" href={`/${lang}/jobs`}>{tr("jobs.open")}</Link>
+          <p className="mt-6 flex flex-wrap gap-3"><Link className="btn btn-on" href={`/${lang}/jobs`}>{tr("jobs.open")}</Link><Link className="btn" data-games href={`/${lang}/games`}><Gamepad2 size={18} aria-hidden="true" />{tr("games.open")}</Link></p>
         </div>
         <div aria-hidden="true" className="flex h-44 sm:h-64">{all.map((id) => <div key={id} className="min-w-0 flex-1 overflow-hidden"><Drawing id={id} className="h-full max-w-none object-cover object-[50%_0]" /></div>)}</div>
       </div>

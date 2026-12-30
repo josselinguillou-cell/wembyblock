@@ -68,7 +68,8 @@
     "players": "Jogadores",
     "replay": "Replay",
     "radar": "Radar",
-    "jobs": "Bicos"
+    "jobs": "Bicos",
+    "games": "Jogos"
   },
   "pages": {
     "stats": {
@@ -834,6 +835,7 @@
     "depanneur": "Persiga o ladrão da bola por três faixas.",
     "livreur": "Empilhe os pacotes em uma torre, apesar do vento.",
     "astronaute": "Viaje de planeta em planeta até a lua.",
-    "menuisier": "Rebata a bola nos pregos para montar os móveis."
+    "menuisier": "Rebata a bola nos pregos para montar os móveis.",
+    "open": "Jogar os minijogos"
   }
 }

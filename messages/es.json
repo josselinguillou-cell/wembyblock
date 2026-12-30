@@ -68,7 +68,8 @@
     "players": "Jugadores",
     "replay": "Replay",
     "radar": "Radar",
-    "jobs": "Trabajos"
+    "jobs": "Trabajos",
+    "games": "Juegos"
   },
   "pages": {
     "stats": {
@@ -834,6 +835,7 @@
     "depanneur": "Persigue al ladrón del balón por tres carriles.",
     "livreur": "Apila los paquetes en una torre, a pesar del viento.",
     "astronaute": "Viaja de planeta en planeta hasta la luna.",
-    "menuisier": "Devuelve el balón sobre los clavos para montar los muebles."
+    "menuisier": "Devuelve el balón sobre los clavos para montar los muebles.",
+    "open": "Jugar a los minijuegos"
   }
 }

@@ -68,7 +68,8 @@
     "players": "Joueurs",
     "replay": "Replay",
     "radar": "Radar",
-    "jobs": "Jobs"
+    "jobs": "Jobs",
+    "games": "Jeux"
   },
   "pages": {
     "stats": {
@@ -834,6 +835,7 @@
     "depanneur": "Poursuivez le voleur de ballon sur trois couloirs.",
     "livreur": "Empilez les colis en une tour, malgré le vent.",
     "astronaute": "Allez de planète en planète jusqu’à la lune.",
-    "menuisier": "Renvoyez le ballon sur les clous pour monter les meubles."
+    "menuisier": "Renvoyez le ballon sur les clous pour monter les meubles.",
+    "open": "Jouer aux mini-jeux"
   }
 }

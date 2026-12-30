@@ -68,7 +68,8 @@
     "players": "球员",
     "replay": "回放",
     "radar": "雷达",
-    "jobs": "暑期工"
+    "jobs": "暑期工",
+    "games": "游戏"
   },
   "pages": {
     "stats": {
@@ -834,6 +835,7 @@
     "depanneur": "在三条跑道上追赶偷球贼。",
     "livreur": "顶着风把包裹叠成高塔。",
     "astronaute": "从一颗星球飞到另一颗，直到月球。",
-    "menuisier": "把球弹到钉子上，组装家具。"
+    "menuisier": "把球弹到钉子上，组装家具。",
+    "open": "玩小游戏"
   }
 }
