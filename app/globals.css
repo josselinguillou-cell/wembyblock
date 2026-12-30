@@ -80,7 +80,13 @@ html:is(:lang(zh), :lang(ja)) {
 
   /* Billet : encoches latérales et perforations */
   .ticket { background: linear-gradient(180deg, #ffffff, #dfe5ec 55%, #c3ccd7); border-radius: 8px; mask: radial-gradient(circle at 0 50%, #0000 6px, #000 6.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 6px, #000 6.5px) right / 51% 100% no-repeat; }
+  /* Billet vertical : souche, talon détachable (encoches à la pliure) et bas dentelé */
+  .souche { background: linear-gradient(180deg, #aeb8c4, #eef2f6 14px, #fff 60%, #eef2f6); mask: radial-gradient(circle at 0 100%, #0000 6px, #000 6.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 6px, #000 6.5px) right / 51% 100% no-repeat; }
+  .talon { background: linear-gradient(180deg, #e6ebf1, #ccd4de); mask: radial-gradient(circle at 0 0, #0000 6px, #000 6.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 6px, #000 6.5px) right / 51% 100% no-repeat; }
+  .dents { background: conic-gradient(from -45deg at 50% 100%, #ccd4de 90deg, #0000 0) center / 12px 6px round; margin-top: -0.5px; }
   .barcode { background: repeating-linear-gradient(90deg, #0b1016 0 1px, #0000 1px 3px, #0b1016 3px 5px, #0000 5px 6px, #0b1016 6px 7px, #0000 7px 10px); }
+  /* Colonne laissée libre pour le billet vertical tant que les marges de la page ne suffisent pas */
+  @media (min-width: 64rem) and (max-width: 1479.98px) { main .wrap, footer .wrap { padding-right: 132px; } }
   /* Accueil : la maquette fait 1208 × 680 ; --u vaut un de ses pixels, --haut centre la scène sous les barres du haut. */
   .scene { --h: max(100svh - var(--barres), 440px); --u: min(100vw / 1208, var(--h) / 680); --t: var(--u); --haut: calc((var(--h) - 680 * var(--u)) / 2); height: var(--h); }
   @media (max-aspect-ratio: 1/1) { .scene { --u: min(100vw / 640, var(--h) / 680); --t: calc(0.86 * var(--u)); } }
