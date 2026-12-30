@@ -803,5 +803,36 @@
     "play": "Jogar o minijogo",
     "playLang": "Jogo em francês",
     "ranking": "Ver o ranking"
+  },
+  "facts": {
+    "statsTitle": "Quantos tocos Wembanyama tem?",
+    "stats": "Até {date}, Victor Wembanyama soma {total} tocos em {games} jogos de temporada regular da NBA, ou {avg} por jogo. Seu recorde é de {record} tocos em um jogo.",
+    "playoffs": "Somam-se {n} tocos nos playoffs.",
+    "games": "Jogos",
+    "perGame": "Tocos por jogo",
+    "points": "Pontos por jogo",
+    "rebounds": "Rebotes por jogo",
+    "topTitle": "Os jogadores que mais levaram toco de Wembanyama",
+    "players": "Até {date}, Victor Wembanyama deu toco em {n} jogadores diferentes na temporada regular. Quem mais levou foi {name}, com {k} tocos.",
+    "neverTitle": "Jogadores que nunca levaram toco de Wembanyama",
+    "never": "Cada um destes jogadores passou mais de 60 minutos em quadra contra ele sem levar um único toco, playoffs incluídos. Os minutos são da temporada regular.",
+    "replayTitle": "Os últimos tocos de Wembanyama",
+    "replay": "A quadra reúne {total} tocos de temporada regular, com vídeo quando existe. Estes são os {n} mais recentes.",
+    "radarTitle": "Em quem Wembanyama pode dar toco no próximo jogo?",
+    "radar": "{away} na casa do {home}, {date} (data dos EUA). Estes são os jogadores mais expostos a pelo menos um toco se Wembanyama jogar {n} minutos, segundo a estimativa do site.",
+    "jobsTitle": "Sete profissões, sete tocos reais",
+    "jobs": "Cada profissão conta um toco real de Victor Wembanyama e abre um minijogo grátis."
+  },
+  "games": {
+    "title": "Os minijogos do Wemby",
+    "desc": "Sete minijogos de basquete grátis sobre os tocos de Wembanyama, no celular e no computador, sem instalar nada.",
+    "intro": "Sete minijogos grátis sobre os tocos de Wembanyama. Sem instalar nada.",
+    "videur": "Dê o toco na hora certa e deixe passar as camisas pretas.",
+    "caissier": "Varra as bolas; três de uma só vez formam um lote.",
+    "magasinier": "Coloque o braço na altura certa e deixe passar os pacotes.",
+    "depanneur": "Persiga o ladrão da bola por três faixas.",
+    "livreur": "Empilhe os pacotes em uma torre, apesar do vento.",
+    "astronaute": "Viaje de planeta em planeta até a lua.",
+    "menuisier": "Rebata a bola nos pregos para montar os móveis."
   }
 }

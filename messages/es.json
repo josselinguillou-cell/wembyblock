@@ -803,5 +803,36 @@
     "play": "Jugar al minijuego",
     "playLang": "Juego en francés",
     "ranking": "Ver la clasificación"
+  },
+  "facts": {
+    "statsTitle": "¿Cuántos tapones tiene Wembanyama?",
+    "stats": "A {date}, Victor Wembanyama suma {total} tapones en {games} partidos de temporada regular de la NBA, es decir, {avg} por partido. Su récord es de {record} tapones en un partido.",
+    "playoffs": "A ellos se añaden {n} tapones en playoffs.",
+    "games": "Partidos",
+    "perGame": "Tapones por partido",
+    "points": "Puntos por partido",
+    "rebounds": "Rebotes por partido",
+    "topTitle": "Los jugadores más taponados por Wembanyama",
+    "players": "A {date}, Victor Wembanyama ha taponado a {n} jugadores distintos en temporada regular. El más taponado es {name}, con {k} tapones recibidos.",
+    "neverTitle": "Jugadores a los que Wembanyama nunca ha taponado",
+    "never": "Cada uno de estos jugadores ha pasado más de 60 minutos en pista frente a él sin recibir un solo tapón, playoffs incluidos. Los minutos son de temporada regular.",
+    "replayTitle": "Los últimos tapones de Wembanyama",
+    "replay": "La cancha reúne {total} tapones de temporada regular, con vídeo cuando existe. Estos son los {n} más recientes.",
+    "radarTitle": "¿A quién puede taponar Wembanyama en el próximo partido?",
+    "radar": "{away} en la cancha de {home}, {date} (fecha de EE. UU.). Estos son los jugadores más expuestos a al menos un tapón si Wembanyama juega {n} minutos, según la estimación del sitio.",
+    "jobsTitle": "Siete oficios, siete tapones reales",
+    "jobs": "Cada oficio cuenta un tapón real de Victor Wembanyama y abre un minijuego gratis."
+  },
+  "games": {
+    "title": "Los minijuegos de Wemby",
+    "desc": "Siete minijuegos de baloncesto gratis sobre los tapones de Wembanyama, en móvil y ordenador, sin instalar nada.",
+    "intro": "Siete minijuegos gratis sobre los tapones de Wembanyama. Sin instalar nada.",
+    "videur": "Tapona en el momento justo y deja pasar las camisetas negras.",
+    "caissier": "Barre los balones; tres de un solo gesto forman un lote.",
+    "magasinier": "Pon el brazo a la altura correcta y deja pasar los paquetes.",
+    "depanneur": "Persigue al ladrón del balón por tres carriles.",
+    "livreur": "Apila los paquetes en una torre, a pesar del viento.",
+    "astronaute": "Viaja de planeta en planeta hasta la luna.",
+    "menuisier": "Devuelve el balón sobre los clavos para montar los muebles."
   }
 }

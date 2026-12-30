@@ -22,7 +22,7 @@ export const useDash = () => {
 };
 
 /** Ce qui est prêt dès le premier affichage, avant le fichier complet */
-export interface Shell { s: Summary; config: SiteConfig; ready: boolean; onMilestone: (m: Milestone) => void }
+export interface Shell { s: Summary; config: SiteConfig; ready: boolean; /** Fichier complet injoignable */ failed: boolean; onMilestone: (m: Milestone) => void }
 export const ShellContext = createContext<Shell | null>(null);
 export const useShell = () => {
   const c = useContext(ShellContext);

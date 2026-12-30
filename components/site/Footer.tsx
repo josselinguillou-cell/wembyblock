@@ -1,5 +1,6 @@
 "use client";
 import { Info } from "lucide-react";
+import Link from "next/link";
 import type { Key } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import type { WembyData } from "@/lib/types";
@@ -28,6 +29,7 @@ export function Footer({ d, legal, onAbout }: { d: WembyData | null; legal: stri
               <p>{d.meta.source === "balldontlie" ? <>{src("footer.auto")} {src("footer.pbp")}</> : <>{src("footer.totals")} {src("footer.pbp")} {src("footer.more")}</>}</p>
             </>
           )}
+          <p><Link className="text-ink underline underline-offset-2" href={`/${lang}/games`}>{tr("games.title")}</Link></p>
           {legal && <p><a className="text-ink underline underline-offset-2" href={legal}>{tr("footer.legal")}</a></p>}
         </div>
       </div>

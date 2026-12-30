@@ -803,5 +803,36 @@
     "play": "Jouer à son mini-jeu",
     "playLang": "Jeu en français",
     "ranking": "Voir le classement"
+  },
+  "facts": {
+    "statsTitle": "Combien de contres a Wembanyama ?",
+    "stats": "Au {date}, Victor Wembanyama compte {total} contres en {games} matchs de saison régulière NBA, soit {avg} par match. Son record est de {record} contres dans un match.",
+    "playoffs": "S’y ajoutent {n} contres en playoffs.",
+    "games": "Matchs",
+    "perGame": "Contres par match",
+    "points": "Points par match",
+    "rebounds": "Rebonds par match",
+    "topTitle": "Les joueurs les plus contrés par Wembanyama",
+    "players": "Au {date}, Victor Wembanyama a contré {n} joueurs différents en saison régulière. Le plus contré est {name}, avec {k} contres subis.",
+    "neverTitle": "Les joueurs jamais contrés par Wembanyama",
+    "never": "Chacun de ces joueurs a passé plus de 60 minutes sur le parquet face à lui sans subir un seul contre, playoffs compris. Les minutes sont comptées en saison régulière.",
+    "replayTitle": "Les derniers contres de Wembanyama",
+    "replay": "Le terrain rassemble {total} contres de saison régulière, avec leur vidéo quand elle existe. Voici les {n} plus récents.",
+    "radarTitle": "Qui Wembanyama peut-il contrer au prochain match ?",
+    "radar": "{away} chez {home}, le {date} (date américaine). Voici les joueurs les plus exposés à au moins un contre si Wembanyama joue {n} minutes, selon l’estimation du site.",
+    "jobsTitle": "Sept métiers, sept vrais contres",
+    "jobs": "Chaque métier raconte un vrai contre de Victor Wembanyama et ouvre un mini-jeu gratuit."
+  },
+  "games": {
+    "title": "Les mini-jeux de Wemby",
+    "desc": "Sept mini-jeux de basket gratuits autour des contres de Wembanyama, sur téléphone et ordinateur, sans rien installer.",
+    "intro": "Sept mini-jeux gratuits autour des contres de Wembanyama. Rien à installer.",
+    "videur": "Contrez au bon moment, et laissez passer les maillots noirs.",
+    "caissier": "Balayez les ballons ; trois d’un seul geste font un lot.",
+    "magasinier": "Placez le bras à la bonne hauteur, et laissez passer les colis.",
+    "depanneur": "Poursuivez le voleur de ballon sur trois couloirs.",
+    "livreur": "Empilez les colis en une tour, malgré le vent.",
+    "astronaute": "Allez de planète en planète jusqu’à la lune.",
+    "menuisier": "Renvoyez le ballon sur les clous pour monter les meubles."
   }
 }

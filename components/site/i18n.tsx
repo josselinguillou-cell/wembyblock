@@ -34,8 +34,8 @@ export function I18nProvider({ lang, messages, routed = true, children }: { lang
       document.documentElement.lang = TAG[next];
       if (!routed) return;
       history.replaceState(null, "", `/${next}${page}${location.search}${location.hash}`);
-      const title = isPage(id) ? m.pages[id].title : id ? m.meta.legalTitle : "";
-      document.title = title ? `${title} | ${site.domain}` : m.meta.title;
+      const title = isPage(id) ? m.pages[id].title : id === "games" ? m.games.title : id ? m.meta.legalTitle : "";
+      document.title = title ? `${title} | ${site.searchName}` : m.meta.title;
     } catch (e) {
       if (!routed) throw e;
       // Dictionnaire injoignable : le navigateur recharge la page entière.
