@@ -559,6 +559,7 @@
     "hand": "Main",
     "block": "Contre",
     "catch": "Prise",
+    "dunk": "Dunk",
     "floor": "Ballon au sol",
     "chart": "Hauteur du ballon et des pieds de Wembanyama pendant l’action",
     "note": "Mesures relevées image par image sur cette vidéo, puis calées sur les lignes du terrain. Positions à {d} près, instants à {t} près.",
@@ -572,9 +573,7 @@
       "clock": "Au chrono de l’image",
       "si": "Selon Sports Illustrated",
       "span": "{a}, puis {b}",
-      "at": "À {t}",
       "score": "{who}, {score}",
-      "three": "3 points de {who}",
       "pass": "Passe de {who}",
       "line": "{p} points, {r} rebonds",
       "lossPts": "Défaite, malgré {p} points",
@@ -596,7 +595,7 @@
     },
     "depanneur": {
       "name": "Le Dépanneur",
-      "line": "« Je casse, je répare. En 6 secondes. »"
+      "line": "« Une panne ? Ne bougez pas, j’arrive. »"
     },
     "livreur": {
       "name": "Le Livreur",
@@ -672,22 +671,13 @@
         "n": "Du 1er au 3e contre",
         "t": "Trois contres sur une seule possession, et le ballon est enfin aux Spurs."
       },
-      "sRest": {
-        "n": "Il se rattrape",
-        "t": "Wembanyama perd le ballon, revient de derrière et contre Simons."
-      },
-      "sErr": {
-        "n": "De l’erreur au contre"
-      },
-      "sLead": {
-        "n": "Les Spurs passent devant"
-      },
       "jRest": {
         "n": "Du contre au dunk",
         "t": "Il contre, prend le rebond, lance Vassell et conclut lui-même en alley-oop."
       },
       "jReb": {
-        "n": "Du contre au rebond"
+        "n": "Du contre au rebond",
+        "t": "Un rebond au sol, et Wembanyama reprend lui-même le ballon."
       },
       "jTie": {
         "n": "Égalisation"
@@ -718,6 +708,39 @@
       "kCatch": {
         "n": "Du contact à la prise",
         "t": "Wembanyama accompagne le ballon et le ramène vers lui."
+      },
+      "bRest": {
+        "t": "Wembanyama court après Black sur plus de la moitié du terrain, le rattrape sous le cercle et contre au-dessus."
+      },
+      "bBefore": {
+        "n": "Avant le contre",
+        "t": "Black intercepte une passe et file vers le cercle. Il est contré 4 secondes plus tard."
+      },
+      "bGap": {
+        "n": "Retard au plus fort",
+        "t": "Black est parti devant, Wembanyama doit combler l’écart."
+      },
+      "bRun": {
+        "n": "Distance courue",
+        "t": "Toute la course pour revenir, jusqu’à l’appel."
+      },
+      "bSpeed": {
+        "n": "Pointe de vitesse",
+        "t": "Sa vitesse au plus fort, juste avant de rattraper Black."
+      },
+      "jBefore": {
+        "n": "Avant le contre",
+        "t": "Les Spurs ont deux points de retard, et GG Jackson attaque le cercle."
+      },
+      "jHeight": {
+        "t": "Main droite, presque sans sauter : un pied est encore au ras du parquet."
+      },
+      "jRun": {
+        "n": "D’un cercle à l’autre",
+        "t": "Il donne le ballon à Vassell et court vers l’autre panier."
+      },
+      "jDunk": {
+        "t": "Il attrape la passe de Vassell au vol et marque avant de retomber."
       }
     }
   }

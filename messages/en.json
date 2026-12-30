@@ -559,6 +559,7 @@
     "hand": "Hand",
     "block": "Block",
     "catch": "Catch",
+    "dunk": "Dunk",
     "floor": "Ball down",
     "chart": "Height of the ball and of Wembanyama’s feet during the play",
     "note": "Measured frame by frame on this video, then matched to the court lines. Positions within {d}, times within {t}.",
@@ -572,9 +573,7 @@
       "clock": "On the broadcast clock",
       "si": "According to Sports Illustrated",
       "span": "{a}, then {b}",
-      "at": "At {t}",
       "score": "{who}, {score}",
-      "three": "{who} three",
       "pass": "{who} assist",
       "line": "{p} points, {r} rebounds",
       "lossPts": "Loss, despite {p} points",
@@ -596,7 +595,7 @@
     },
     "depanneur": {
       "name": "The Repairman",
-      "line": "“I break it, I fix it. In 6 seconds.”"
+      "line": "“Broken down? Stay put, I’m on my way.”"
     },
     "livreur": {
       "name": "The Delivery Guy",
@@ -672,22 +671,13 @@
         "n": "From 1st to 3rd block",
         "t": "Three blocks on one possession, and the Spurs finally get the ball."
       },
-      "sRest": {
-        "n": "He makes up for it",
-        "t": "Wembanyama loses the ball, chases back and blocks Simons."
-      },
-      "sErr": {
-        "n": "From mistake to block"
-      },
-      "sLead": {
-        "n": "The Spurs take the lead"
-      },
       "jRest": {
         "n": "From block to dunk",
         "t": "He blocks it, grabs the rebound, finds Vassell and finishes the alley-oop himself."
       },
       "jReb": {
-        "n": "From block to rebound"
+        "n": "From block to rebound",
+        "t": "One bounce, and Wembanyama collects the ball himself."
       },
       "jTie": {
         "n": "Tied up"
@@ -718,6 +708,39 @@
       "kCatch": {
         "n": "From contact to catch",
         "t": "Wembanyama stays with the ball and brings it in."
+      },
+      "bRest": {
+        "t": "Wembanyama chases Black over more than half the court, catches him under the rim and blocks it above."
+      },
+      "bBefore": {
+        "n": "Before the block",
+        "t": "Black picks off a pass and heads for the rim. He gets blocked 4 seconds later."
+      },
+      "bGap": {
+        "n": "Furthest behind",
+        "t": "Black has the head start, and Wembanyama has to close the gap."
+      },
+      "bRun": {
+        "n": "Distance run",
+        "t": "The whole chase, up to his takeoff."
+      },
+      "bSpeed": {
+        "n": "Top speed",
+        "t": "His fastest moment, just before he catches Black."
+      },
+      "jBefore": {
+        "n": "Before the block",
+        "t": "The Spurs are down two, and GG Jackson attacks the rim."
+      },
+      "jHeight": {
+        "t": "Right hand, barely a jump: one foot is still skimming the floor."
+      },
+      "jRun": {
+        "n": "From rim to rim",
+        "t": "He gives the ball to Vassell and runs to the other basket."
+      },
+      "jDunk": {
+        "t": "He catches Vassell’s pass in the air and scores before landing."
       }
     }
   }

@@ -559,6 +559,7 @@
     "hand": "Mão",
     "block": "Toco",
     "catch": "Posse",
+    "dunk": "Enterrada",
     "floor": "Bola no chão",
     "chart": "Altura da bola e dos pés do Wembanyama durante o lance",
     "note": "Medidas feitas quadro a quadro neste vídeo e ajustadas às linhas da quadra. Posições com margem de {d}, tempos com margem de {t}.",
@@ -572,9 +573,7 @@
       "clock": "No relógio da transmissão",
       "si": "Segundo a Sports Illustrated",
       "span": "{a} e depois {b}",
-      "at": "Faltando {t}",
       "score": "{who}, {score}",
-      "three": "Bola de 3 de {who}",
       "pass": "Assistência de {who}",
       "line": "{p} pontos, {r} rebotes",
       "lossPts": "Derrota, apesar dos {p} pontos",
@@ -596,7 +595,7 @@
     },
     "depanneur": {
       "name": "O Técnico",
-      "line": "“Eu quebro, eu conserto. Em 6 segundos.”"
+      "line": "“Deu defeito? Não saia daí, já estou indo.”"
     },
     "livreur": {
       "name": "O Entregador",
@@ -672,22 +671,13 @@
         "n": "Do 1º ao 3º toco",
         "t": "Três tocos em uma única posse, e a bola enfim é dos Spurs."
       },
-      "sRest": {
-        "n": "Ele se redime",
-        "t": "Wembanyama perde a bola, volta por trás e dá o toco em Simons."
-      },
-      "sErr": {
-        "n": "Do erro ao toco"
-      },
-      "sLead": {
-        "n": "Os Spurs passam à frente"
-      },
       "jRest": {
         "n": "Do toco à enterrada",
         "t": "Dá o toco, pega o rebote, aciona Vassell e ele mesmo completa a ponte aérea."
       },
       "jReb": {
-        "n": "Do toco ao rebote"
+        "n": "Do toco ao rebote",
+        "t": "Um quique, e o próprio Wembanyama pega a bola."
       },
       "jTie": {
         "n": "Empate"
@@ -718,6 +708,39 @@
       "kCatch": {
         "n": "Do contato à posse",
         "t": "Wembanyama acompanha a bola e a traz para si."
+      },
+      "bRest": {
+        "t": "Wembanyama persegue Black por mais de meia quadra, alcança-o debaixo do aro e dá o toco lá em cima."
+      },
+      "bBefore": {
+        "n": "Antes do toco",
+        "t": "Black intercepta um passe e dispara para o aro. Leva o toco 4 segundos depois."
+      },
+      "bGap": {
+        "n": "Maior desvantagem",
+        "t": "Black sai na frente, e Wembanyama precisa tirar a diferença."
+      },
+      "bRun": {
+        "n": "Distância percorrida",
+        "t": "Toda a corrida de volta, até o salto."
+      },
+      "bSpeed": {
+        "n": "Velocidade máxima",
+        "t": "Seu momento mais rápido, pouco antes de alcançar Black."
+      },
+      "jBefore": {
+        "n": "Antes do toco",
+        "t": "Os Spurs perdem por dois, e GG Jackson ataca o aro."
+      },
+      "jHeight": {
+        "t": "Mão direita, quase sem pular: um pé ainda está rente ao chão."
+      },
+      "jRun": {
+        "n": "De um aro ao outro",
+        "t": "Ele entrega a bola a Vassell e corre para a outra cesta."
+      },
+      "jDunk": {
+        "t": "Pega no ar o passe de Vassell e marca antes de cair."
       }
     }
   }

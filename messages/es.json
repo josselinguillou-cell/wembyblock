@@ -559,6 +559,7 @@
     "hand": "Mano",
     "block": "Tapón",
     "catch": "Captura",
+    "dunk": "Mate",
     "floor": "Balón al suelo",
     "chart": "Altura del balón y de los pies de Wembanyama durante la jugada",
     "note": "Medidas tomadas fotograma a fotograma en este vídeo y ajustadas a las líneas de la pista. Posiciones con un margen de {d}, tiempos con un margen de {t}.",
@@ -572,9 +573,7 @@
       "clock": "En el reloj de la imagen",
       "si": "Según Sports Illustrated",
       "span": "{a} y luego {b}",
-      "at": "A falta de {t}",
       "score": "{who}, {score}",
-      "three": "Triple de {who}",
       "pass": "Asistencia de {who}",
       "line": "{p} puntos, {r} rebotes",
       "lossPts": "Derrota, pese a {p} puntos",
@@ -596,7 +595,7 @@
     },
     "depanneur": {
       "name": "El Técnico",
-      "line": "«Yo lo rompo, yo lo arreglo. En 6 segundos.»"
+      "line": "«¿Una avería? No se mueva, voy para allá.»"
     },
     "livreur": {
       "name": "El Repartidor",
@@ -672,22 +671,13 @@
         "n": "Del 1.er al 3.er tapón",
         "t": "Tres tapones en una sola posesión, y el balón es por fin de los Spurs."
       },
-      "sRest": {
-        "n": "Se redime",
-        "t": "Wembanyama pierde el balón, vuelve desde atrás y tapona a Simons."
-      },
-      "sErr": {
-        "n": "Del error al tapón"
-      },
-      "sLead": {
-        "n": "Los Spurs se ponen por delante"
-      },
       "jRest": {
         "n": "Del tapón al mate",
         "t": "Tapona, coge el rebote, lanza a Vassell y él mismo termina el alley-oop."
       },
       "jReb": {
-        "n": "Del tapón al rebote"
+        "n": "Del tapón al rebote",
+        "t": "Un bote, y el propio Wembanyama recupera el balón."
       },
       "jTie": {
         "n": "Empate"
@@ -718,6 +708,39 @@
       "kCatch": {
         "n": "Del contacto a la captura",
         "t": "Wembanyama acompaña el balón y se lo queda."
+      },
+      "bRest": {
+        "t": "Wembanyama persigue a Black durante más de media cancha, lo alcanza bajo el aro y tapona por encima."
+      },
+      "bBefore": {
+        "n": "Antes del tapón",
+        "t": "Black intercepta un pase y sale hacia el aro. Recibe el tapón 4 segundos después."
+      },
+      "bGap": {
+        "n": "Máxima desventaja",
+        "t": "Black sale por delante y Wembanyama tiene que recortar la distancia."
+      },
+      "bRun": {
+        "n": "Distancia recorrida",
+        "t": "Toda la carrera de vuelta, hasta el salto."
+      },
+      "bSpeed": {
+        "n": "Velocidad punta",
+        "t": "Su momento más rápido, justo antes de alcanzar a Black."
+      },
+      "jBefore": {
+        "n": "Antes del tapón",
+        "t": "Los Spurs pierden de dos y GG Jackson ataca el aro."
+      },
+      "jHeight": {
+        "t": "Mano derecha, casi sin saltar: un pie sigue a ras de suelo."
+      },
+      "jRun": {
+        "n": "De aro a aro",
+        "t": "Le da el balón a Vassell y corre hacia la otra canasta."
+      },
+      "jDunk": {
+        "t": "Atrapa en el aire el pase de Vassell y anota antes de caer."
       }
     }
   }
