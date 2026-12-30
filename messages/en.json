@@ -795,5 +795,16 @@
         "t": "He had already blocked him on the Thunder’s previous possession."
       }
     }
+  },
+  "consent": {
+    "title": "Ads and cookies",
+    "text": "To fund the site, we would like to show ads. They use cookies that let advertisers choose and measure their ads.",
+    "later": "If you refuse, the whole site stays available. You can change your mind at any time at the bottom of the page.",
+    "more": "Learn more",
+    "no": "Reject all",
+    "yes": "Accept all",
+    "manage": "Cookie choices",
+    "ad": "Advertising",
+    "sample": "Test placement: no ads are loaded yet."
   }
 }

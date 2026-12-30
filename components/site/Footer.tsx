@@ -3,6 +3,7 @@ import { Info } from "lucide-react";
 import type { Key } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import type { WembyData } from "@/lib/types";
+import { ConsentLink } from "./Ads";
 import { useI18n } from "./i18n";
 
 const SOURCES = { data: "https://github.com/shufinskiy/nba_data", bdl: "https://www.balldontlie.io/", bref: "https://www.basketball-reference.com/players/w/wembavi01.html", air: "https://airalamo.com/posts/list-every-nba-player-victor-wembanyama-has-blocked", espn: "https://www.espn.com/nba/player/gamelog/_/id/5104157/victor-wembanyama", pbp: "https://plaintextsports.com/", cbs: "https://www.cbssports.com/nba/teams/SA/san-antonio-spurs/", muse: "https://www.statmuse.com/nba/ask/victor-wembanyama-total-4th-quarter-blocks" };
@@ -29,6 +30,7 @@ export function Footer({ d, legal, onAbout }: { d: WembyData | null; legal: stri
             </>
           )}
           {legal && <p><a className="text-ink underline underline-offset-2" href={legal}>{tr("footer.legal")}</a></p>}
+          <ConsentLink />
         </div>
       </div>
     </footer>

@@ -795,5 +795,16 @@
         "t": "Ya lo había taponado en la posesión anterior de los Thunder."
       }
     }
+  },
+  "consent": {
+    "title": "Publicidad y cookies",
+    "text": "Para financiar el sitio, nos gustaría mostrar publicidad. Utiliza cookies que permiten a los anunciantes elegir y medir sus anuncios.",
+    "later": "Si la rechazas, todo el sitio sigue disponible. Puedes cambiar de opinión en cualquier momento al final de la página.",
+    "more": "Más información",
+    "no": "Rechazar todo",
+    "yes": "Aceptar todo",
+    "manage": "Opciones de cookies",
+    "ad": "Publicidad",
+    "sample": "Espacio de prueba: todavía no se carga ningún anuncio."
   }
 }

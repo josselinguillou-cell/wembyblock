@@ -20,6 +20,8 @@ const cspHeader = (images) => ({ key: "Content-Security-Policy", value: csp(imag
 
 /** @type {import('next').NextConfig} */
 const config = {
+  // Aperçus Vercel seulement : montre la question sur la publicité, sans aucune régie (lib/consent.ts).
+  env: { NEXT_PUBLIC_ADS_PREVIEW: process.env.VERCEL_ENV === "preview" ? "1" : process.env.NEXT_PUBLIC_ADS_PREVIEW || "" },
   poweredByHeader: false,
   // Une seule adresse publique : www renvoie vers le domaine nu.
   async redirects() {

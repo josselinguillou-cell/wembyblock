@@ -795,5 +795,16 @@
         "t": "Ele já o havia bloqueado na posse anterior do Thunder."
       }
     }
+  },
+  "consent": {
+    "title": "Publicidade e cookies",
+    "text": "Para financiar o site, gostaríamos de exibir publicidade. Ela usa cookies que permitem aos anunciantes escolher e medir seus anúncios.",
+    "later": "Se você recusar, todo o site continua disponível. Você pode mudar de ideia a qualquer momento no fim da página.",
+    "more": "Saiba mais",
+    "no": "Recusar tudo",
+    "yes": "Aceitar tudo",
+    "manage": "Opções de cookies",
+    "ad": "Publicidade",
+    "sample": "Espaço de teste: nenhum anúncio é carregado ainda."
   }
 }

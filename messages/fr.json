@@ -795,5 +795,16 @@
         "t": "Il l’avait déjà contré sur la possession précédente du Thunder."
       }
     }
+  },
+  "consent": {
+    "title": "Publicité et cookies",
+    "text": "Pour financer le site, nous voudrions afficher de la publicité. Elle utilise des cookies qui permettent aux annonceurs de choisir et de mesurer leurs annonces.",
+    "later": "Si vous refusez, tout le site reste accessible. Vous pouvez changer d’avis à tout moment en bas de page.",
+    "more": "En savoir plus",
+    "no": "Tout refuser",
+    "yes": "Tout accepter",
+    "manage": "Choix des cookies",
+    "ad": "Publicité",
+    "sample": "Emplacement d’essai : aucune publicité n’est encore chargée."
   }
 }

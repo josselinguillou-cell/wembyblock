@@ -9,6 +9,7 @@ import { useSave } from "@/lib/save";
 import { type SeasonFilter, summarize } from "@/lib/stats";
 import type { Milestone, SiteConfig, Summary } from "@/lib/types";
 import { About } from "./About";
+import { AdSlot, ConsentBanner } from "./Ads";
 import { type Dash, DashContext, type Drawer, type Shell, ShellContext } from "./context";
 import { Footer } from "./Footer";
 import { useI18n } from "./i18n";
@@ -39,9 +40,11 @@ export function Site({ summary, config, children }: { summary: Summary; config: 
           )}
         </ShellContext>
       </main>
+      <AdSlot />
       <Footer d={d} legal={legal} onAbout={() => setAbout(true)} />
       {dash && <DashContext value={dash}><AnimatePresence>{drawer && <VideoDrawer {...drawer} onClose={() => setDrawer(null)} />}</AnimatePresence></DashContext>}
       <AnimatePresence>{about && <About d={d} legal={legal} onClose={() => setAbout(false)} />}</AnimatePresence>
+      <ConsentBanner legal={legal} />
       <Tip />
     </MotionConfig>
   );
