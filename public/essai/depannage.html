@@ -63,7 +63,7 @@ dd{text-align:right;font-weight:600;margin:0}
 <div class="ecran" id="debut"><div class="carte">
  <h1>Le Dépanneur</h1>
  <p>Wemby perd son ballon et a 6 secondes pour se rattraper. Glissez le doigt à gauche ou à droite pour changer de couloir, puis placez-vous derrière le voleur pour le contrer.</p>
- <div class="regles"><div class="c"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Obstacles&nbsp;: évitez.</div><div class="l"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Clés&nbsp;: ramassez, elles accélèrent.</div></div>
+ <div class="regles"><div class="c"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Obstacles&nbsp;: évitez. Certains pneus roulent&nbsp;!</div><div class="l"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Clés&nbsp;: ramassez, elles accélèrent.</div></div>
  <button class="p" id="go">Partir en intervention</button>
 </div></div>
 <div class="ecran" id="fin" hidden><div class="carte fiche">
@@ -85,10 +85,12 @@ const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* ---- Réglages : tout ce qui change la difficulté est ici ---- */
 const TEMPS=.5,                       // pulsation de la musique, en secondes
  COURSES=8,CHRONO=6,                  // interventions par partie, et vraies secondes pour chacune
- ALLURE=[1.15,1,1.8],PLUS=.11,MOINS=.1, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
+ ALLURE=[1.5,1.25,2.05],PLUS=.1,MOINS=.1, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
  AVANCE=[4.1,4.6,5.2],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
  CHUTE=.75,BONUS=.35,                  // secondes perdues sur un obstacle, gagnées par clé
- ECART=.78,ECART2=1.2,                // distance entre deux rangées ; plus longue s'il faut traverser deux couloirs
+ ECART=.74,ECART2=1.06,               // distance entre deux rangées (0,36 s au rythme maxi) ; plus longue s'il faut traverser deux couloirs (0,52 s)
+ TOUT_DROIT=.12,DEUX_LIBRES=.18,      // chances de ne pas devoir bouger, et d'avoir deux couloirs libres
+ ROULE=.24,ROULE_Z=[1.7,.95],         // chances d'un pneu qui change de couloir ; il part puis s'arrête à ces distances (0,46 s pour réagir)
  GLISSE=.13;                          // vraies secondes pour changer de couloir
 const PAIE={contre:15,sec:4,cle:2,chute:-2,rate:-8,taille:2.24};
 const DIT={oups:["Oups, mon ballon !","Je casse…","Ça m’a glissé des mains.","Panne de dribble."],ok:["…je répare !","Pièce d’origine récupérée.","Dépanné. Sans devis.","Garantie deux ans."],
@@ -107,6 +109,7 @@ const OBST={ // posés au sol, pieds en y = 0
  barriere:`<path d="M-34 0V-50M34 0V-50" stroke="${N}" stroke-width="9" stroke-linecap="round"/><rect x="-46" y="-56" width="92" height="26" rx="3" fill="#fff" ${T}/><path d="M-40 -32L-26 -54H-12L-26 -32ZM-10 -32L4 -54H18L4 -32ZM20 -32L34 -54H44V-46L35 -32Z" fill="#c81f45"/>`,
  pneus:[0,-20,-40].map((y)=>`<rect x="-34" y="${y-21}" width="68" height="21" rx="10" fill="#2c343b" ${T}/><path d="M-22 ${y-11}H22" stroke="#59656e" stroke-width="4" stroke-dasharray="7 6"/>`).join(""),
  huile:`<path d="M-46 -4Q-50 -17 -26 -16Q-14 -26 8 -19Q40 -24 46 -10Q50 2 22 1Q0 8 -20 2Q-42 6 -46 -4Z" fill="#27357a" ${T}/><path d="M-26 -9Q-14 -15 0 -11" fill="none" stroke="#7ff5ee" stroke-width="4" stroke-linecap="round"/>`,
+ roue:`<circle cy="-32" r="32" fill="#2c343b" ${T}/><circle cy="-32" r="15" fill="#c3ced5" ${T}/><path d="M0 -47V-17M-15 -32H15" stroke="${N}" stroke-width="3"/><circle cy="-32" r="24" fill="none" stroke="#ffd84a" stroke-width="4" stroke-dasharray="9 10"/>`,
  caisse:`<rect x="-34" y="-36" width="68" height="36" rx="4" fill="#c81f45" ${T}/><path d="M-34 -22H34" stroke="${N}" stroke-width="2.500"/><path d="M-14 -36V-48H14V-36" fill="none" stroke="${N}" stroke-width="6"/><rect x="-7" y="-27" width="14" height="10" rx="2" fill="#ffd84a" ${T}/>`};
 const CLE=`<circle cy="-34" r="33" fill="#ffd84a" ${T}/><path d="M-6 -8V-32Q-17 -38 -15 -50Q-13 -59 -6 -62V-48L0 -44L6 -48V-62Q13 -59 15 -50Q17 -38 6 -32V-8Q0 -3 -6 -8Z" fill="#fff" transform="rotate(28 0 -34)" ${T}/>`;
 const PEAUX=["#8b5a3e","#e2ab82","#c58a5f","#f0c6a2"],MAILLOTS=["#2f6fd0","#7a3fb0","#c81f45","#ffd84a","#5fc3e4","#2c343b"];
@@ -146,12 +149,17 @@ const W={"main": "<g transform=\"translate(0 0) rotate(0) scale(1 1)\"><path d=\
 let C=null,t=0,course=0,etat="attente",allure=1,maxi=1,secousse=0,pulse=-1,bulle=null,affiche=null,fx=[],res,der=performance.now(),vue=[0,-60,400,660],decor=0;
 const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}};
 /* Une rangée laisse toujours un couloir libre, et ce couloir reste joignable depuis la rangée d'avant */
-function rangees(premiere){const R=[];let d=premiere?1.5:1.1,p=1,cles=0;
- for(let i=0;d<18;i++){let q=premiere&&!i?hasard([0,2]):floor(random()*3);if(i||premiere)d+=i?abs(q-p)>1?ECART2:ECART+random()*.12:0;
-  const o=[0,1,2].map((c)=>c===q?null:premiere&&!i?(c===1?"cone":null):random()<.72?hasard(Object.keys(OBST)):null);if(!o.some(Boolean)){const c=hasard([0,1,2].filter((c)=>c!==q));o[c]=hasard(Object.keys(OBST))}
-  if(i>1&&cles<2&&random()<.28){const l=[0,1,2].filter((c)=>!o[c]);o[hasard(l)]="cle";cles++}
-  R.push({d,o,p:q});p=q}
+function rangees(premiere){const R=[],K=Object.keys(OBST).filter((k)=>k!=="roue");let d=premiere?1.5:1.2,p=1,cles=0;
+ for(let i=0;d<19;i++){let q=random()<TOUT_DROIT?p:hasard([0,1,2].filter((c)=>c!==p));if(premiere&&!i)q=hasard([0,2]);
+  if(i)d+=(abs(q-p)>1?ECART2:ECART)+random()*.08;
+  const o=[0,1,2].map((c)=>c===q?null:hasard(K)),a=[0,1,2].filter((c)=>c!==q);let m=null;
+  if(premiere&&!i){o[0]=o[2]=null;o[1]="cone"}
+  else if(random()<ROULE&&!(premiere&&i<3)){const v=hasard(a.filter((c)=>abs(c-q)===1));o[v]="roue";m={de:q,a:v};if(i&&abs(q-p)<=1&&v===p)d+=.12} // il cache le bon couloir, puis le libère
+  else if(random()<DEUX_LIBRES){const v=hasard(a);o[v]=cles<2?(cles++,"cle"):null}
+  else if(cles<2&&random()<.12){o[q]="cle";cles++}
+  R.push({d,o,p:q,m});p=q}
  return R}
+const place=(r,c,z)=>r.m&&r.o[c]==="roue"&&r.m.a===c?mel(r.m.a,r.m.de,bor((z-ROULE_Z[1])/(ROULE_Z[0]-ROULE_Z[1])))-1:c-1;
 function nouvelle(){const pr=course===0;
  C={pr,phase:"oups",z:t,d:0,x:0,cible:1,gap:pr?AVANCE[0]:mel(AVANCE[1],AVANCE[2],(course-1)/(COURSES-2)),chrono:CHRONO,R:rangees(pr),chute:0,vx:0,appris:!pr,ph:0,
   vol:{peau:hasard(PEAUX),mail:hasard(MAILLOTS),cc:hasard(["#221611","#5b3218","#e0a83c"]),num:floor(random()*54)+1}};
@@ -208,7 +216,7 @@ function dessine(){
  const D=[];
  if(C&&etat!=="attente"){
   const f=C.phase==="fin"?t-C.f:0;
-  for(const r of C.R){const z=r.d-C.d;if(z>4.5||z<-.3)continue;const o=bor((4.5-z)/.8);r.o.forEach((k,c)=>{if(k)D.push([z,pl(ecX(c-1,z),ecY(z),0,ech(z)*.98,k==="cle"?CLE:OBST[k],C.phase==="fin"?o*bor(1-f*3):C.phase==="oups"?o*bor((t-C.z)*3):o)])})}
+  for(const r of C.R){const z=r.d-C.d;if(z>4.5||z<-.3)continue;const o=bor((4.5-z)/.8);r.o.forEach((k,c)=>{if(k)D.push([z,pl(ecX(place(r,c,z),z),ecY(z),0,ech(z)*.98,k==="cle"?CLE:k==="roue"?`<g transform="rotate(${r1(place(r,c,z)*260)} 0 -32)">${OBST.roue}</g>`:OBST[k],C.phase==="fin"?o*bor(1-f*3):C.phase==="oups"?o*bor((t-C.z)*3):o)])})}
   if(C.debris&&t-C.debris.t<.5){const y=t-C.debris.t;D.push([-.5,pl(ecX(C.debris.c-1,0)+y*260,ecY(0)-60-240*y+600*y*y,y*500,1.1,OBST[C.debris.k])])}
   const w=C.phase==="oups"?t-C.z:9,ph=C.ph;
   if(C.phase==="fin"&&C.ok){ // le voleur monte, Wemby contre par-derrière
@@ -255,7 +263,7 @@ addEventListener("keydown",(e)=>{if(etat==="jeu"&&!e.repeat&&(e.key==="ArrowLeft
 $("copie").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texte)}catch{ok=false}$("copie").textContent=ok?"Copié":"Copie refusée"};
 requestAnimationFrame(image);
 /* prise pour les essais automatiques */
-window.__jeu={get t(){return t},get C(){return C},get course(){return course},get etat(){return etat},get res(){return res},get maxi(){return maxi},get allure(){return allure},set allure(x){allure=x},bouge,zv,ALLURE,ECART,ECART2,GLISSE};
+window.__jeu={get t(){return t},get C(){return C},get course(){return course},get etat(){return etat},get res(){return res},get maxi(){return maxi},get allure(){return allure},set allure(x){allure=x},bouge,zv,ALLURE,ROULE_Z,ECART,ECART2,GLISSE};
 }
 </script>
 </body>
