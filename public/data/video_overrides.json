@@ -260,7 +260,7 @@
     "blocks": [
       { "id": "q2-10:49", "quarter": 2, "clock": "10:49", "victimName": "Ajay Mitchell", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q2-7:04", "quarter": 2, "clock": "7:04", "victimName": "Chet Holmgren", "defaultStartTime": null, "startTimes": { "fr": null, "en": 19, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "WYhUADtburY" } },
-      { "id": "q2-6:41", "quarter": 2, "clock": "6:41", "victimName": "Chet Holmgren", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q2-6:41", "quarter": 2, "clock": "6:41", "victimName": "Chet Holmgren", "defaultStartTime": null, "startTimes": { "fr": null, "en": 39, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "WYhUADtburY" } },
       { "id": "q3-10:07", "quarter": 3, "clock": "10:07", "victimName": "Cason Wallace", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q3-5:57", "quarter": 3, "clock": "5:57", "victimName": "Shai Gilgeous-Alexander", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q3-0:57", "quarter": 3, "clock": "0:57", "victimName": "Aday Mara", "defaultStartTime": null, "startTimes": { "fr": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
