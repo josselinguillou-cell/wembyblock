@@ -1,6 +1,8 @@
 "use client";
 import { motion, type Variants } from "framer-motion";
-import { Play } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
+import Link from "next/link";
+import { run } from "@/lib/playoffs";
 import type { Milestone, Summary } from "@/lib/types";
 import { useI18n } from "./i18n";
 import { EASE, Face } from "./ui";
@@ -10,8 +12,8 @@ const ITEM: Variants = { hidden: { opacity: 0, y: 34 }, show: { opacity: 1, y: 0
 
 /** Chiffres clés et paliers de carrière, entre l'accueil et les onglets */
 export function Highlights({ s, portraits, onMilestone, ready }: { s: Summary; portraits: string; onMilestone: (m: Milestone) => void; ready: boolean }) {
-  const { tr, num, day, ord } = useI18n();
-  const facts: [string, string][] = [[num(s.total / s.games, 2), tr("hero.perGame")], [String(s.record), tr("hero.record")], [String(s.streak), tr("hero.streak")], [String(s.threes), tr("hero.threes")]];
+  const { lang, tr, num, day, ord } = useI18n();
+  const facts: [string, string][] = [[num(s.total / s.games, 2), tr("hero.perGame")], [String(s.record), tr("hero.record")], [String(s.streak), tr("hero.streak")]];
   return (
     <section id="reperes" className="-scroll-mt-20 overflow-x-clip py-12 sm:py-16 lg:py-20" aria-label={tr("hero.milestones")}>
       <motion.div className="wrap grid gap-14 sm:gap-20" variants={GROUP} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
@@ -22,6 +24,14 @@ export function Highlights({ s, portraits, onMilestone, ready }: { s: Summary; p
               <dd className="big text-[56px] sm:text-[72px] lg:text-[84px]">{v}</dd>
             </div>
           ))}
+          <div className="flex flex-col-reverse justify-end gap-2 lg:gap-3 lg:pr-6">
+            <dt className="max-w-[24ch] text-[15px] leading-snug text-ink/75 sm:text-base">
+              {tr("hero.playoffs")}
+              <span className="mt-1 block text-sm text-mut">{tr("hero.playoffsStats", { avg: num(run.avg("blk"), 2), best: run.best })}</span>
+              <Link href={`/${lang}/stats#playoffs`} className="group mt-1 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-teal hover:text-ink">{tr("hero.playoffsLink")}<ArrowRight size={15} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" /></Link>
+            </dt>
+            <dd className="big text-[56px] sm:text-[72px] lg:text-[84px]">{run.blocks}</dd>
+          </div>
         </motion.dl>
         <motion.div variants={ITEM}>
           <h2 className="text-2xl font-semibold sm:text-3xl">{tr("hero.milestones")}</h2>

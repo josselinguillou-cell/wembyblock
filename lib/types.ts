@@ -123,7 +123,6 @@ export interface Summary {
   games: number;
   record: number;
   streak: number;
-  threes: number;
   milestones: Milestone[];
   /** De quoi afficher le prochain match sans attendre le fichier complet */
   ticket: Ticket;

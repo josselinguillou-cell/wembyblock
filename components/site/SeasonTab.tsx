@@ -1,23 +1,26 @@
 "use client";
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sn, sum } from "@/lib/format";
+import { playoffs } from "@/lib/playoffs";
 import { gamesOf, quarters, ranking } from "@/lib/stats";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
+import { Playoffs, PlayoffsTitle } from "./Playoffs";
 import { Profile } from "./Profile";
 import { Race } from "./Race";
 import { EASE, KV, SeasonPicker, Segmented, Title } from "./ui";
 
 export function SeasonTab() {
-  const { tr } = useI18n(), [view, setView] = useState<"saisons" | "course" | "profil">("saisons");
+  const { tr } = useI18n(), [view, setView] = useState<"saisons" | "playoffs" | "course" | "profil">("saisons");
+  useEffect(() => { if (location.hash !== "#playoffs") return; setView("playoffs"); scrollTo({ top: 0, behavior: "instant" }); }, []);
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <Title>{view === "saisons" ? tr("season.title") : view === "course" ? tr("season.raceTitle") : tr("season.profileTitle")}</Title>
-        <Segmented label={tr("common.view")} value={view} onChange={setView} options={[["saisons", tr("season.tabSeasons")], ["course", tr("season.tabRace")], ["profil", tr("season.tabProfile")]]} />
+        <Title sub={view === "playoffs" && <PlayoffsTitle />}>{view === "saisons" ? tr("season.title") : view === "playoffs" ? tr("playoffs.title", { y: String(playoffs.season + 1) }) : view === "course" ? tr("season.raceTitle") : tr("season.profileTitle")}</Title>
+        <Segmented label={tr("common.view")} value={view} onChange={setView} options={[["saisons", tr("season.tabSeasons")], ["playoffs", tr("season.tabPlayoffs")], ["course", tr("season.tabRace")], ["profil", tr("season.tabProfile")]]} />
       </div>
-      {view === "saisons" ? <Seasons /> : view === "course" ? <Race /> : <Profile />}
+      {view === "saisons" ? <Seasons /> : view === "playoffs" ? <Playoffs /> : view === "course" ? <Race /> : <Profile />}
     </div>
   );
 }
