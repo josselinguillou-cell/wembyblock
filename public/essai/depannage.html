@@ -62,7 +62,7 @@ dd{text-align:right;font-weight:600;margin:0}
 <div id="haut"><b id="nb" aria-label="Ballons récupérés">0</b><div id="pts" aria-hidden="true"></div><button id="son" aria-pressed="true">Son activé</button></div>
 <div class="ecran" id="debut"><div class="carte">
  <h1>Le Dépanneur</h1>
- <p>Wemby perd son ballon et a 12 secondes pour se rattraper. Glissez le doigt à gauche ou à droite pour changer de couloir, puis restez derrière le voleur jusqu’à ce que l’anneau soit plein.</p>
+ <p>Wemby perd son ballon et a 12 secondes pour se rattraper. Glissez le doigt à gauche ou à droite pour changer de couloir, puis restez derrière le voleur jusqu’à ce que l’anneau à vos pieds soit jaune.</p>
  <div class="regles"><div class="c"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Obstacles&nbsp;: évitez. Certains pneus roulent&nbsp;!</div><div class="l"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Clés&nbsp;: ramassez, elles accélèrent.</div></div>
  <button class="p" id="go">Partir en intervention</button>
 </div></div>
@@ -85,13 +85,13 @@ const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* ---- Réglages : tout ce qui change la difficulté est ici ---- */
 const TEMPS=.5,                       // pulsation de la musique, en secondes
  COURSES=5,CHRONO=12,                 // interventions par partie, et vraies secondes pour chacune
- ALLURE=[2,1.75,2.7],PLUS=.18,MOINS=.1, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
- AVANCE=[8.8,9.7,10],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
- TENIR=.5,                            // secondes à passer dans le couloir du voleur pour le contrer (elles s'additionnent)
- CHUTE=.8,BONUS=.35,                  // secondes perdues sur un obstacle, gagnées par clé
- ECART=.81,ECART2=1.18,               // distance entre deux rangées (0,30 s au rythme maxi) ; plus longue s'il faut traverser deux couloirs (0,44 s)
- TOUT_DROIT=.12,DEUX_LIBRES=.14,      // chances de ne pas devoir bouger, et d'avoir deux couloirs libres
- ROULE=.36,ROULE_Z=[1.75,1],         // chances d'un pneu qui change de couloir ; il part puis s'arrête à ces distances (0,37 s pour réagir)
+ ALLURE=[2.3,2,3],PLUS=.2,MOINS=.08, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
+ AVANCE=[8.5,8.9,9.1],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
+ TENIR=.8,                            // secondes à passer dans le couloir du voleur pour le contrer (elles s'additionnent, une chute en efface la moitié)
+ CHUTE=1,BONUS=.35,                  // secondes perdues sur un obstacle, gagnées par clé
+ ECART=.84,ECART2=1.27,               // distance entre deux rangées (0,28 s au rythme maxi) ; plus longue s'il faut traverser deux couloirs (0,42 s)
+ TOUT_DROIT=.05,DEUX_LIBRES=.1,      // chances de ne pas devoir bouger, et d'avoir deux couloirs libres
+ ROULE=.48,ROULE_Z=[1.85,1.03],         // chances d'un pneu qui change de couloir ; il part puis s'arrête à ces distances (0,34 s pour réagir)
  GLISSE=.13;                          // vraies secondes pour changer de couloir
 const PAIE={contre:24,sec:4,cle:2,chute:-2,rate:-8,taille:2.24};
 const DIT={oups:["Oups, mon ballon !","Je casse…","Ça m’a glissé des mains.","Panne de dribble."],ok:["…je répare !","Pièce d’origine récupérée.","Dépanné. Sans devis.","Garantie deux ans."],
@@ -170,7 +170,7 @@ function bouge(s){if(etat!=="jeu"||!C||C.phase!=="course")return;const n=min(2,m
 const zv=()=>C.gap*.25+.34;
 function percute(r,c){const k=r.o[c];if(!k)return;r.o[c]=null;
  if(k==="cle"){res.cles++;C.gap=max(0,C.gap-BONUS);fx.push({t,x:ecX(C.x,0),y:400,m:"TURBO",c:"#ffd84a"});note(880,1760,.18,.14,"triangle");return}
- res.chutes++;C.chute=CHUTE;C.debris={k,c,t};secousse=calme?0:9;dire("chute",.7);note(150,45,.25,.6);bruit(700,.2,.5);try{navigator.vibrate?.(40)}catch{}}
+ res.chutes++;C.chute=CHUTE;C.tenu/=2;C.debris={k,c,t};secousse=calme?0:9;dire("chute",.7);note(150,45,.25,.6);bruit(700,.2,.5);try{navigator.vibrate?.(40)}catch{}}
 function clos(ok){C.phase="fin";C.f=t;C.ok=ok;const e=$("pts").children[course];
  if(ok){res.ok++;res.reste+=C.chrono;res.sec.push(CHRONO-C.chrono);e.className="ok";$("nb").textContent=res.ok;allure=min(ALLURE[2],allure+PLUS);maxi=max(maxi,allure);dire("ok",1.2);C.impact=false}
  else{res.rate++;e.className="non";allure=max(ALLURE[1],allure-MOINS);dire("non",1.2);note(300,120,.5,.14,"sawtooth")}}
@@ -233,7 +233,9 @@ function dessine(){
    const dr=abs(sin(ph*.55)),b0=[X-46*e*K,ecY(zz)-(22+dr*95)*e*K-y*1.6];
    if(w<.6){const k=bor((w-.12)/.48),a=[ecX(C.x,0)+46*K,ecY(0)-120*K],b=mp(a,b0,k);D.push([k>.4?zz-.01:-.1,pl(b[0],b[1]-sin(k*PI)*120,t*500,mel(.85,e*.85,k),BALLON)])}else D.push([zz-.01,pl(b0[0],b0[1],t*300,e*.85,BALLON)]);
    D.push([0,pl(ecX(C.x,0),ecY(0),(C.cible-1-C.x)*(C.phase==="course"?12:0),K,dos(WEMBY,ph,{tombe:C.chute>.1?1:0}))]);
-   if(C.phase==="course"&&C.gap<1.3){D.push([zz+.01,`<ellipse cx="${r1(X)}" cy="${r1(ecY(zz))}" rx="${r1(46*e)}" ry="${r1(11*e)}" fill="none" stroke="#14181c" stroke-opacity=".5" stroke-width="9"/><ellipse cx="${r1(X)}" cy="${r1(ecY(zz))}" rx="${r1(46*e)}" ry="${r1(11*e)}" fill="none" stroke="${C.gap<=0?"#ffd84a":"#fff"}" stroke-width="6" pathLength="100" stroke-dasharray="${C.gap<=0?r1(8+92*bor(C.tenu/TENIR)):100} 100"/>`])}
+   if(C.phase==="course"&&C.gap<1.3){const g=C.gap<=0,an=(x,y,a,b,c,l,q=100)=>`<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(a)}" ry="${r1(b)}" fill="none" stroke="${c}" stroke-width="${l}" pathLength="100" stroke-dasharray="${r1(q)} 100"/>`;
+    D.push([zz+.01,an(X,ecY(zz),46*e,11*e,N,9)+an(X,ecY(zz),46*e,11*e,g?"#ffd84a":"#fff",5)]);
+    if(g){const u=ecX(C.x,0);D.push([.001,an(u,BY+4,66,19,N,17)+an(u,BY+4,66,19,"#fff",10)+(C.tenu?an(u,BY+4,66,19,"#ffd84a",10,100*bor(C.tenu/TENIR)):"")])}} // la jauge du contre, aux pieds de Wemby
   }
   for(const o of D)if(o[0]===0)o[1]=`<ellipse cx="${r1(ecX(C.x,0))}" cy="${BY+3}" rx="34" ry="8" fill="${N}" opacity=".35"/>`+o[1];
  }else D.push([0,pl(200,BY,0,K,dos(WEMBY,0))]);
