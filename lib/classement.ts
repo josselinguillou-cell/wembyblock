@@ -44,7 +44,9 @@ export function lirePseudo(brut: unknown): { pseudo: string } | { erreur: string
 type Commande = (string | number)[];
 /** Les aperçus et la version en ligne partagent la base, mais pas les scores : la clé est toujours le premier argument. */
 const PREFIXE = process.env.VERCEL_ENV === "production" ? "" : "essai:";
-const base = () => { const url = process.env.KV_REST_API_URL, jeton = process.env.KV_REST_API_TOKEN; return url && jeton ? { url, jeton } : null; };
+/** Vercel peut ajouter un préfixe choisi à l'installation (SCORES_KV_REST_API_URL) : on accepte le nom exact, puis la même fin de nom. */
+const reglage = (nom: string) => process.env[nom] || process.env[Object.keys(process.env).find((k) => k.endsWith(`_${nom}`) && process.env[k]) ?? ""];
+const base = () => { const url = reglage("KV_REST_API_URL") ?? reglage("REST_API_URL"), jeton = reglage("KV_REST_API_TOKEN") ?? reglage("REST_API_TOKEN"); return url && jeton ? { url, jeton } : null; };
 async function redis<T extends unknown[]>(...commandes: Commande[]): Promise<T> {
   const b = base();
   if (!b) throw new Error("Base des scores absente");
@@ -52,7 +54,7 @@ async function redis<T extends unknown[]>(...commandes: Commande[]): Promise<T> 
   if (!r.ok) throw new Error(`Base des scores : ${r.status}`);
   return ((await r.json()) as { result?: unknown; error?: string }[]).map((x) => { if (x.error) throw new Error(x.error); return x.result; }) as T;
 }
-const secret = () => createHash("sha256").update(`wembyblock classement ${process.env.KV_REST_API_TOKEN}`).digest();
+const secret = () => createHash("sha256").update(`wembyblock classement ${base()?.jeton}`).digest();
 const signe = (s: string) => createHmac("sha256", secret()).update(s).digest("base64url");
 const empreinte = (s: string) => createHash("sha256").update(s).digest("base64url");
 const egal = (a: string, b: string) => timingSafeEqual(Buffer.from(empreinte(a)), Buffer.from(empreinte(b)));

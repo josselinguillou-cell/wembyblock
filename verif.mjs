@@ -1,5 +1,5 @@
-const e = process.env, trouve = (fin) => e[Object.keys(e).find((k) => k.endsWith(fin))];
-const u = trouve("REST_API_URL") ?? trouve("REDIS_REST_URL"), t = trouve("REST_API_TOKEN") ?? trouve("REDIS_REST_TOKEN");
-if (!u || !t) process.exit(1);
-const r = await fetch(`${u}/pipeline`, { method: "POST", headers: { Authorization: `Bearer ${t}` }, body: JSON.stringify([["ZADD", "essai:verif", 5, "a"], ["ZREVRANK", "essai:verif", "a"], ["DEL", "essai:verif"]]) });
-process.exit(r.ok && (await r.json())[1]?.result === 0 ? 0 : 1);
+process.env.GOOGLE_CLIENT_ID ||= "i"; process.env.GOOGLE_CLIENT_SECRET ||= "s";
+const c = await import("./lib/classement.ts"); // le vrai code du classement, scores d'essai effacés ensuite
+if (!c.ouvert()) process.exit(1);
+await c.choisit("verif", "Verif 1"); const r = await c.enregistre("videur", 181, `v${Date.now()}`, "verif"), l = await c.classement("videur", "verif"); await c.efface("verif");
+process.exit(r?.note === 500 && l.moi?.note === 500 && (await c.classement("videur", "verif")).moi === null ? 0 : 1);
