@@ -81,7 +81,7 @@ export const JOBS: Job[] = [
     ],
   },
   {
-    id: "depanneur", video: "jPfxcAaA-oM", d0: 0, customers: ["Anfernee Simons"], score: ["Trail Blazers", 9, "Spurs", 7], quarter: 1, clock: "8:53", date: "2024-01-26",
+    id: "depanneur", video: "cRLtc0KcT48", d0: 86, customers: ["Anfernee Simons"], score: ["Trail Blazers", 9, "Spurs", 7], quarter: 1, clock: "8:53", date: "2024-01-26",
     rest: { n: "sRest", t: "sRest", v: sec(6), m: sheet },
     facts: [
       { n: "sErr", v: sec(6), m: { key: "span", vars: { a: "8:59", b: "8:53" } }, star: true },
