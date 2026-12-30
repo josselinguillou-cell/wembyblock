@@ -22,6 +22,9 @@ export const site = {
   /** Classement des mini-jeux : bouton et mentions légales (même réglage que lib/classement.ts, voir next.config.mjs) */
   ranking: process.env.NEXT_PUBLIC_RANKING === "1",
 
+  /** Responsable des données du classement, affiché dans les mentions légales quand il est ouvert (aussi dans public/jeux/classement.html) */
+  controller: { name: "J. Guillou", email: "contact@wembyblock.com" },
+
   /** Mentions légales */
   editor: {
     /** true si le site est tenu à titre personnel, non professionnel */

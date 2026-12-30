@@ -477,6 +477,7 @@
     "courtesy": "This is a translation provided for convenience; the French version prevails.",
     "publisher": "Publisher",
     "anonymous": "This site is published on a non-professional basis. Its publisher has chosen to remain anonymous and has given their identity to the host, as allowed by Article 1-1 of the French law of 21 June 2004 on confidence in the digital economy.",
+    "personal": "This site is published on a non-professional basis by {name}. The publisher’s full contact details have been given to the host, as allowed by article 1-1 of the French law of 21 June 2004 on confidence in the digital economy.",
     "name": "Name",
     "address": "Address",
     "phone": "Phone",
@@ -493,6 +494,7 @@
     "data3": "Player portraits are loaded from the NBA’s servers (cdn.nba.com), which receive your IP address.",
     "ranking1": "Mini-game leaderboard, optional: if you sign in with Google, the site keeps a fingerprint of your Google ID, your nickname, your best score in each game and the date of your last game, in order to run the leaderboard you join. The nickname and scores are public. Your name, photo and email address are not kept. A cookie keeps you signed in for 180 days, and a fingerprint of your IP address is kept for one hour at most to prevent abuse. The leaderboard is for players aged 15 and over.",
     "ranking2": "This data goes through Google (sign-in), Vercel (hosting) and Upstash (score database). You can change your nickname or delete your account and scores on the leaderboard page; an account with no game for two years is erased. You have the right to access, correct and erase your data, and you can complain to the French data protection authority (CNIL).",
+    "controller": "Controller of this data: {name}, {email}. Write to this address for any request.",
     "brands": "Sports data and trademarks",
     "brands1": "Statistics come from third-party sources listed at the bottom of the home page and are provided without warranty. Probabilities are estimates, not betting advice. This site is independent: it is neither affiliated with nor endorsed by the NBA, the San Antonio Spurs, Victor Wembanyama or BALLDONTLIE. Names mentioned belong to their owners."
   },

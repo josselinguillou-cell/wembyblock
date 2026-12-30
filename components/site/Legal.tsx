@@ -13,7 +13,7 @@ export function Legal() {
       <p>{tr("legal.intro", { domain: site.domain })} {tr("legal.courtesy")}</p>
 
       <h2>{tr("legal.publisher")}</h2>
-      {editor.nonProfessional && !editor.name ? <p>{tr("legal.anonymous")}</p> : (
+      {editor.nonProfessional && !editor.name ? <p>{site.ranking ? tr("legal.personal", site.controller) : tr("legal.anonymous")}</p> : (
         <dl className="kv">
           {line(tr("legal.name"), editor.name)}{line(tr("legal.address"), editor.address)}{line(tr("legal.phone"), editor.phone)}
           {!editor.nonProfessional && line(tr("legal.registration"), editor.registration)}
@@ -29,7 +29,7 @@ export function Legal() {
       <p>{tr(site.ranking ? "legal.data1Ranking" : "legal.data1")}</p>
       {site.videos.iframe && <p>{tr("legal.data2")}</p>}
       {site.portraits.startsWith("https://cdn.nba.com/") && <p>{tr("legal.data3")}</p>}
-      {site.ranking && <><p>{tr("legal.ranking1")}</p><p>{tr("legal.ranking2")} <a href="/jeux/classement.html">{tr("jobs.ranking")}</a></p></>}
+      {site.ranking && <><p>{tr("legal.ranking1")}</p><p>{tr("legal.ranking2")} <a href="/jeux/classement.html">{tr("jobs.ranking")}</a></p><p>{tr("legal.controller", site.controller)}</p></>}
 
       <h2>{tr("legal.brands")}</h2>
       <p>{tr("legal.brands1")}</p>
