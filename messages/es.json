@@ -178,7 +178,9 @@
     "stripAria": "Tapones en cada uno de los {n} partidos",
     "wingTitle": "Media pintura con los brazos abiertos",
     "wingNote": "Su envergadura cubre {span}. La pintura de la NBA mide {lane} de ancho: sin moverse, cierra la mitad.",
-    "wingAria": "Envergadura de {span} ante una pintura de {lane}"
+    "wingAria": "Envergadura de {span} ante una pintura de {lane}",
+    "wingSpan": "Envergadura",
+    "wingLane": "Ancho de la zona"
   },
   "playoffs": {
     "title": "Playoffs {y}",

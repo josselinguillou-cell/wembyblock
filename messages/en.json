@@ -178,7 +178,9 @@
     "stripAria": "Blocks in each of the {n} games",
     "wingTitle": "Half the paint, arms spread",
     "wingNote": "His wingspan covers {span}. The NBA paint is {lane} wide: without moving, he shuts down half of it.",
-    "wingAria": "{span} wingspan in front of a {lane} paint"
+    "wingAria": "{span} wingspan in front of a {lane} paint",
+    "wingSpan": "Wingspan",
+    "wingLane": "Width of the lane"
   },
   "playoffs": {
     "title": "{y} playoffs",

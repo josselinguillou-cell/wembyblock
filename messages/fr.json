@@ -178,7 +178,9 @@
     "stripAria": "Contres dans chacun des {n} matchs",
     "wingTitle": "La moitié de la raquette, bras ouverts",
     "wingNote": "Son envergure couvre {span}. La raquette NBA mesure {lane} de large : sans bouger, il en ferme la moitié.",
-    "wingAria": "Envergure de {span} devant une raquette de {lane}"
+    "wingAria": "Envergure de {span} devant une raquette de {lane}",
+    "wingSpan": "Envergure",
+    "wingLane": "Largeur de la raquette"
   },
   "playoffs": {
     "title": "Les playoffs {y}",

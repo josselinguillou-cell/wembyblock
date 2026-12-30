@@ -178,7 +178,9 @@
     "stripAria": "{n}场比赛每场的盖帽数",
     "wingTitle": "张开双臂，封住半个禁区",
     "wingNote": "他的臂展为{span}。NBA禁区宽{lane}：站着不动，他就能封住一半。",
-    "wingAria": "{span}的臂展与{lane}宽的禁区"
+    "wingAria": "{span}的臂展与{lane}宽的禁区",
+    "wingSpan": "臂展",
+    "wingLane": "三秒区宽度"
   },
   "playoffs": {
     "title": "{y}年季后赛",

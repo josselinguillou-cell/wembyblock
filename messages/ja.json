@@ -178,7 +178,9 @@
     "stripAria": "{n}試合それぞれのブロック数",
     "wingTitle": "両腕を広げれば、ペイントエリアの半分",
     "wingNote": "ウイングスパンは{span}。NBAのペイントエリアの幅は{lane}。動かずに半分をふさぎます。",
-    "wingAria": "幅{lane}のペイントエリアと{span}のウイングスパン"
+    "wingAria": "幅{lane}のペイントエリアと{span}のウイングスパン",
+    "wingSpan": "ウイングスパン",
+    "wingLane": "ペイントエリアの幅"
   },
   "playoffs": {
     "title": "{y}年プレーオフ",

@@ -103,23 +103,43 @@ function Strip() {
   );
 }
 
-/** Envergure et largeur de la raquette, à la même échelle : 100 unités = 1 m */
+/** Wemby bras ouverts devant la raquette, à la même échelle : 1 unité = 1 cm, pieds en y = 0 */
 function Wingspan() {
   const { lang, tr, dist } = useI18n(), size = { span: dist(2.44, lang === "en" ? 0 : 2), lane: dist(4.88, lang === "en" ? 0 : 2) };
-  const LANE = 488, SPAN = 244, c = LANE / 2, view = { once: true, amount: 0.4 } as const;
+  const LANE = 244, SPAN = 122, ink = "#14181c", view = { once: true, amount: 0.4 } as const, slide = { initial: { scaleX: 0 }, whileInView: { scaleX: 1 }, viewport: view, transition: { duration: 0.6, ease: EASE } };
   return (
-    <figure className="card grid items-center gap-6 p-5 lg:grid-cols-[1fr_1.5fr] lg:p-8">
+    <figure className="card grid items-center gap-6 p-5 lg:grid-cols-[1fr_1.6fr] lg:p-8">
       <figcaption>
         <h3 className="text-3xl font-semibold">{tr("season.wingTitle")}</h3>
-        <p className="note mt-3">{tr("season.wingNote", size)}</p>
+        <p className="note mt-3">{tr("season.wingNote", { span: size.span.replace(" ", "\u00a0"), lane: size.lane.replace(" ", "\u00a0") })}</p>
       </figcaption>
-      <svg viewBox="-14 -14 516 306" className="w-full" role="img" aria-label={tr("season.wingAria", size)}>
-        <rect x="0" y="0" width={LANE} height="236" fill="#00B2A9" fillOpacity=".08" stroke="#3B4555" strokeWidth="2" />
-        <motion.rect x={c - SPAN / 2} y="0" width={SPAN} height="236" fill="#00B2A9" fillOpacity=".18" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={view} transition={{ duration: 0.35, ease: EASE }} />
-        <g fill="none" stroke="#F8FAFC" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"><path d={`M${c} 78V146M${c} 146L${c - 24} 226M${c} 146L${c + 24} 226`} /></g>
-        <circle cx={c} cy="38" r="15" fill="#F8FAFC" />
-        <motion.path d={`M${c - SPAN / 2 + 6} 76H${c + SPAN / 2 - 6}`} stroke="#00B2A9" strokeWidth="12" strokeLinecap="round" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={view} transition={{ duration: 0.35, ease: EASE }} />
-        <g className="num" fontSize="17" textAnchor="middle"><text x={c} y="110" dx="66" fill="#F8FAFC">{size.span}</text><path d={`M0 256H${LANE}M0 249v14M${LANE} 249v14`} stroke="#98A4B3" strokeWidth="1.5" /><text x={c} y="284" fill="#98A4B3">{size.lane}</text></g>
+      <svg viewBox="-280 -322 560 392" className="w-full rounded-xl" role="img" aria-label={tr("season.wingAria", size)}>
+        {/* Salle : mur, parquet, raquette dont le bord avant passe sous ses pieds */}
+        <rect x="-280" y="-322" width="560" height="280" fill="#5fc3e4" />
+        <rect x="-280" y="-60" width="560" height="18" fill="#3a9fc2" />
+        <g stroke={ink} strokeWidth="1.5" strokeLinejoin="round">
+          <rect x="-282" y="-42" width="564" height="114" fill="#f0c78a" />
+          <path d={`M-196 -42H196L${LANE} 0H-${LANE}Z`} fill="#ef5b7b" />
+        </g>
+        {/* La moitié qu'il couvre */}
+        <motion.g {...slide}>
+          <path d={`M-98 -42H98L${SPAN} 0H-${SPAN}Z`} fill="#ffd84a" stroke={ink} strokeWidth="1.5" />
+          <rect x={-SPAN} y="-254" width={SPAN * 2} height="212" fill="#fff" opacity=".22" />
+          <path d={`M-${SPAN} -252V0M${SPAN} -252V0`} stroke={ink} strokeWidth="1.5" strokeDasharray="5 5" />
+        </motion.g>
+        <ellipse cy="1" rx="42" ry="5" fill={ink} opacity=".25" />
+        <image href="/images/envergure.svg" x="-130" y="-232" width="260" height="236" />
+        {/* Mètre ruban, une graduation tous les 10 cm */}
+        <motion.g {...slide}>
+          <rect x={-SPAN} y="-264" width={SPAN * 2} height="16" rx="1.5" fill="#ffd84a" stroke={ink} strokeWidth="2" />
+          <path d={Array.from({ length: 23 }, (_, i) => `M${(i - 11) * 10} -248v${i % 5 === 1 ? -10 : -6}`).join("")} stroke={ink} strokeWidth="1.3" />
+          <path d={`M-${SPAN} -269v26M${SPAN} -269v26`} stroke={ink} strokeWidth="4" strokeLinecap="round" />
+        </motion.g>
+        <g className="font-disp" textAnchor="middle" fill={ink}>
+          <text y="-276" fontSize="38" fontWeight="700">{size.span}<tspan dx="9" fontSize="21" fontWeight="600">{tr("season.wingSpan").toLocaleLowerCase(lang)}</tspan></text>
+          <path d={`M-${LANE} 24H${LANE}M-${LANE} 16v16M${LANE} 16v16`} fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
+          <text y="55" fontSize="21" fontWeight="600">{tr("season.wingLane")} · {size.lane}</text>
+        </g>
       </svg>
     </figure>
   );

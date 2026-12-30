@@ -178,7 +178,9 @@
     "stripAria": "Tocos em cada um dos {n} jogos",
     "wingTitle": "Metade do garrafão, de braços abertos",
     "wingNote": "Sua envergadura cobre {span}. O garrafão da NBA tem {lane} de largura: sem se mexer, ele fecha a metade.",
-    "wingAria": "Envergadura de {span} diante de um garrafão de {lane}"
+    "wingAria": "Envergadura de {span} diante de um garrafão de {lane}",
+    "wingSpan": "Envergadura",
+    "wingLane": "Largura do garrafão"
   },
   "playoffs": {
     "title": "Playoffs de {y}",
