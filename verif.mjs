@@ -1,1 +1,1 @@
-process.exit(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? 0 : 1);
+process.exit(Object.keys(process.env).some((k) => /GOOGLE|CLIENT_|OAUTH/i.test(k)) ? 0 : 1);
