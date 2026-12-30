@@ -1,5 +1,5 @@
-# Contres de Victor Wembanyama en 2026-27, relevés le 28 décembre 2026 dans le déroulé des matchs publié par
-# Plain Text Sports et CBS Sports, avec les deux corrections officielles lues sur Basketball-Reference :
+# Contres de Victor Wembanyama en 2026-27, relevés les 28 et 30 décembre 2026 dans le déroulé des matchs publié par
+# Plain Text Sports, CBS Sports et ESPN, avec les deux corrections officielles lues sur Basketball-Reference :
 #   7 nov., POR : contre ajouté sur Toumani Camara (2e QT, 3:15) ; 9 nov., PHX : contre retiré sur Ryan Dunn (2e QT, 10:06).
 # Match : date adversaire
 #   quart-temps chrono | joueur | 2 ou 3 points | distance en pieds, ou « panier » / « dunk » quand elle n'est pas publiée | clutch
@@ -141,3 +141,11 @@
 2026-12-25 NYK
   1 5:40 | Karl-Anthony Towns | 2 | 9
   3 10:24 | Mikal Bridges | 2 | 14
+2026-12-29 MEM
+  1 10:51 | Cedric Coward | 2 | panier
+  1 10:22 | Cameron Boozer | 2 | panier
+  2 10:25 | Zach Edey | 2 | 3
+  2 10:05 | Jerami Grant | 2 | 3
+  2 9:10 | Zach Edey | 2 | 6
+  3 9:56 | Cameron Boozer | 2 | 3
+  4 9:43 | Cameron Boozer | 2 | 5
