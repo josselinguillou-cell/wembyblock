@@ -551,12 +551,14 @@
     "video": "Vídeo del partido, reproductor de YouTube",
     "ball": "Balón",
     "feet": "Pies de Wembanyama",
-    "gap": "Distancia con Giannis",
+    "gap": "Distancia con {who}",
     "count": "Tapones: {n} de {of}",
     "rim": "Aro, {d}",
     "attack": "Ataque",
     "jump": "Salto",
+    "hand": "Mano",
     "block": "Tapón",
+    "catch": "Captura",
     "floor": "Balón al suelo",
     "chart": "Altura del balón y de los pies de Wembanyama durante la jugada",
     "note": "Medidas tomadas fotograma a fotograma en este vídeo y ajustadas a las líneas de la pista. Posiciones con un margen de {d}, tiempos con un margen de {t}.",
@@ -576,13 +578,10 @@
       "pass": "Asistencia de {who}",
       "line": "{p} puntos, {r} rebotes",
       "lossPts": "Derrota, pese a {p} puntos",
-      "loss": "Derrota {score}",
-      "same": "Para él, en el mismo segundo",
       "inPlay": "En 13 segundos de juego"
     },
     "result": "Resultado",
     "toBasket": "Del tapón a la canasta",
-    "gameBlocks": "Tapones del partido",
     "videur": {
       "name": "El Portero",
       "line": "«Lo siento, esta noche está completo.»"
@@ -697,8 +696,28 @@
         "n": "Sin saltar",
         "t": "Wembanyama solo levanta el brazo, con un pie clavado en el suelo."
       },
-      "kReb": {
-        "n": "Rebote"
+      "kBefore": {
+        "n": "Jeffries ataca",
+        "t": "La distancia entre los dos jugadores cuando va hacia el aro."
+      },
+      "kLift": {
+        "t": "Un pie sigue plantado en el suelo y la mano izquierda ya está en el balón."
+      },
+      "kTop": {
+        "n": "Altura del balón",
+        "t": "Se detiene a la altura del aro, en la mano de un jugador que no ha saltado."
+      },
+      "kHold": {
+        "n": "Los dos con el balón",
+        "t": "Jeffries no lo suelta y Wembanyama tampoco: el tiro nunca sale."
+      },
+      "kJump": {
+        "n": "Salto de Jeffries",
+        "t": "Él sí ha saltado. Cae sin el balón."
+      },
+      "kCatch": {
+        "n": "Del contacto a la captura",
+        "t": "Wembanyama acompaña el balón y se lo queda."
       }
     }
   }

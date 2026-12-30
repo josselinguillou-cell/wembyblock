@@ -1,5 +1,6 @@
 /**
  * Les jobs d'été : un métier par contre. L'humour est dans les textes (messages/, « jobs »), jamais dans les données.
+ * `start` : départ du lecteur donné par Josselin, quand il précède le passage mesuré.
  * Les temps sont en secondes de la vidéo, moins `d0` (départ du lecteur tant que la vidéo n'est pas mesurée). `segs` : passages mesurés image par image ; absent tant que la vidéo n'est pas relevée.
  */
 export type Curve = [t: number, m: number][];
@@ -8,11 +9,11 @@ export type Value =
   | { k: "n"; v: number }
   | { k: "txt"; v: string };
 /** Marge ou source affichée sous un chiffre : écart de mesure, ou clé de `jobs.m` */
-export type Margin = { pm: Value } | { key: "sheet" | "clock" | "si" | "span" | "at" | "score" | "three" | "pass" | "line" | "lossPts" | "loss" | "same" | "inPlay"; vars?: Record<string, string | number> };
+export type Margin = { pm: Value } | { key: "sheet" | "clock" | "si" | "span" | "at" | "score" | "three" | "pass" | "line" | "lossPts" | "inPlay"; vars?: Record<string, string | number> };
 export interface Fact { n: string; t?: string; v: Value; m: Margin; star?: true; pre?: "about" | "under"; at?: number; live?: (t: number) => number | null }
-export interface Mark { at: number; key?: "attack" | "jump" | "block" | "floor"; name?: string; anchor?: "start" | "end"; wide?: true }
-export interface Tracking { segs: [number, number][]; ball: Curve[]; feet: Curve[]; axis: [t: number, label: string, wide?: true][]; marks: Mark[]; top: number; before: Fact; blocks: number[]; gap?: Curve; note?: "noteDallas" }
-export interface Job { id: JobId; video: string; d0: number; customers: string[]; score: [string, number, string, number]; quarter: number; clock: string; date: string; rest: Fact; facts: Fact[]; track?: Tracking }
+export interface Mark { at: number; key?: "attack" | "jump" | "hand" | "block" | "catch" | "floor"; name?: string; anchor?: "start" | "end"; wide?: true }
+export interface Tracking { segs: [number, number][]; ball: Curve[]; feet: Curve[]; axis: [t: number, label: string, wide?: true][]; marks: Mark[]; top: number; before: Fact; blocks: number[]; gap?: Curve; rival?: string; note?: "noteDallas" }
+export interface Job { id: JobId; video: string; d0: number; customers: string[]; score: [string, number, string, number]; quarter: number; clock: string; date: string; start?: number; rest: Fact; facts: Fact[]; track?: Tracking }
 export type JobId = "videur" | "caissier" | "magasinier" | "depanneur" | "livreur";
 
 const len = (v: number, d = 2): Value => ({ k: "len", v, d }), sec = (v: number, d = 0): Value => ({ k: "s", v, d }), txt = (v: string): Value => ({ k: "txt", v }), n = (v: number): Value => ({ k: "n", v });
@@ -42,7 +43,7 @@ export const JOBS: Job[] = [
       { at: 3.4, n: "gLift", t: "gLift", v: len(0.5), m: CM15, pre: "about" },
     ],
     track: {
-      segs: [[0.4, 4.3]], top: 3.6, blocks: [3.03], gap: GAP,
+      segs: [[0.4, 4.3]], top: 3.6, blocks: [3.03], gap: GAP, rival: "Giannis",
       before: { n: "gBefore", t: "gBefore", v: sec(24), m: { key: "clock" } },
       ball: [[[0.4, 0.78], [0.48, 0.5], [0.56, 0.12], [0.63, 0.45], [0.72, 0.8], [0.8, 0.95], [0.9, 0.97], [1, 1.02], [1.08, 0.98], [1.17, 0.58], [1.25, 0.12], [1.33, 0.5], [1.42, 0.85], [1.5, 1.08], [1.6, 1.18], [1.68, 1], [1.76, 0.55], [1.82, 0.12], [1.89, 0.52], [2, 0.98], [2.1, 1.1], [2.2, 1.04], [2.3, 0.98], [2.4, 1.05], [2.5, 1.52], [2.6, 2.05], [2.65, 2.24], [2.7, 2.55], [2.75, 2.74], [2.8, 2.98], [2.85, 3.1], [2.9, 3.22], [2.95, 3.28], [3, 3.31], [3.03, 3.32], [3.07, 3.23], [3.11, 3.13], [3.16, 2.98], [3.2, 2.84], [3.25, 2.64], [3.3, 2.42], [3.36, 2.13], [3.42, 1.79], [3.48, 1.43], [3.55, 0.95], [3.61, 0.51], [3.659, 0.12], [3.72, 0.5], [3.79, 0.85], [3.86, 1.08], [4, 1.2], [4.15, 1.12], [4.3, 1.05]]],
       feet: [[[0.4, 0], [2.66, 0], [2.7, 0.03], [2.75, 0.1], [2.8, 0.2], [2.85, 0.31], [2.9, 0.39], [2.95, 0.45], [3, 0.48], [3.05, 0.49], [3.1, 0.48], [3.15, 0.45], [3.2, 0.38], [3.25, 0.28], [3.3, 0.18], [3.35, 0.05], [3.38, 0], [4.3, 0]]],
@@ -71,14 +72,25 @@ export const JOBS: Job[] = [
     },
   },
   {
-    id: "magasinier", video: "U8JaKm47DkI", d0: 115, customers: ["DaQuan Jeffries"], score: ["Hornets", 67, "Spurs", 57], quarter: 3, clock: "9:54", date: "2025-02-07",
+    id: "magasinier", video: "U8JaKm47DkI", d0: 115, customers: ["DaQuan Jeffries"], score: ["Hornets", 67, "Spurs", 57], quarter: 3, clock: "9:54", date: "2025-02-07", start: 115,
     rest: { n: "kRest", t: "kRest", v: len(0), m: { key: "si" } },
     facts: [
-      { n: "gLift", v: len(0), m: { key: "si" }, star: true },
-      { n: "kReb", v: txt("9:54"), m: { key: "same" } },
-      { n: "toBasket", v: sec(10), m: { key: "score", vars: { who: "Harrison Barnes", score: "59-67" } } },
-      { n: "gameBlocks", v: n(5), m: { key: "loss", vars: { score: "116-117" } } },
+      { at: 2.37, n: "gLift", t: "kLift", v: len(0), m: { key: "si" }, star: true },
+      { at: 2.57, n: "kTop", t: "kTop", v: len(3.05), m: CM15, pre: "about" },
+      { at: 2.77, n: "kHold", t: "kHold", v: sec(0.4, 1), m: S05, pre: "about" },
+      { at: 2.95, n: "kJump", t: "kJump", v: len(0.4), m: CM15, pre: "about" },
+      { at: 3.24, n: "kCatch", t: "kCatch", v: sec(0.9, 1), m: S05, pre: "about" },
+      { at: 3.6, n: "toBasket", v: sec(10), m: { key: "score", vars: { who: "Harrison Barnes", score: "59-67" } } },
     ],
+    track: {
+      segs: [[1.5, 3.9]], top: 3.6, blocks: [2.57], rival: "Jeffries",
+      gap: [[1.5, 3.55], [1.67, 3.3], [1.8, 2.95], [1.94, 2.55], [2.07, 2.1], [2.2, 1.55], [2.3, 1.25], [2.4, 1.05], [2.6, 0.7], [2.8, 0.4], [3.1, 0.7], [3.4, 0.8], [3.9, 0.95]],
+      before: { n: "kBefore", t: "kBefore", v: len(3.5, 1), m: pm(len(0.3)), pre: "about" },
+      ball: [[[1.5, 0.12], [1.6, 0.42], [1.67, 0.66], [1.74, 0.77], [1.8, 0.88], [1.94, 0.88], [2, 0.91], [2.07, 1.05], [2.14, 1.42], [2.2, 1.82], [2.27, 2.08], [2.3, 2.25], [2.34, 2.41], [2.37, 2.55], [2.4, 2.64], [2.44, 2.72], [2.47, 2.83], [2.5, 2.92], [2.54, 3.01], [2.57, 3.04], [2.6, 3.05], [2.67, 3.05], [2.7, 3.03], [2.8, 2.99], [2.84, 2.97], [2.87, 2.9], [2.9, 2.82], [2.94, 2.76], [2.97, 2.65], [3, 2.55], [3.04, 2.43], [3.07, 2.38], [3.1, 2.27], [3.14, 2.24], [3.17, 2.18], [3.2, 2.09], [3.24, 2.02], [3.27, 1.96], [3.34, 1.87], [3.8, 1.82], [3.9, 1.6]]],
+      feet: [[[1.5, 0], [3.9, 0]]],
+      axis: [[2, "1:57"], [3, "1:58"]],
+      marks: [{ at: 2.37, key: "hand", anchor: "end" }, { at: 2.57, key: "block", anchor: "start" }, { at: 3.24, key: "catch", anchor: "start" }],
+    },
   },
   {
     id: "depanneur", video: "cRLtc0KcT48", d0: 86, customers: ["Anfernee Simons"], score: ["Trail Blazers", 9, "Spurs", 7], quarter: 1, clock: "8:53", date: "2024-01-26",

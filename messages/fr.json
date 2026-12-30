@@ -551,12 +551,14 @@
     "video": "Vidéo du match, lecteur YouTube",
     "ball": "Ballon",
     "feet": "Pieds de Wembanyama",
-    "gap": "Écart avec Giannis",
+    "gap": "Écart avec {who}",
     "count": "Contres : {n} sur {of}",
     "rim": "Cercle, {d}",
     "attack": "Attaque",
     "jump": "Appel",
+    "hand": "Main",
     "block": "Contre",
+    "catch": "Prise",
     "floor": "Ballon au sol",
     "chart": "Hauteur du ballon et des pieds de Wembanyama pendant l’action",
     "note": "Mesures relevées image par image sur cette vidéo, puis calées sur les lignes du terrain. Positions à {d} près, instants à {t} près.",
@@ -576,13 +578,10 @@
       "pass": "Passe de {who}",
       "line": "{p} points, {r} rebonds",
       "lossPts": "Défaite, malgré {p} points",
-      "loss": "Défaite {score}",
-      "same": "Pour lui, à la même seconde",
       "inPlay": "En 13 secondes de jeu"
     },
     "result": "Résultat",
     "toBasket": "Du contre au panier",
-    "gameBlocks": "Contres du match",
     "videur": {
       "name": "Le Videur",
       "line": "« Désolé, ce soir c’est complet. »"
@@ -697,8 +696,28 @@
         "n": "Sans sauter",
         "t": "Wembanyama lève simplement le bras, un pied planté au sol."
       },
-      "kReb": {
-        "n": "Rebond"
+      "kBefore": {
+        "n": "Jeffries attaque",
+        "t": "L’écart entre les deux joueurs quand il part vers le cercle."
+      },
+      "kLift": {
+        "t": "Un pied reste planté au sol, la main gauche est déjà sur le ballon."
+      },
+      "kTop": {
+        "n": "Hauteur du ballon",
+        "t": "Il s’arrête à la hauteur du cercle, dans la main d’un joueur qui n’a pas sauté."
+      },
+      "kHold": {
+        "n": "À deux sur le ballon",
+        "t": "Jeffries ne lâche pas, Wembanyama non plus : le tir ne part jamais."
+      },
+      "kJump": {
+        "n": "Détente de Jeffries",
+        "t": "Lui a sauté. Il retombe sans le ballon."
+      },
+      "kCatch": {
+        "n": "Du contact à la prise",
+        "t": "Wembanyama accompagne le ballon et le ramène vers lui."
       }
     }
   }

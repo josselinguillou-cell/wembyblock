@@ -551,12 +551,14 @@
     "video": "Vídeo do jogo, player do YouTube",
     "ball": "Bola",
     "feet": "Pés do Wembanyama",
-    "gap": "Distância até o Giannis",
+    "gap": "Distância até {who}",
     "count": "Tocos: {n} de {of}",
     "rim": "Aro, {d}",
     "attack": "Ataque",
     "jump": "Salto",
+    "hand": "Mão",
     "block": "Toco",
+    "catch": "Posse",
     "floor": "Bola no chão",
     "chart": "Altura da bola e dos pés do Wembanyama durante o lance",
     "note": "Medidas feitas quadro a quadro neste vídeo e ajustadas às linhas da quadra. Posições com margem de {d}, tempos com margem de {t}.",
@@ -576,13 +578,10 @@
       "pass": "Assistência de {who}",
       "line": "{p} pontos, {r} rebotes",
       "lossPts": "Derrota, apesar dos {p} pontos",
-      "loss": "Derrota por {score}",
-      "same": "Dele, no mesmo segundo",
       "inPlay": "Em 13 segundos de jogo"
     },
     "result": "Resultado",
     "toBasket": "Do toco à cesta",
-    "gameBlocks": "Tocos no jogo",
     "videur": {
       "name": "O Segurança",
       "line": "“Foi mal, hoje a casa está cheia.”"
@@ -697,8 +696,28 @@
         "n": "Sem pular",
         "t": "Wembanyama só levanta o braço, com um pé fincado no chão."
       },
-      "kReb": {
-        "n": "Rebote"
+      "kBefore": {
+        "n": "Jeffries ataca",
+        "t": "A distância entre os dois jogadores quando ele parte para o aro."
+      },
+      "kLift": {
+        "t": "Um pé continua plantado no chão e a mão esquerda já está na bola."
+      },
+      "kTop": {
+        "n": "Altura da bola",
+        "t": "Ela para na altura do aro, na mão de um jogador que não saltou."
+      },
+      "kHold": {
+        "n": "Os dois na bola",
+        "t": "Jeffries não solta, Wembanyama também não: o arremesso nunca sai."
+      },
+      "kJump": {
+        "n": "Impulsão de Jeffries",
+        "t": "Ele saltou. Desce sem a bola."
+      },
+      "kCatch": {
+        "n": "Do contato à posse",
+        "t": "Wembanyama acompanha a bola e a traz para si."
       }
     }
   }

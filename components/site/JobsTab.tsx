@@ -17,7 +17,7 @@ const length = (i: I18n, m: number, d = 2) => (m < 1 ? (i.lang === "en" ? `${i.n
 const show = (i: I18n, v: Value, raw = v.v): string =>
   v.k === "len" ? length(i, Number(raw), v.d) : v.k === "s" ? i.tr(k("u.s"), { n: i.num(Number(raw), v.d ?? 0) }) : v.k === "kmh" ? (i.lang === "en" ? `${i.num(Math.round(Number(raw) * 0.6214))} mph` : `${i.num(Number(raw))} km/h`) : v.k === "n" ? i.num(Number(raw)) : String(raw);
 const margin = (i: I18n, m: Margin) => ("pm" in m ? `± ${show(i, m.pm)}` : i.tr(k(`m.${m.key}`), m.vars));
-const label = (i: I18n, f: Fact) => { const key = `f.${f.n}.n`; return i.tr(k(["toBasket", "gameBlocks", "result"].includes(f.n) ? f.n : key)); };
+const label = (i: I18n, f: Fact) => { const key = `f.${f.n}.n`; return i.tr(k(["toBasket", "result"].includes(f.n) ? f.n : key)); };
 const value = (i: I18n, f: Fact) => (f.pre ? i.tr(k(f.pre), { v: show(i, f.v) }) : show(i, f.v));
 
 /** Les sept personnages ; ceux qui n'ont pas encore leur contre restent grisés */
@@ -75,7 +75,7 @@ function Chart({ track, d0, t, onHover, onPick }: { track: Tracking; d0: number;
       <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
         <span><i className="mr-2 inline-block h-1 w-4 rounded bg-orange align-middle" />{tr("jobs.ball")} <b className="num ml-1">{near(hb)}</b></span>
         <span><i className="mr-2 inline-block h-1 w-4 rounded bg-teal align-middle" />{tr("jobs.feet")} <b className="num ml-1">{near(hf)}</b></span>
-        <span>{gap ? <>{tr("jobs.gap")} <b className="num ml-1">{i.dist(at(gap, now), 1)}</b></> : tr("jobs.count", { n: blocks.filter((b) => t >= b).length, of: blocks.length })}</span>
+        <span>{gap ? <>{tr("jobs.gap", { who: track.rival! })} <b className="num ml-1">{i.dist(at(gap, now), 1)}</b></> : tr("jobs.count", { n: blocks.filter((b) => t >= b).length, of: blocks.length })}</span>
       </p>
       <svg ref={box} role="img" aria-label={tr("jobs.chart")} width="100%" height={H} className="mt-2 block cursor-pointer touch-pan-y fill-mut text-xs"
         onPointerMove={(e: PointerEvent) => { if (e.pointerType === "mouse") onHover(time(e)); }} onPointerLeave={() => onHover(null)} onClick={(e) => onPick(time(e))}>
@@ -97,7 +97,7 @@ function Chart({ track, d0, t, onHover, onPick }: { track: Tracking; d0: number;
 
 function Analysis({ job }: { job: Job }) {
   const i = useI18n(), { tr, lang } = i, { config } = useDash(), frame = useRef<HTMLIFrameElement>(null), player = useRef<JobPlayer>(null);
-  const { track, d0 } = job, segs = track?.segs, [now, setNow] = useState<{ t: number; mode: Mode }>({ t: -99, mode: null }), [hover, setHover] = useState<number | null>(null), [status, setStatus] = useState<Status>("hint");
+  const { track, d0 } = job, segs = track?.segs, start = job.start ?? Math.floor(d0 + (segs?.[0][0] ?? 0)), [now, setNow] = useState<{ t: number; mode: Mode }>({ t: -99, mode: null }), [hover, setHover] = useState<number | null>(null), [status, setStatus] = useState<Status>("hint");
   useEffect(() => {
     if (!frame.current) return;
     const p = new JobPlayer({ frame: frame.current, d0, segs, onTime: (t, mode) => setNow({ t, mode }), onStatus: setStatus });
@@ -105,7 +105,7 @@ function Analysis({ job }: { job: Job }) {
     return () => p.stop();
   }, [d0, segs]);
   // L'adresse du lecteur ne change pas avec la langue du site : la lecture en cours n'est pas interrompue.
-  const [src] = useState(() => `${YT}/embed/${job.video}?${new URLSearchParams({ start: String(Math.floor(d0 + (segs?.[0][0] ?? 0))), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`);
+  const [src] = useState(() => `${YT}/embed/${job.video}?${new URLSearchParams({ start: String(start), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`);
 
   const t = hover ?? now.t, inside = !!segs && t >= segs[0][0] && t <= segs[segs.length - 1][1] + 0.2;
   let cur = -1;
@@ -117,7 +117,7 @@ function Analysis({ job }: { job: Job }) {
       <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)]">
         <div className="aspect-video min-h-52 w-full overflow-hidden rounded-xl border border-line bg-black">
           {config.iframe ? <iframe ref={frame} title={tr("jobs.video")} src={src} className="size-full" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-            : <div className="grid size-full place-content-center"><ExtLink href={watchUrl(job.video, Math.floor(d0 + (segs?.[0][0] ?? 0)))} main>{tr("clip.watch")}</ExtLink></div>}
+            : <div className="grid size-full place-content-center"><ExtLink href={watchUrl(job.video, start)} main>{tr("clip.watch")}</ExtLink></div>}
         </div>
         <Big n={label(i, f)} v={live != null ? show(i, f.v, live) : f.v.k === "n" ? tr("common.blocks", { n: f.v.v }) : value(i, f)} m={margin(i, f.m)} t={f.t && tr(k(`f.${f.t}.t`))} />
       </div>

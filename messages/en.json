@@ -551,12 +551,14 @@
     "video": "Game video, YouTube player",
     "ball": "Ball",
     "feet": "Wembanyama’s feet",
-    "gap": "Gap to Giannis",
+    "gap": "Gap to {who}",
     "count": "Blocks: {n} of {of}",
     "rim": "Rim, {d}",
     "attack": "Drive",
     "jump": "Takeoff",
+    "hand": "Hand",
     "block": "Block",
+    "catch": "Catch",
     "floor": "Ball down",
     "chart": "Height of the ball and of Wembanyama’s feet during the play",
     "note": "Measured frame by frame on this video, then matched to the court lines. Positions within {d}, times within {t}.",
@@ -576,13 +578,10 @@
       "pass": "{who} assist",
       "line": "{p} points, {r} rebounds",
       "lossPts": "Loss, despite {p} points",
-      "loss": "{score} loss",
-      "same": "His, in the same second",
       "inPlay": "In 13 seconds of play"
     },
     "result": "Final score",
     "toBasket": "From block to basket",
-    "gameBlocks": "Blocks in the game",
     "videur": {
       "name": "The Bouncer",
       "line": "“Sorry, we’re full tonight.”"
@@ -697,8 +696,28 @@
         "n": "Without jumping",
         "t": "Wembanyama simply raises his arm, one foot planted on the floor."
       },
-      "kReb": {
-        "n": "Rebound"
+      "kBefore": {
+        "n": "Jeffries attacks",
+        "t": "The gap between the two players as he heads for the rim."
+      },
+      "kLift": {
+        "t": "One foot stays planted on the floor, and his left hand is already on the ball."
+      },
+      "kTop": {
+        "n": "Ball height",
+        "t": "It stops at rim height, in the hand of a player who has not jumped."
+      },
+      "kHold": {
+        "n": "Both on the ball",
+        "t": "Jeffries does not let go, and neither does Wembanyama: the shot never leaves."
+      },
+      "kJump": {
+        "n": "Jeffries’s jump",
+        "t": "He did jump. He comes down without the ball."
+      },
+      "kCatch": {
+        "n": "From contact to catch",
+        "t": "Wembanyama stays with the ball and brings it in."
       }
     }
   }
