@@ -17,11 +17,12 @@ export function StatsFacts({ f }: { f: ReturnType<typeof statsFacts> }) {
   const head = [tr("common.season"), tr("facts.games"), tr("common.blocksLabel"), tr("facts.perGame"), tr("facts.points"), tr("facts.rebounds")];
   return (
     <Box title={tr("facts.statsTitle")}>
-      <Lead>{tr("facts.stats", { total: f.total, games: f.games, avg: num(f.total / f.games, 2), record: f.record, date: longDay(f.date) })} {tr("facts.playoffs", { n: f.playoffs })}</Lead>
+      <Lead>{tr("facts.stats", { total: f.total, games: f.games, avg: num(f.total / f.games, 2), record: f.record })} {tr("facts.playoffs", { n: f.playoffs })}</Lead>
       <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[40rem] text-sm">
         <thead><tr className="text-mut">{head.map((h, i) => <th key={h} scope="col" className={`border-b border-dim py-2 pl-3 font-medium first:pl-0 ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
         <tbody>{f.seasons.map((s) => <tr key={s.season} className="border-b border-line"><th scope="row" className="num py-2 text-left font-medium">{s.season}</th>{[num(s.games), num(s.blocks), num(s.blocks / s.games, 2), num(s.pts, 1), num(s.reb, 1)].map((v, i) => <td key={i} className="num py-2 text-right">{v}</td>)}</tr>)}</tbody>
       </table></div>
+      <p className="note mt-3">{tr("facts.asOf", { date: longDay(f.date) })}</p>
     </Box>
   );
 }
@@ -31,8 +32,9 @@ export function PlayersFacts({ f }: { f: ReturnType<typeof playersFacts> }) {
   return (
     <>
       <Box title={tr("facts.topTitle")}>
-        <Lead>{tr("facts.players", { n: f.n, name: first.name, k: first.n, date: longDay(f.date) })}</Lead>
+        <Lead>{tr("facts.players", { n: f.n, name: first.name, k: first.n })}</Lead>
         <ol className={LIST}>{f.top.map((p) => <Row key={p.name} a={p.name} b={p.team} c={tr("common.blocks", { n: p.n })} />)}</ol>
+        <p className="note mt-3">{tr("facts.asOf", { date: longDay(f.date) })}</p>
       </Box>
       <Box title={tr("facts.neverTitle")}>
         <Lead>{tr("facts.never")}</Lead>
@@ -47,7 +49,7 @@ export function ReplayFacts({ f }: { f: ReturnType<typeof replayFacts> }) {
   return (
     <Box title={tr("facts.replayTitle")}>
       <Lead>{tr("facts.replay", { total: f.total, n: f.last.length })}</Lead>
-      <ol className={LIST}>{f.last.map((c, i) => <Row key={i} a={c.name} b={c.team} c={`${day(c.date)} · ${quarterShort(c.quarter)} ${c.clock}`} />)}</ol>
+      <ol className={LIST}>{f.last.map((c, i) => <Row key={i} a={c.name} b={c.team} c={`${day(c.date, { day: "numeric", month: "short" })} · ${quarterShort(c.quarter)} ${c.clock}`} />)}</ol>
     </Box>
   );
 }
