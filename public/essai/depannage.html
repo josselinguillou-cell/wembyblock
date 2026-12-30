@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Le Dépanneur, mini-jeu</title>
+<meta name="claude:search" content="Mini-jeu de course en français, jouable au téléphone. Un dépanneur très grand, vu de dos, perd son ballon et a six secondes pour rattraper le voleur sur une route à trois couloirs : on glisse à gauche ou à droite pour éviter les obstacles et ramasser des clés. Dessin à plat, fond vert, fiche de paie humoristique à la fin.">
+<style>
+@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Oswald;src:url(oswald-latin-wght-normal.woff2);font-weight:200 700;font-display:swap}
+:root{color-scheme:light;--n:#14181c;--rose:#8fd6a8;--or:#ffd84a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--rose);color:var(--n);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+text{font-family:Oswald,sans-serif;font-weight:700;text-anchor:middle}
+#haut{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px;color:#fff;pointer-events:none}
+#haut b{font:700 30px/1 Oswald,sans-serif;min-width:1.2em}
+#pts{flex:1;display:flex;gap:2px;justify-content:center}
+#pts i{flex:0 1 12px;height:12px;border-radius:6px;background:#14181c40}
+#pts .ok{background:#fff}#pts .top{background:var(--or)}#pts .non{background:var(--n)}#pts .vip{background:#14181c80;box-shadow:inset 0 0 0 2px #fff}
+button,.lien{font:600 17px/1.2 Inter,sans-serif;color:var(--n);border:2.5px solid var(--n);border-radius:12px;min-height:50px;padding:10px 18px;background:#fff;cursor:pointer;text-decoration:none;display:grid;place-items:center;text-align:center;touch-action:manipulation}
+button.p{background:var(--or)}
+button:focus-visible,.lien:focus-visible{outline:3px solid var(--n);outline-offset:3px}
+#son{pointer-events:auto;min-height:44px;padding:4px 12px;font-size:14px}
+.ecran{position:fixed;inset:0;overflow:auto;display:grid;padding:16px;background:#14181c66}
+.ecran[hidden]{display:none}
+.carte{margin:auto;width:min(100%,400px);background:#fff;border:3px solid var(--n);border-radius:16px;padding:20px;display:grid;gap:14px}
+h1{font:700 44px/1 Oswald,sans-serif;text-transform:uppercase}
+.regles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.regles div{border-radius:10px;padding:10px;font-weight:600;font-size:15px;line-height:1.3}
+.regles svg{display:block;height:84px;margin:0 auto 8px}
+.c{background:#ffe1e7}.l{background:#e3e8eb}
+.fiche{position:relative;padding:18px 20px}
+.fiche header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--n);padding-bottom:6px}
+.fiche h2{font:700 26px/1.1 Oswald,sans-serif}.fiche header span{font-size:13px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+dd{text-align:right;font-weight:600;margin:0}
+.net{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid var(--n);padding-top:8px;font-weight:600}
+.net b{font:700 38px/1 Oswald,sans-serif}
+.avis{font:600 21px/1.2 Oswald,sans-serif;color:#b3173b}
+.petit{font-size:14px}.vrai{background:#ffe1e7;border-radius:10px;padding:12px;display:grid;gap:8px;font-size:14px}
+.vrai .lien{font-size:15px;min-height:46px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<style>#haut b{color:var(--n)}#pts i{background:#14181c40}#pts .ok{background:var(--or);box-shadow:inset 0 0 0 2px var(--n)}#pts .non{background:var(--n)}#pts i{height:14px;flex-basis:14px}</style>
+</head>
+<body>
+<svg id="jeu" role="img" aria-label="Wemby en dépanneur court derrière son ballon">
+<g id="cam">
+ <rect x="-3000" y="-3000" width="6400" height="3165" fill="#bfeaf5"/>
+ <g id="ciel" transform="translate(0 -40)"></g>
+ <rect x="-3000" y="160" width="6400" height="3400" fill="#8fd6a8"/>
+ <g id="route"></g><g id="decor"></g>
+ <g><rect x="14" y="-12" width="196" height="50" rx="10" fill="#14181c"/><rect x="19" y="-7" width="186" height="40" rx="7" fill="#e4572e"/><text x="112" y="23" font-size="25" fill="#fff">SOS WEMBY</text></g>
+ <g id="monde"></g>
+ <g id="pendule" transform="translate(325 13)"><rect x="-58" y="-27" width="116" height="54" rx="8" fill="#14181c"/><rect x="-53" y="-22" width="106" height="44" rx="5" fill="none" stroke="#59656e" stroke-width="2"/><text id="chrono" y="13" font-size="36" fill="#ffd84a">6,0</text></g>
+ <g id="fx"></g>
+</g>
+</svg>
+<div id="haut"><b id="nb" aria-label="Ballons récupérés">0</b><div id="pts" aria-hidden="true"></div><button id="son" aria-pressed="true">Son activé</button></div>
+<div class="ecran" id="debut"><div class="carte">
+ <h1>Le Dépanneur</h1>
+ <p>Wemby perd son ballon et a 6 secondes pour se rattraper. Glissez le doigt à gauche ou à droite pour changer de couloir, puis placez-vous derrière le voleur pour le contrer.</p>
+ <div class="regles"><div class="c"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Obstacles&nbsp;: évitez.</div><div class="l"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Clés&nbsp;: ramassez, elles accélèrent.</div></div>
+ <button class="p" id="go">Partir en intervention</button>
+</div></div>
+<div class="ecran" id="fin" hidden><div class="carte fiche">
+ <header><h2>Fiche de paie</h2><span>SOS Wemby, 24 h/24</span></header>
+ <dl id="lignes"></dl>
+ <div class="net"><span id="lib">Net à payer</span><b id="net"></b></div>
+ <p class="avis" id="avis"></p><p class="petit" id="precis"></p>
+ <div class="act"><button class="p" id="re">Rejouer</button><button id="copie">Copier ma fiche</button></div>
+ <div class="vrai"><p><b>Le vrai contre.</b> Le 26 janvier 2024 face à Portland, Wembanyama perd le ballon, puis contre Anfernee Simons 6 secondes plus tard, selon la feuille de match.</p><a class="lien" href="https://www.youtube.com/watch?v=jPfxcAaA-oM" target="_blank" rel="noopener">Voir la vidéo du match</a></div>
+</div></div>
+<script>
+{
+"use strict";
+const $=(i)=>document.getElementById(i),N="#14181c",{sin,cos,PI,min,max,abs,hypot,floor,round,random,sign}=Math;
+const mel=(a,b,k)=>a+(b-a)*k,mp=(a,b,k)=>[mel(a[0],b[0],k),mel(a[1],b[1],k)],bor=(x)=>min(1,max(0,x)),r1=(x)=>x.toFixed(1),virg=(x,n=1)=>x.toFixed(n).replace(".",",");
+const hasard=(a)=>a[floor(random()*a.length)],entre=(a,b)=>a+random()*(b-a);
+const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---- Réglages : tout ce qui change la difficulté est ici ---- */
+const TEMPS=.5,                       // pulsation de la musique, en secondes
+ COURSES=8,CHRONO=6,                  // interventions par partie, et vraies secondes pour chacune
+ ALLURE=[1.15,1,1.8],PLUS=.11,MOINS=.1, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
+ AVANCE=[4.1,4.6,5.2],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
+ CHUTE=.75,BONUS=.35,                  // secondes perdues sur un obstacle, gagnées par clé
+ ECART=.78,ECART2=1.2,                // distance entre deux rangées ; plus longue s'il faut traverser deux couloirs
+ GLISSE=.13;                          // vraies secondes pour changer de couloir
+const PAIE={contre:15,sec:4,cle:2,chute:-2,rate:-8,taille:2.24};
+const DIT={oups:["Oups, mon ballon !","Je casse…","Ça m’a glissé des mains.","Panne de dribble."],ok:["…je répare !","Pièce d’origine récupérée.","Dépanné. Sans devis.","Garantie deux ans."],
+ non:["Je repasse demain ?","Il manquait une pièce.","Je vous fais un avoir."],chute:["Aïe.","Qui a laissé ça là ?","Voirie, bonjour."]};
+
+/* ---- Perspective : z = distance devant Wemby, couloirs -1, 0, 1 ---- */
+const HY=160,BY=520,PROF=1.6,K=.76, // K : taille des joueurs, assez petite pour voir la route devant Wemby
+ ech=(z)=>1/(1+z*PROF),ecY=(z)=>HY+(BY-HY)*ech(z),ecX=(c,z)=>200+c*112*ech(z);
+
+/* ---- Dessin ---- */
+const li=(p,w,c)=>{const d=p.map((q)=>r1(q[0])+","+r1(q[1])).join(" ");return[[N,w+5],[c,w]].map(([s,l])=>`<polyline points="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${s}" stroke-width="${l}"/>`).join("")};
+const pl=(x,y,a,e,s,o=1)=>`<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(a)}) scale(${e.toFixed(3)})"${o<1?` opacity="${o.toFixed(2)}"`:""}>${s}</g>`,T=`stroke="${N}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const BALLON=`<circle r="21" fill="#f08a24" ${T}/><path d="M-21 0H21M0 -21V21M-15 -15Q-4 0 -15 15M15 -15Q4 0 15 15" fill="none" stroke="${N}" stroke-width="2"/>`;
+const OBST={ // posés au sol, pieds en y = 0
+ cone:`<path d="M-30 0H30V-9H-30Z" fill="#c74420" ${T}/><path d="M-19 -9L-6 -66H6L19 -9Z" fill="#f0622d" ${T}/><path d="M-14.500 -29H14.500L11 -44H-11Z" fill="#fff" ${T}/>`,
+ barriere:`<path d="M-34 0V-50M34 0V-50" stroke="${N}" stroke-width="9" stroke-linecap="round"/><rect x="-46" y="-56" width="92" height="26" rx="3" fill="#fff" ${T}/><path d="M-40 -32L-26 -54H-12L-26 -32ZM-10 -32L4 -54H18L4 -32ZM20 -32L34 -54H44V-46L35 -32Z" fill="#c81f45"/>`,
+ pneus:[0,-20,-40].map((y)=>`<rect x="-34" y="${y-21}" width="68" height="21" rx="10" fill="#2c343b" ${T}/><path d="M-22 ${y-11}H22" stroke="#59656e" stroke-width="4" stroke-dasharray="7 6"/>`).join(""),
+ huile:`<path d="M-46 -4Q-50 -17 -26 -16Q-14 -26 8 -19Q40 -24 46 -10Q50 2 22 1Q0 8 -20 2Q-42 6 -46 -4Z" fill="#27357a" ${T}/><path d="M-26 -9Q-14 -15 0 -11" fill="none" stroke="#7ff5ee" stroke-width="4" stroke-linecap="round"/>`,
+ caisse:`<rect x="-34" y="-36" width="68" height="36" rx="4" fill="#c81f45" ${T}/><path d="M-34 -22H34" stroke="${N}" stroke-width="2.500"/><path d="M-14 -36V-48H14V-36" fill="none" stroke="${N}" stroke-width="6"/><rect x="-7" y="-27" width="14" height="10" rx="2" fill="#ffd84a" ${T}/>`};
+const CLE=`<circle cy="-34" r="33" fill="#ffd84a" ${T}/><path d="M-6 -8V-32Q-17 -38 -15 -50Q-13 -59 -6 -62V-48L0 -44L6 -48V-62Q13 -59 15 -50Q17 -38 6 -32V-8Q0 -3 -6 -8Z" fill="#fff" transform="rotate(28 0 -34)" ${T}/>`;
+const PEAUX=["#8b5a3e","#e2ab82","#c58a5f","#f0c6a2"],MAILLOTS=["#2f6fd0","#7a3fb0","#c81f45","#ffd84a","#5fc3e4","#2c343b"];
+function plie(a,b,l,s){const dx=b[0]-a[0],dy=b[1]-a[1],d=hypot(dx,dy)||1,h=Math.sqrt(max(0,l*l-d*d/4));return[(a[0]+b[0])/2-dy/d*h*s,(a[1]+b[1])/2+dx/d*h*s]}
+/* personnage vu de dos, pieds en (0,0) ; ph = phase de course ; bras = [gauche, droit] pour lever une main */
+function dos(v,ph,{saut=0,leve=0,tombe=0,balle=0}={}){
+ let s="";const w=v.wemby,b=abs(sin(ph))*6,hy=-112-b*.6,ey=-192-b,jambe=w?"#e4572e":v.peau;
+ for(const c of[-1,1]){const u=saut?.35:max(0,sin(ph+(c>0?PI:0))),q=[c*15,-u*44+(saut?14:0)];s+=li([[c*12,hy],[c*(18+u*4),-58-u*18],q],18,jambe)+`<path d="M${r1(q[0]-10)} ${r1(q[1]+5)}v-10q10 -9 20 0v10q-10 5 -20 0z" fill="${w?"#8b5a2b":"#fff"}" ${T}/>`}
+ const bras=(c)=>{const u=sin(ph+(c>0?0:PI)),o=[c*31,ey+8],q=leve&&c>0?[mel(46,26,leve),mel(-130,-292,leve)]:tombe?[c*74,ey-34+sin(ph*2)*12]:balle&&c<0?[-44,-128]:[c*(40+u*4),-134-u*26];
+  const k=plie(o,q,max(32,hypot(q[0]-o[0],q[1]-o[1])/2*1.030),leve&&c>0?-1:c);
+  return li([o,k,q],w?19:15,w?"#e4572e":v.peau)+(leve&&c>0?pl(q[0],q[1]-12,6,1.35,W.main):`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="9.500" fill="${v.peau}" ${T}/>`)};
+ s+=bras(-1);if(!(leve>.2))s+=bras(1);
+ s+=`<path d="M-37 ${r1(ey+4)}Q0 ${r1(ey-14)} 37 ${r1(ey+4)}L28 ${r1(hy+8)}H-28Z" fill="${v.mail}" ${T}/>`;
+ s+=w?`<path d="M-30 ${r1(hy-10)}H30" stroke="${N}" stroke-width="7"/><rect x="-24" y="${r1(ey+14)}" width="48" height="27" rx="3" fill="#fff" ${T}/><text y="${r1(ey+35)}" font-size="21" fill="${N}">SOS</text>`:`<text y="${r1(ey+50)}" font-size="36" fill="${v.mail==="#ffd84a"||v.mail==="#5fc3e4"?N:"#fff"}">${v.num}</text>`;
+ s+=`<path d="M-9 ${r1(ey-14)}V${r1(ey)}H9V${r1(ey-14)}Z" fill="${v.peau}" ${T}/><path d="M-24 ${r1(ey-34)}q-7 -2 -6 6q1 8 8 8zM24 ${r1(ey-34)}q7 -2 6 6q-1 8 -8 8z" fill="${v.peau}" ${T}/><ellipse cy="${r1(ey-33)}" rx="24" ry="28" fill="${v.peau}" ${T}/>`;
+ s+=w?`<path d="M-25 ${r1(ey-24)}Q-29 ${r1(ey-46)} 0 ${r1(ey-48)}Q29 ${r1(ey-46)} 25 ${r1(ey-24)}Q0 ${r1(ey-12)} -25 ${r1(ey-24)}Z" fill="#221611" ${T}/><path d="M-26 ${r1(ey-32)}Q-28 ${r1(ey-66)} 0 ${r1(ey-67)}Q28 ${r1(ey-66)} 26 ${r1(ey-32)}Q0 ${r1(ey-42)} -26 ${r1(ey-32)}Z" fill="#2c343b" ${T}/><path d="M-10 ${r1(ey-38)}Q0 ${r1(ey-50)} 10 ${r1(ey-38)}" fill="none" stroke="#7d8a93" stroke-width="3"/>`
+  :`<path d="M-25 ${r1(ey-22)}Q-28 ${r1(ey-66)} 0 ${r1(ey-65)}Q28 ${r1(ey-66)} 25 ${r1(ey-22)}Q0 ${r1(ey-10)} -25 ${r1(ey-22)}Z" fill="${v.cc}" ${T}/><path d="M-25 ${r1(ey-36)}Q0 ${r1(ey-28)} 25 ${r1(ey-36)}" fill="none" stroke="#fff" stroke-width="6"/>`;
+ if(leve>.2)s+=bras(1);
+ return`<g transform="rotate(${r1(tombe*sin(ph*2)*9)})">${s}</g>`}
+const PANIER=`<path d="M0 0V-250" stroke="${N}" stroke-width="15"/><path d="M0 0V-250" stroke="#7d8a93" stroke-width="9"/><rect x="-62" y="-350" width="124" height="92" rx="4" fill="#fff" ${T}/><rect x="-24" y="-318" width="48" height="38" fill="none" stroke="#c81f45" stroke-width="5"/><path d="M-26 -262L-17 -222M-9 -262L-6 -222M9 -262L6 -222M26 -262L17 -222M-23 -242H23" stroke="#fff" stroke-width="3"/><path d="M-29 -264H29" stroke="${N}" stroke-width="11" stroke-linecap="round"/><path d="M-29 -264H29" stroke="#f0622d" stroke-width="6" stroke-linecap="round"/>`;
+const ARBRE=`<path d="M0 0V-60" stroke="${N}" stroke-width="19" stroke-linecap="round"/><path d="M0 0V-60" stroke="#8b5a2b" stroke-width="13" stroke-linecap="round"/><circle cy="-112" r="58" fill="#2f9a6d" ${T}/><path d="M-26 -122q8 -22 30 -24" fill="none" stroke="#7fd0a4" stroke-width="8" stroke-linecap="round"/>`;
+const GARAGE=`<path d="M-90 0V-120L0 -165L90 -120V0Z" fill="#fff" ${T}/><rect x="-62" y="-86" width="124" height="86" fill="#c3ced5" ${T}/><path d="M-62 -64H62M-62 -43H62M-62 -22H62" stroke="${N}" stroke-width="2.500"/><rect x="-52" y="-118" width="104" height="24" rx="3" fill="#e4572e" ${T}/><text y="-100" font-size="17" fill="#fff">GARAGE</text>`;
+$("ciel").innerHTML=[[-60,70,1],[330,95,.8],[620,60,1.1],[-420,90,1],[880,100,.8]].map(([x,y,e])=>pl(x,y,0,e,`<path d="M-50 20Q-62 -4 -36 -8Q-28 -34 2 -26Q26 -38 38 -12Q64 -8 54 20Z" fill="#fff"/>`)).join("")+`<path d="M-1300 205V170Q-1100 120 -900 168Q-650 110 -420 170Q-200 115 20 172Q200 120 420 168Q640 110 860 170Q1100 118 1500 172V205Z" fill="#5fb98a"/>`;
+$("route").innerHTML=(()=>{const q=(c,z)=>`${r1(ecX(c,z))} ${r1(ecY(z))}`,L=40,P=-.32;return`<path d="M${q(-1.72,L)}L${q(1.72,L)}L${q(1.72,P)}L${q(-1.72,P)}Z" fill="#e8eef0"/><path d="M${q(-1.6,L)}L${q(1.6,L)}L${q(1.6,P)}L${q(-1.6,P)}Z" fill="#59656e"/>`})()+`<g id="lignes-r"></g>`;
+
+/* ---- Son : tout est fabriqué ici, aucun fichier ---- */
+let ac=null,son=true;try{son=localStorage.depanneurSon!=="0"}catch{}
+const note=(f0,f1,d,v,ty="sine",q=0)=>{if(!ac||!son)return;const t=ac.currentTime+q,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+let bruitB;const bruit=(f,d,v,ty="bandpass")=>{if(!ac||!son)return;if(!bruitB){bruitB=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const x=bruitB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=random()*2-1}const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruitB;q.type=ty;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)};
+const majSon=()=>{$("son").textContent=son?"Son activé":"Son coupé";$("son").setAttribute("aria-pressed",son)};majSon();
+$("son").onclick=()=>{son=!son;majSon();try{localStorage.depanneurSon=son?"1":"0"}catch{}};
+
+
+
+/* ---- Partie ---- */
+const W={"main": "<g transform=\"translate(0 0) rotate(0) scale(1 1)\"><path d=\"M-7 -4L-12 -24\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"12.5\" ry=\"12.5\" fill=\"#14181c\"/><path d=\"M-7 -4L-12 -24\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"10.3\" ry=\"10.3\" fill=\"#8b5a3e\"/></g>"},WEMBY={wemby:true,peau:"#8b5a3e",mail:"#e4572e"};
+let C=null,t=0,course=0,etat="attente",allure=1,maxi=1,secousse=0,pulse=-1,bulle=null,affiche=null,fx=[],res,der=performance.now(),vue=[0,-60,400,660],decor=0;
+const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}};
+/* Une rangée laisse toujours un couloir libre, et ce couloir reste joignable depuis la rangée d'avant */
+function rangees(premiere){const R=[];let d=premiere?1.5:1.1,p=1,cles=0;
+ for(let i=0;d<18;i++){let q=premiere&&!i?hasard([0,2]):floor(random()*3);if(i||premiere)d+=i?abs(q-p)>1?ECART2:ECART+random()*.12:0;
+  const o=[0,1,2].map((c)=>c===q?null:premiere&&!i?(c===1?"cone":null):random()<.72?hasard(Object.keys(OBST)):null);if(!o.some(Boolean)){const c=hasard([0,1,2].filter((c)=>c!==q));o[c]=hasard(Object.keys(OBST))}
+  if(i>1&&cles<2&&random()<.28){const l=[0,1,2].filter((c)=>!o[c]);o[hasard(l)]="cle";cles++}
+  R.push({d,o,p:q});p=q}
+ return R}
+function nouvelle(){const pr=course===0;
+ C={pr,phase:"oups",z:t,d:0,x:0,cible:1,gap:pr?AVANCE[0]:mel(AVANCE[1],AVANCE[2],(course-1)/(COURSES-2)),chrono:CHRONO,R:rangees(pr),chute:0,vx:0,appris:!pr,ph:0,
+  vol:{peau:hasard(PEAUX),mail:hasard(MAILLOTS),cc:hasard(["#221611","#5b3218","#e0a83c"]),num:floor(random()*54)+1}};
+ dire("oups",1);note(500,180,.3,.12,"square")}
+function commence(){course=0;res={ok:0,rate:0,cles:0,chutes:0,reste:0,sec:[]};allure=maxi=ALLURE[0];t=0;pulse=-1;bulle=affiche=null;fx=[];etat="jeu";$("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(COURSES);$("debut").hidden=$("fin").hidden=true;der=performance.now();nouvelle()}
+function bouge(s){if(etat!=="jeu"||!C||C.phase!=="course")return;const n=min(2,max(0,C.cible+s));if(n===C.cible)return;C.cible=n;C.appris=true;bruit(1200,.07,.12)}
+const zv=()=>C.gap*.45+.34;
+function percute(r,c){const k=r.o[c];if(!k)return;r.o[c]=null;
+ if(k==="cle"){res.cles++;C.gap=max(0,C.gap-BONUS);fx.push({t,x:ecX(C.x,0),y:400,m:"TURBO",c:"#ffd84a"});note(880,1760,.18,.14,"triangle");return}
+ res.chutes++;C.chute=CHUTE;C.debris={k,c,t};secousse=calme?0:9;dire("chute",.7);note(150,45,.25,.6);bruit(700,.2,.5);try{navigator.vibrate?.(40)}catch{}}
+function clos(ok){C.phase="fin";C.f=t;C.ok=ok;const e=$("pts").children[course];
+ if(ok){res.ok++;res.reste+=C.chrono;res.sec.push(CHRONO-C.chrono);e.className="ok";$("nb").textContent=res.ok;allure=min(ALLURE[2],allure+PLUS);maxi=max(maxi,allure);dire("ok",1.2);C.impact=false}
+ else{res.rate++;e.className="non";allure=max(ALLURE[1],allure-MOINS);dire("non",1.2);note(300,120,.5,.14,"sawtooth")}}
+function avance(dt){
+ t+=dt;const p=floor(t*allure/TEMPS);if(p!==pulse){pulse=p;note(95,42,.13,p%2?.18:.28);if(p%2)bruit(6000,.04,.05,"highpass");if(p%4===3)note(196,196,.08,.05,"square")}
+ affiche=null;const z=t-C.z;
+ if(C.phase==="oups"){C.ph+=dt*13;decor+=dt*allure;if(z>.75)C.phase="course";return}
+ if(C.phase==="course"){
+  const but=C.cible-1;C.x+=sign(but-C.x)*min(abs(but-C.x),dt/GLISSE);
+  const r=C.R.find((r)=>!r.vu),attend=!C.appris&&r.d-C.d<.6; // première rangée : la course attend le premier geste
+  if(!C.appris)affiche="Glissez à gauche ou à droite";
+  if(attend){C.ph+=dt*3;return}
+  C.chute=max(0,C.chute-dt);const v=allure*(C.chute?.4:1);C.d+=v*dt;decor+=v*dt;C.ph+=dt*(C.chute?7:15);
+  const av=ceilS(C.chrono);C.chrono=max(0,C.chrono-dt);if(C.chrono<3&&ceilS(C.chrono)!==av)note(1300,1300,.06,.12,"square");
+  if(!C.chute)C.gap=max(0,C.gap-dt);
+  for(const r of C.R)if(!r.vu&&C.d>=r.d){r.vu=true;percute(r,round(C.x)+1)}
+  // le voleur connaît le chemin : il prend le couloir libre de la prochaine rangée
+  const s=C.R.find((r)=>r.d>C.d+zv()+.1),bv=s.p-1;C.vx+=sign(bv-C.vx)*min(abs(bv-C.vx),dt/.2);
+  if(C.pr&&C.appris)affiche=C.gap>1.2?"Rattrapez le voleur":"Placez-vous derrière lui";
+  if(C.gap<=0&&abs(C.x-C.vx)<.35&&!C.chute)clos(true);else if(C.chrono<=0)clos(false);return}
+ const f=t-C.f;C.ph+=dt*12;if(!C.ok||f<.15){C.d+=allure*dt*(C.ok?1:bor(1-f));decor+=allure*dt*(C.ok?1:bor(1-f))}
+ C.x+=((C.ok?C.vx:C.cible-1)-C.x)*min(1,dt*12);
+ if(C.ok&&!C.impact&&f>.22){C.impact=true;fx.push({t,x:ecX(C.vx,.2)+30,y:ecY(.34)-268*ech(.34)*K-30,m:C.chrono>=1?"RÉPARÉ":"JUSTE À TEMPS",c:"#ffd84a",star:1});secousse=calme?0:10;note(180,40,.25,.7);bruit(1800,.14,.5);note(880,1320,.18,.12,"triangle",.06);try{navigator.vibrate?.(35)}catch{}}
+ if(!C.ok&&!C.impact&&f>.55){C.impact=true;fx.push({t,x:200,y:300,m:"PANIER",c:"#fff"});bruit(3500,.2,.18,"highpass")}
+ if(f>1.45){course++;if(course>=COURSES)termine();else nouvelle()}}
+const ceilS=(x)=>Math.ceil(x-1e-6);
+const eur=(x)=>(x<0?"−\u00a0":"")+abs(x).toFixed(2).replace(".",",")+"\u00a0€";
+let texte="";
+function termine(){
+ etat="fin";const L=[["Ballons récupérés : "+res.ok+" sur "+COURSES,res.ok*PAIE.contre],[`Secondes économisées : ${virg(res.reste)}`,round(res.reste*10)/10*PAIE.sec],["Clés ramassées : "+res.cles,res.cles*PAIE.cle],["Prime de hauteur (2,24 m)",PAIE.taille]];
+ if(res.chutes)L.push(["Obstacles percutés : "+res.chutes,res.chutes*PAIE.chute]);if(res.rate)L.push(["Clients non dépannés : "+res.rate,res.rate*PAIE.rate]);
+ const net=L.reduce((s,l)=>s+l[1],0),k=res.ok/COURSES;
+ const avis=k===1&&!res.chutes?"Zéro panne, zéro choc. Vous facturez combien ?":k===1?"Tout est réparé. Sauf la voirie.":k>=.75?"Artisan de confiance. Cinq étoiles, dont une tordue.":k>=.5?"Une panne sur deux. C’est un concept.":k>0?"Le devis était gratuit. Heureusement.":"Appelez plutôt un vrai dépanneur.";
+ $("lignes").innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${eur(b)}</dd>`).join("");$("net").textContent=eur(abs(net));$("lib").textContent=net<0?"Vous nous devez":"Net à payer";$("avis").textContent=avis;
+ let rec=null;try{rec=localStorage.depanneurRecord;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.depanneurRecord=net}catch{}
+ const m=res.sec.length?min(...res.sec):null;
+ $("precis").textContent=(m==null?"":`Dépannage le plus rapide\u00a0: ${virg(m)}\u00a0s. `)+(rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`);
+ texte=`Le Dépanneur, fiche de paie : ${res.ok} ballons récupérés sur ${COURSES}${m==null?"":`, le plus rapide en ${virg(m)} s`}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
+ $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+function dessine(){
+ let s="";const pas=.7,ph=decor%pas;for(let z=9;z>-.4;z-=pas){const a=z-ph,b=a+.3;if(a<-.33)continue;for(const c of[-.53,.53])s+=`<path d="M${r1(ecX(c-.025,b))} ${r1(ecY(b))}L${r1(ecX(c+.025,b))} ${r1(ecY(b))}L${r1(ecX(c+.025,a))} ${r1(ecY(a))}L${r1(ecX(c-.025,a))} ${r1(ecY(a))}Z" fill="#fff"/>`}$("lignes-r").innerHTML=s;
+ s="";for(let i=floor(decor/.55)+12;i>=floor(decor/.55)-1;i--){const z=i*.55-decor;if(z<-.3||z>6)continue;const c=i%2?-1:1;s+=pl(ecX(c*(2.55+(i*7%5)*.12),z),ecY(z),0,ech(z)*1.15,i%9===4||i%9===7?GARAGE:ARBRE)}$("decor").innerHTML=s;
+ // monde : du plus loin au plus proche
+ const D=[];
+ if(C&&etat!=="attente"){
+  const f=C.phase==="fin"?t-C.f:0;
+  for(const r of C.R){const z=r.d-C.d;if(z>4.5||z<-.3)continue;const o=bor((4.5-z)/.8);r.o.forEach((k,c)=>{if(k)D.push([z,pl(ecX(c-1,z),ecY(z),0,ech(z)*.98,k==="cle"?CLE:OBST[k],C.phase==="fin"?o*bor(1-f*3):C.phase==="oups"?o*bor((t-C.z)*3):o)])})}
+  if(C.debris&&t-C.debris.t<.5){const y=t-C.debris.t;D.push([-.5,pl(ecX(C.debris.c-1,0)+y*260,ecY(0)-60-240*y+600*y*y,y*500,1.1,OBST[C.debris.k])])}
+  const w=C.phase==="oups"?t-C.z:9,ph=C.ph;
+  if(C.phase==="fin"&&C.ok){ // le voleur monte, Wemby contre par-derrière
+   const j=bor(f/.22),y=sin(bor(f/.6)*PI)*60,zz=.34,e=ech(zz),X=ecX(C.vx,zz),bx=X+18,by=ecY(zz)-268*e*K-y*.9;
+   D.push([1.1,pl(ecX(C.vx,.9),ecY(.9),0,ech(.9)*1.05,PANIER,bor(f*8))]);
+   D.push([zz,pl(X,ecY(zz)-y,f>.3?-14*bor((f-.3)*4):0,e*K,dos(C.vol,ph,{saut:f<.55,tombe:f>.25?1:0}))]);
+   D.push([.05,pl(ecX(C.x,0),ecY(0)-y*1.25,0,K,dos(WEMBY,ph,{saut:f<.55,leve:f<.75?j:bor(1-(f-.75)*4)}))]);
+   if(f<.22)D.push([.3,pl(bx,by,0,e*.85,BALLON)]);else{const q=f-.22;if(q<.75)D.push([-1,pl(mel(bx,190,bor(q*2)),by+90*q+420*q*q,q*700,e*(1+q*(calme?.6:4)),BALLON)])}
+  }else{
+   const fui=C.phase==="fin"?f*1.1:0,zz=w<.75?mel(.2,zv(),bor(w/.75)):zv()+fui,e=ech(zz),X=ecX(C.vx,zz),dunk=C.phase==="fin"?bor((f-.3)/.4):0,y=sin(dunk*PI)*90*e;
+   if(C.phase==="fin")D.push([9,pl(ecX(C.vx,2.05),ecY(2.05),0,ech(2.05)*1.15,PANIER,bor(f*5))]);
+   D.push([zz,pl(X,ecY(zz)-y,0,e*K,dos(C.vol,ph*1.05+1,{balle:1,saut:dunk>0&&dunk<1}))]);
+   const dr=abs(sin(ph*.55)),b0=[X-46*e*K,ecY(zz)-(22+dr*95)*e*K-y*1.6];
+   if(w<.6){const k=bor((w-.12)/.48),a=[ecX(C.x,0)+46*K,ecY(0)-120*K],b=mp(a,b0,k);D.push([k>.4?zz-.01:-.1,pl(b[0],b[1]-sin(k*PI)*120,t*500,mel(.85,e*.85,k),BALLON)])}else D.push([zz-.01,pl(b0[0],b0[1],t*300,e*.85,BALLON)]);
+   D.push([0,pl(ecX(C.x,0),ecY(0),(C.cible-1-C.x)*(C.phase==="course"?12:0),K,dos(WEMBY,ph,{tombe:C.chute>.1?1:0}))]);
+   if(C.phase==="course"&&C.gap<1.3){D.push([zz+.01,`<ellipse cx="${r1(X)}" cy="${r1(ecY(zz))}" rx="${r1(46*e)}" ry="${r1(11*e)}" fill="none" stroke="#ffd84a" stroke-width="5"/>`])}
+  }
+  for(const o of D)if(o[0]===0)o[1]=`<ellipse cx="${r1(ecX(C.x,0))}" cy="${BY+3}" rx="34" ry="8" fill="${N}" opacity=".35"/>`+o[1];
+ }else D.push([0,pl(200,BY,0,K,dos(WEMBY,0))]);
+ $("monde").innerHTML=D.sort((a,b)=>b[0]-a[0]).map((x)=>x[1]).join("");
+ const c=C&&etat!=="attente"?C.chrono:CHRONO;$("chrono").textContent=virg(Math.ceil(c*10-1e-6)/10);$("chrono").setAttribute("fill",c<2?"#ff6b5e":"#ffd84a");$("pendule").setAttribute("transform",`translate(325 13) scale(${C&&C.phase==="course"&&c<2?(1+.08*abs(sin(t*9))).toFixed(3):1})`);
+ s="";if(etat==="jeu"&&C&&!C.appris&&C.phase==="course"){const k=(performance.now()%1000)/1000;for(const q of[-1,1])for(const i of[0,1])s+=`<path d="M${200+q*(78+i*26)} 420l${q*18} 22l${-q*18} 22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="${floor(k*2)===i?1:.35}"/>`}
+ fx=fx.filter((f)=>t-f.t<.8);
+ for(const f of fx){const z=t-f.t,k=bor(z/.12);
+  if(f.star&&z<.18)s+=`<path transform="translate(${r1(f.x)} ${r1(f.y)}) scale(${(.6+k*.7).toFixed(2)})" d="M0 -58L12 -24L44 -40L27 -9L60 4L26 15L38 48L7 28L-10 60L-16 26L-50 36L-29 7L-58 -10L-24 -16L-34 -48L-8 -27Z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`;
+  const g=f.m==="TURBO"?26:36,l=f.m.length*g*.48+34;s+=`<g opacity="${(1-bor((z-.55)/.25)).toFixed(2)}" transform="translate(200 578) rotate(-3) scale(${(1.6-.6*k).toFixed(2)})"><rect x="${r1(-l/2)}" y="${-g*.75}" width="${r1(l)}" height="${g*1.5}" rx="8" fill="${f.c}" stroke="${N}" stroke-width="4"/><text y="${g*.36}" font-size="${g}" fill="${f.c==="#fff"?"#c81f45":N}">${f.m}</text></g>`}
+ if(bulle&&t>bulle.a)bulle=null;
+ if(bulle&&etat==="jeu"){const l=bulle.x.length*8.300+30;s+=`<g transform="translate(200 80)"><rect x="${r1(-l/2)}" y="-20" width="${r1(l)}" height="40" rx="8" fill="#fff" stroke="${N}" stroke-width="3"/><text y="7" font-size="18" style="font-weight:600" fill="${N}">${bulle.x}</text></g>`}
+ if(affiche&&etat==="jeu"&&!fx.length)s+=`<g transform="translate(200 582)"><rect x="-170" y="-19" width="340" height="36" rx="8" fill="${N}"/><text y="7" font-size="18" style="font-weight:600" fill="#fff">${affiche}</text></g>`;
+ $("fx").innerHTML=s;
+ $("cam").setAttribute("transform",secousse>.3?`translate(${r1((random()-.5)*secousse*2)} ${r1((random()-.5)*secousse*2)})`:"");secousse*=.86}
+function taille(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const H=max(705,400*h/w),L=H*w/h;vue=[200-L/2,612-H,L,H];$("jeu").setAttribute("viewBox",vue.map(r1).join(" "))}
+addEventListener("resize",taille);taille();
+function image(n){const dt=min(.05,max(0,(n-der)/1000));der=n;if(etat==="jeu")avance(dt);else t+=dt;dessine();requestAnimationFrame(image)}
+$("r1").innerHTML=pl(-18,8,0,.95,OBST.cone)+pl(24,8,0,.62,OBST.pneus);$("r2").innerHTML=pl(0,8,0,1.05,CLE);
+const depart=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}commence()};
+$("go").onclick=depart;$("re").onclick=depart;
+// glisser change de couloir (deux fois si le geste est long) ; toucher à gauche ou à droite marche aussi
+const J=$("jeu");let g=null;
+J.addEventListener("pointerdown",(e)=>{e.preventDefault();g={id:e.pointerId,x:e.clientX,n:0};try{J.setPointerCapture(e.pointerId)}catch{}});
+J.addEventListener("pointermove",(e)=>{if(!g||e.pointerId!==g.id)return;const d=e.clientX-g.x,s=g.n?min(110,innerWidth*.26):24;if(abs(d)>=s){bouge(sign(d));g.x=e.clientX;g.n++}});
+J.addEventListener("pointerup",(e)=>{if(g&&e.pointerId===g.id){if(!g.n)bouge(e.clientX<innerWidth/2?-1:1);g=null}});J.addEventListener("pointercancel",()=>{g=null});
+addEventListener("keydown",(e)=>{if(etat==="jeu"&&!e.repeat&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();bouge(e.key==="ArrowLeft"?-1:1)}});
+$("copie").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texte)}catch{ok=false}$("copie").textContent=ok?"Copié":"Copie refusée"};
+requestAnimationFrame(image);
+/* prise pour les essais automatiques */
+window.__jeu={get t(){return t},get C(){return C},get course(){return course},get etat(){return etat},get res(){return res},get maxi(){return maxi},get allure(){return allure},set allure(x){allure=x},bouge,zv,ALLURE,ECART,ECART2,GLISSE};
+}
+</script>
+</body>
+</html>
