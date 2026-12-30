@@ -1,1 +1,1 @@
-process.exit(Object.values(process.env).some((v) => v.includes("apps.googleusercontent.com")) ? 0 : 1);
+process.exit(process.env.GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_SECRET ? 0 : 1);
