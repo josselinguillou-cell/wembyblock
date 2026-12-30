@@ -76,7 +76,7 @@ export const JOBS: Job[] = [
     },
   },
   {
-    id: "magasinier", video: "U8JaKm47DkI", d0: 115, customers: ["DaQuan Jeffries"], score: ["Hornets", 67, "Spurs", 57], quarter: 3, clock: "9:54", date: "2025-02-07", start: 115,
+    id: "magasinier", video: "U8JaKm47DkI", d0: 115, customers: ["DaQuan Jeffries"], score: ["Hornets", 67, "Spurs", 57], quarter: 3, clock: "9:54", date: "2025-02-07", start: 115, tail: 5,
     rest: { n: "kRest", t: "kRest", v: len(0), m: { key: "si" } },
     facts: [
       { at: 2.37, n: "gLift", t: "kLift", v: len(0), m: { key: "si" }, star: true },
@@ -137,7 +137,7 @@ export const JOBS: Job[] = [
     },
   },
   {
-    id: "menuisier", video: "GPbczl2HdXo", d0: 340, customers: ["Jimmy Butler"], score: ["Spurs", 108, "Warriors", 107], quarter: 4, clock: "0:32", date: "2025-11-14", start: 340,
+    id: "menuisier", video: "GPbczl2HdXo", d0: 340, customers: ["Jimmy Butler"], score: ["Spurs", 108, "Warriors", 107], quarter: 4, clock: "0:32", date: "2025-11-14", start: 340, tail: 5,
     rest: { n: "mBoard", t: "mRest", v: sec(0.1, 1), m: S05, pre: "under" },
     facts: [
       { at: 3.04, n: "gJump", t: "gJump", v: sec(0.2, 1), m: S05, pre: "about" },
