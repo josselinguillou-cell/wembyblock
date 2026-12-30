@@ -290,7 +290,9 @@
     "games": "matchs communs",
     "shots": "tirs sans contre",
     "nextTarget": "Prochaine cible potentielle",
-    "sortG": "Tri : matchs communs"
+    "sortG": "Tri : matchs communs",
+    "playoffs": "Contré en playoffs",
+    "playoffsNote": "« Contré en playoffs » : seule la saison régulière compte ici, le joueur garde donc sa place."
   },
   "radar": {
     "none": "Aucun match à venir",

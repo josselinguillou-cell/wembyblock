@@ -290,7 +290,9 @@
     "games": "jogos em comum",
     "shots": "arremessos sem toco",
     "nextTarget": "Próximo alvo potencial",
-    "sortG": "Ordem: jogos em comum"
+    "sortG": "Ordem: jogos em comum",
+    "playoffs": "Bloqueado nos playoffs",
+    "playoffsNote": "“Bloqueado nos playoffs”: aqui só conta a temporada regular, por isso o jogador mantém seu lugar."
   },
   "radar": {
     "none": "Nenhum jogo previsto",

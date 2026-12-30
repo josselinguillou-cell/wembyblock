@@ -1,7 +1,8 @@
 "use client";
-import { Crosshair, Search } from "lucide-react";
+import { Crosshair, Hand, Search } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { bare } from "@/lib/format";
+import { playoffBlocks } from "@/lib/playoffs";
 import { upcoming } from "@/lib/stats";
 import type { ScheduleRow } from "@/lib/types";
 import { CATEGORIES, type Category, type Faced, faced } from "@/lib/untouchables";
@@ -15,7 +16,7 @@ const az = (a: Faced, b: Faced) => a.nom.localeCompare(b.nom, "fr");
 const SORTS: Record<string, (a: Faced, b: Faced) => number> = { m: (a, b) => b.min - a.min || az(a, b), t: (a, b) => b.shots - a.shots || b.min - a.min || az(a, b), g: (a, b) => b.games - a.games || b.min - a.min || az(a, b), a: az };
 
 function Card({ u, next }: { u: Faced; next?: ScheduleRow }) {
-  const { tr, local, num, pos: posOf } = useI18n(), { d } = useDash(), c = u.cats.includes("elite") ? "elite" : u.cats[0], about = u.approx ? "≈ " : "";
+  const { tr, local, num, pos: posOf } = useI18n(), { d } = useDash(), c = u.cats.includes("elite") ? "elite" : u.cats[0], about = u.approx ? "≈ " : "", po = playoffBlocks(u.nom);
   return (
     <li className={`card flex flex-col overflow-hidden ${c === "elite" ? "border-gold/60!" : ""}`}>
       <div className="flex items-center gap-4 p-4">
@@ -25,6 +26,7 @@ function Card({ u, next }: { u: Faced; next?: ScheduleRow }) {
       <dl className="mt-auto grid grid-cols-3 border-t border-line">
         {([["min", u.min ? about + num(Math.round(u.min)) : 0], ["games", num(u.games)], ["shots", u.shots ? about + num(u.shots) : 0]] as const).map(([k, v]) => <div key={k} className="flex flex-col-reverse justify-end border-line px-2 py-3 text-center not-first:border-l"><dt className="text-xs leading-snug text-mut">{tr(`unt.${k}`)}</dt><dd className="num text-xl font-medium">{v}</dd></div>)}
       </dl>
+      {po > 0 && <p className="flex items-center gap-2 border-t border-rose/40 bg-rose/10 px-4 py-2 text-[13px]"><Hand size={15} aria-hidden="true" className="shrink-0 text-rose" /><span>{tr("unt.playoffs")}<span className="text-mut"> · {tr("common.blocks", { n: po })}</span></span></p>}
       {next && <p className="flex items-center gap-2 border-t border-orange/30 bg-orange/10 px-4 py-2 text-[13px]"><Crosshair size={15} aria-hidden="true" className="shrink-0 text-orange" /><span>{tr("unt.nextTarget")}<span className="text-mut"> · {local(next[0], { weekday: "short", day: "numeric", month: "short" })}</span></span></p>}
     </li>
   );
@@ -32,7 +34,7 @@ function Card({ u, next }: { u: Faced; next?: ScheduleRow }) {
 
 export function UntouchablesTab() {
   const { tr, rich, longDay, num, pos: posOf } = useI18n(), { d, api } = useDash(), [cat, setCat] = useState<Category>("survivors"), [q, setQ] = useState(""), [pos, setPos] = useState(""), [team, setTeam] = useState(""), [sort, setSort] = useState("m"), [limit, setLimit] = useState(PAGE), dq = useDeferredValue(q);
-  const all = useMemo(() => d.untouchables.map(faced), [d]), alive = all.filter((u) => u.cats.includes("survivors")).length, met = all.filter((u) => u.min > 0).length, brief = all.filter((u) => u.min > 0 && u.min < 1).length, blocked = d.victims.filter((v) => v.total).length;
+  const all = useMemo(() => d.untouchables.map(faced), [d]), alive = all.filter((u) => u.cats.includes("survivors")).length, met = all.filter((u) => u.min > 0).length, brief = all.filter((u) => u.min > 0 && u.min < 1).length, blocked = d.victims.filter((v) => v.total).length, spared = all.some((u) => playoffBlocks(u.nom));
   const next = useMemo(() => upcoming(d.schedule, api ? ([api.date, api.opponent, api.home ? 1 : 0, api.venue] as ScheduleRow) : null)[0], [d, api]);
   // Recherche, poste et équipe s'appliquent aux quatre catégories : les compteurs suivent.
   const pool = useMemo(() => all.filter((u) => (!pos || u.poste === pos) && (!team || (u.equipe || "-") === team) && (!dq.trim() || bare(u.nom).includes(bare(dq.trim())))), [all, pos, team, dq]);
@@ -58,7 +60,7 @@ export function UntouchablesTab() {
       <p className="note" aria-live="polite">{list.length ? tr("common.players", { n: list.length }) : tr("unt.none")}</p>
       {list.length > 0 && <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{list.slice(0, limit).map((u) => <Card key={u.nom} u={u} next={next && u.equipe === next[1] ? next : undefined} />)}</ul>}
       {list.length > limit && <button className="btn w-full" onClick={() => setLimit(limit + 2 * PAGE)}>{tr("players.more", { n: Math.min(2 * PAGE, list.length - limit) })}</button>}
-      <p className="note">{tr("unt.note", { date: longDay(d.meta.presencesAu) })} {brief > 0 && tr("unt.brief", { n: brief })} {all.some((u) => u.approx) && tr("unt.approx")}</p>
+      <p className="note">{tr("unt.note", { date: longDay(d.meta.presencesAu) })} {brief > 0 && tr("unt.brief", { n: brief })} {all.some((u) => u.approx) && tr("unt.approx")} {spared && tr("unt.playoffsNote")}</p>
     </div>
   );
 }

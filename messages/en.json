@@ -290,7 +290,9 @@
     "games": "games in common",
     "shots": "unblocked shots",
     "nextTarget": "Next potential target",
-    "sortG": "Sort: games in common"
+    "sortG": "Sort: games in common",
+    "playoffs": "Blocked in the playoffs",
+    "playoffsNote": "“Blocked in the playoffs”: only the regular season counts here, so the player keeps his place."
   },
   "radar": {
     "none": "No upcoming game",

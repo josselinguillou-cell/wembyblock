@@ -290,7 +290,9 @@
     "games": "partidos en común",
     "shots": "tiros sin tapón",
     "nextTarget": "Próximo objetivo potencial",
-    "sortG": "Orden: partidos en común"
+    "sortG": "Orden: partidos en común",
+    "playoffs": "Taponado en playoffs",
+    "playoffsNote": "«Taponado en playoffs»: aquí solo cuenta la temporada regular, así que el jugador conserva su lugar."
   },
   "radar": {
     "none": "No hay próximos partidos",

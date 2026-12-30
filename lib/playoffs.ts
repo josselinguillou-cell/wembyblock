@@ -1,4 +1,4 @@
-import { sum } from "./format";
+import { key, sum } from "./format";
 import raw from "./playoffs.json";
 
 /** Un match de playoffs de Wembanyama ; date américaine, score côté Spurs d'abord, ot = nombre de prolongations */
@@ -15,6 +15,10 @@ export const playoffs = raw as unknown as { season: number; series: PlayoffSerie
 
 const { games, blocks } = playoffs, by = new Map<string, number>();
 for (const b of blocks) by.set(b[3], (by.get(b[3]) ?? 0) + 1);
+
+/** Nombre de contres subis en playoffs, 0 si aucun */
+const count = new Map([...by].map(([name, n]) => [key(name), n]));
+export const playoffBlocks = (name: string) => count.get(key(name)) ?? 0;
 
 export const run = {
   games: games.length,
