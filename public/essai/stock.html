@@ -199,10 +199,10 @@ function dessine(){
  fx=fx.filter((f)=>t-f.t<.7);
  for(const f of fx){const z=t-f.t,k=bor(z/.12);
   if(z<.16)s+=`<path transform="translate(${r1(f.x)} ${r1(f.y)}) scale(${(.4+k*.55).toFixed(2)})" d="M0 -58L12 -24L44 -40L27 -9L60 4L26 15L38 48L7 28L-10 60L-16 26L-50 36L-29 7L-58 -10L-24 -16L-34 -48L-8 -27Z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`;
-  if(f.m){const l=f.m.length*13+30,y=f.y<330?f.y+88:f.y-88;s+=`<g opacity="${(1-bor((z-.45)/.25)).toFixed(2)}" transform="translate(${8+l/2} ${r1(y)}) rotate(-7) scale(${(1.5-.5*k).toFixed(2)})"><rect x="${-l/2}" y="-21" width="${l}" height="42" rx="7" fill="${f.c}" stroke="${N}" stroke-width="3.500"/><text y="10" font-size="27" fill="${f.c==="#fff"?"#c81f45":N}">${f.m}</text></g>`}}
+  if(f.m){const l=f.m.length*13+30;s+=`<g opacity="${(1-bor((z-.45)/.25)).toFixed(2)}" transform="translate(200 586) rotate(-3) scale(${(1.5-.5*k).toFixed(2)})"><rect x="${-l/2}" y="-21" width="${l}" height="42" rx="7" fill="${f.c}" stroke="${N}" stroke-width="3.500"/><text y="10" font-size="27" fill="${f.c==="#fff"?"#c81f45":N}">${f.m}</text></g>`}}
  if(bulle&&t>bulle.a)bulle=null;
  if(bulle){const l=bulle.x.length*8.300+30;s+=`<g transform="translate(${r1(392-l/2)} 92)"><path d="M${r1(-l/2)} -20H${r1(l/2)}V20H${r1(l/2-84)}L${r1(l/2-104)} 50L${r1(l/2-112)} 20H${r1(-l/2)}Z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/><text y="7" font-size="18" style="font-weight:600" fill="${N}">${bulle.x}</text></g>`}
- if(affiche&&etat==="jeu")s+=`<g transform="translate(200 590)"><rect x="-190" y="-19" width="380" height="36" rx="8" fill="${N}"/><text y="7" font-size="18" style="font-weight:600" fill="#fff">${affiche}</text></g>`;
+ if(affiche&&etat==="jeu"&&!fx.some((f)=>f.m))s+=`<g transform="translate(200 590)"><rect x="-190" y="-19" width="380" height="36" rx="8" fill="${N}"/><text y="7" font-size="18" style="font-weight:600" fill="#fff">${affiche}</text></g>`;
  $("fx").innerHTML=s;
  $("cam").setAttribute("transform",secousse>.3?`translate(${r1((random()-.5)*secousse*2)} ${r1((random()-.5)*secousse*2)})`:"");secousse*=.86}
 function taille(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const H=max(705,400*h/w),L=H*w/h;vue=[200-L/2,612-H,L,H];$("jeu").setAttribute("viewBox",vue.map(r1).join(" "))}
