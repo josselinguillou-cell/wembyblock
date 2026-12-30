@@ -36,7 +36,7 @@ const LATE: Curve = [[2.1, 2.15], [2.35, 2.68], [2.6, 2.81], [2.85, 2.96], [3.1,
 
 export const JOBS: Job[] = [
   {
-    id: "videur", video: "MOC89zOfk90", d0: 357, customers: ["Giannis Antetokounmpo"], score: ["Bucks", 124, "Spurs", 121], quarter: 4, clock: "0:27", date: "2024-01-04",
+    id: "videur", video: "MOC89zOfk90", d0: 357, customers: ["Giannis Antetokounmpo"], score: ["Bucks", 124, "Spurs", 121], quarter: 4, clock: "0:27", date: "2024-01-04", tail: 3,
     rest: { n: "gDef", t: "gRest", v: len(5.5, 1), m: pm(len(0.3)) },
     facts: [
       { at: 1.2, n: "gSpeed", t: "gSpeed", v: { k: "kmh", v: 19 }, m: pm({ k: "kmh", v: 2 }), pre: "about" },
