@@ -29,7 +29,7 @@ export function TicketBar({ d, api, save, onAbout }: { d: Ticket; api: NextGame 
       <div className="wrap flex h-16 items-center gap-2 sm:gap-3">
         <Link href={`/${lang}`} onClick={() => { if (location.pathname === `/${lang}`) scrollTo({ top: 0, behavior: "smooth" }); }} className="shrink-0 font-disp text-xl font-semibold whitespace-nowrap uppercase max-sm:py-2 max-sm:text-[15px] max-sm:leading-[1.15]">Wemby <span className="text-teal">{"//"}</span> <br className="sm:hidden" />No-fly zone</Link>
         <Nav />
-        <i aria-hidden="true" className="mr-auto lg:hidden" />
+        <i aria-hidden="true" className="mr-auto" />
         {ticket}
         <LangSwitch />
         {/* « À propos » reste accessible depuis le pied de page. */}
@@ -64,20 +64,20 @@ const two = (n: number) => String(n).padStart(2, "0");
 function Hanging({ title, away, sep, live, units, calendar }: Match) {
   const { tr } = useI18n(), [menu, setMenu, box] = useMenu<HTMLDivElement>();
   return (
-    <div ref={box} className="absolute top-full right-[max(16px,calc(50%-604px))] w-24 max-lg:hidden min-[1480px]:right-[calc(50%-716px)]">
+    <div ref={box} className="absolute top-full right-[max(16px,calc(50%-604px))] w-[58px] max-lg:hidden min-[1376px]:right-[calc(50%-676px)]">
       <div className="[clip-path:inset(0_-40px_-40px_-40px)]">
-        <motion.button className="block w-full text-center text-[#0b1016] drop-shadow-[0_6px_16px_#00B2A966]" aria-label={`${title}. ${tr("ticket.add")}`} aria-expanded={menu} onClick={() => setMenu(!menu)} initial={{ y: "-100%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 70, damping: 15, delay: 0.3 }}>
-          <span aria-hidden="true" className="souche block px-2 pt-4 pb-3 font-disp text-[26px] leading-none font-semibold uppercase">
-            SAS<span className="my-1.5 flex items-center justify-center gap-1.5 text-base text-[#5b6675] before:h-px before:w-3 before:bg-[#0b1016]/25 after:h-px after:w-3 after:bg-[#0b1016]/25">{sep}</span>{away}
+        <motion.button className="block w-full text-center text-[#0b1016] drop-shadow-[0_3px_10px_#00B2A966]" aria-label={`${title}. ${tr("ticket.add")}`} aria-expanded={menu} onClick={() => setMenu(!menu)} initial={{ y: "-100%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 70, damping: 15, delay: 0.3 }}>
+          <span aria-hidden="true" className="souche block pt-2 pb-1.5 font-disp text-[15px] leading-none font-semibold uppercase">
+            SAS<span className="my-px flex items-center justify-center gap-1 text-[10px] text-[#5b6675] before:h-px before:w-2 before:bg-[#0b1016]/25 after:h-px after:w-2 after:bg-[#0b1016]/25">{sep}</span>{away}
           </span>
-          <span className="talon relative block px-2 pt-3 pb-1.5">
-            <i aria-hidden="true" className="absolute inset-x-2.5 top-0 border-t-2 border-dashed border-[#0b1016]/35" />
+          <span className="talon relative block pt-1.5 pb-0.5">
+            <i aria-hidden="true" className="absolute inset-x-1.5 top-0 border-t border-dashed border-[#0b1016]/35" />
             <span className="num block" role="timer" aria-label={tr("ticket.countdown")}>
-              {live ? <span className="block py-1 text-xs font-semibold text-[#b3123f] uppercase">{tr("ticket.live")}</span> : units.map(([n, u], i) => <span key={i} className="flex items-baseline justify-center gap-0.5 text-[22px] leading-tight font-semibold">{two(n)}<small className="font-sans text-[11px] font-medium text-[#3b4555]">{u}</small></span>)}
+              {live ? <span className="block text-[10px] leading-[15px] font-semibold text-[#b3123f] uppercase">{tr("ticket.live")}</span> : units.map(([n, u], i) => <span key={i} className="flex items-baseline justify-center gap-px text-[13px] leading-[15px] font-semibold">{two(n)}<small className="font-sans text-[9px] font-medium text-[#3b4555]">{u}</small></span>)}
             </span>
-            <i aria-hidden="true" className="barcode mx-auto mt-2 block h-5 w-16" />
+            <i aria-hidden="true" className="barcode mx-auto mt-1 block h-2 w-9" />
           </span>
-          <i aria-hidden="true" className="dents block h-1.5" />
+          <i aria-hidden="true" className="dents block h-1" />
         </motion.button>
       </div>
       {menu && <div className="card absolute top-3 right-[calc(100%+10px)] z-10 grid w-60 p-1.5 text-sm shadow-xl">{calendar(() => setMenu(false))}</div>}

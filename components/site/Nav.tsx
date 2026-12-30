@@ -8,11 +8,11 @@ import { useI18n } from "./i18n";
 
 const ITEMS = [["stats", ChartColumn], ["players", Users], ["replay", CirclePlay], ["radar", Crosshair], ["jobs", Briefcase]] as const;
 
-/** Menu du site (l'accueil s'ouvre par le nom du site) : dans la barre du haut sur ordinateur, en bas de l'écran, sous le pouce, sur téléphone et tablette */
+/** Menu du site (l'accueil s'ouvre par le nom du site) : dans la barre du haut sur ordinateur, centré comme le titre de l'accueil ; en bas de l'écran, sous le pouce, sur téléphone et tablette */
 export function Nav() {
   const { lang, tr } = useI18n(), page = pageOf(usePathname());
   return (
-    <nav aria-label={tr("nav.label")} className="border-white/10 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:border-t max-lg:bg-bg/95 max-lg:pb-[env(safe-area-inset-bottom)] max-lg:backdrop-blur-sm lg:mx-auto">
+    <nav aria-label={tr("nav.label")} className="border-white/10 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:border-t max-lg:bg-bg/95 max-lg:pb-[env(safe-area-inset-bottom)] max-lg:backdrop-blur-sm lg:absolute lg:inset-y-0 lg:left-1/2 lg:-translate-x-1/2">
       <ul className="grid grid-cols-5 max-lg:mx-auto max-lg:max-w-xl max-lg:px-1 lg:flex">
         {ITEMS.map(([id, Icon]) => {
           const on = id === page;
