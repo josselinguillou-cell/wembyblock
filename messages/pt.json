@@ -334,7 +334,8 @@
     "none": "Nenhum toco corresponde a estes filtros.",
     "import": "Os detalhes dos tocos desta temporada ainda não estão disponíveis.",
     "more": "Mostrar mais {n, plural, one {# toco} other {# tocos}}",
-    "note": "Vídeos: resumos oficiais publicados no YouTube e no Bilibili, disponíveis conforme o seu país. O mapa mostra de onde saiu o arremesso bloqueado, não a posição de Wembanyama. Clutch: 5 minutos finais ou prorrogação, diferença de até 5 pontos."
+    "note": "Vídeos: resumos oficiais publicados no YouTube e no Bilibili, disponíveis conforme o seu país. O mapa mostra de onde saiu o arremesso bloqueado, não a posição de Wembanyama. Clutch: 5 minutos finais ou prorrogação, diferença de até 5 pontos.",
+    "progress": "Estamos adicionando os vídeos dos tocos aos poucos."
   },
   "clip": {
     "card": "Ver ficha",

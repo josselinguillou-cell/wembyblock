@@ -334,7 +334,8 @@
     "none": "No block matches these filters.",
     "import": "Block-by-block details for this season are not available yet.",
     "more": "Show {n, plural, one {# more block} other {# more blocks}}",
-    "note": "Videos: official highlights published on YouTube and Bilibili, available depending on your country. The chart shows where the blocked shot was taken, not where Wembanyama stood. Clutch: last 5 minutes or overtime, score within 5 points."
+    "note": "Videos: official highlights published on YouTube and Bilibili, available depending on your country. The chart shows where the blocked shot was taken, not where Wembanyama stood. Clutch: last 5 minutes or overtime, score within 5 points.",
+    "progress": "We’re adding the block videos as we go."
   },
   "clip": {
     "card": "See details",

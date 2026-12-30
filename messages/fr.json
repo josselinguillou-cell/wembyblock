@@ -334,7 +334,8 @@
     "none": "Aucun contre ne correspond à ces filtres.",
     "import": "Le détail des contres de cette saison n’est pas encore disponible.",
     "more": "Afficher {n, plural, one {# contre} other {# contres}} de plus",
-    "note": "Vidéos : résumés officiels publiés sur YouTube et Bilibili, disponibles selon votre pays. La carte situe le départ du tir contré, pas la position de Wembanyama. Clutch : 5 dernières minutes ou prolongation, écart de 5 points au plus."
+    "note": "Vidéos : résumés officiels publiés sur YouTube et Bilibili, disponibles selon votre pays. La carte situe le départ du tir contré, pas la position de Wembanyama. Clutch : 5 dernières minutes ou prolongation, écart de 5 points au plus.",
+    "progress": "Nous mettons à jour les vidéos des contres au fur et à mesure."
   },
   "clip": {
     "card": "Voir la fiche",

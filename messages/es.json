@@ -334,7 +334,8 @@
     "none": "Ningún tapón coincide con estos filtros.",
     "import": "El detalle de los tapones de esta temporada aún no está disponible.",
     "more": "Mostrar {n, plural, one {# tapón} other {# tapones}} más",
-    "note": "Vídeos: resúmenes oficiales publicados en YouTube y Bilibili, disponibles según tu país. El mapa sitúa el origen del tiro taponado, no la posición de Wembanyama. Clutch: últimos 5 minutos o prórroga, diferencia de 5 puntos como máximo."
+    "note": "Vídeos: resúmenes oficiales publicados en YouTube y Bilibili, disponibles según tu país. El mapa sitúa el origen del tiro taponado, no la posición de Wembanyama. Clutch: últimos 5 minutos o prórroga, diferencia de 5 puntos como máximo.",
+    "progress": "Vamos añadiendo los vídeos de los tapones poco a poco."
   },
   "clip": {
     "card": "Ver ficha",
