@@ -10,7 +10,7 @@ import { Highlights } from "./Highlights";
 import { useI18n } from "./i18n";
 import { JobsBanner } from "./JobsTab";
 
-const DOORS = [["stats", ChartColumn], ["players", Users], ["videos", CirclePlay], ["radar", Crosshair]] as const;
+const DOORS = [["stats", ChartColumn], ["players", Users], ["replay", CirclePlay], ["radar", Crosshair]] as const;
 
 export function Home() {
   const { s, config, ready, onMilestone } = useShell(), { lang } = useI18n(), router = useRouter();

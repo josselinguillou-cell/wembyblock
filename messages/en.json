@@ -66,7 +66,7 @@
     "label": "Main menu",
     "stats": "Stats",
     "players": "Players",
-    "videos": "Videos",
+    "replay": "Replay",
     "radar": "Radar",
     "jobs": "Jobs"
   },
@@ -79,8 +79,8 @@
       "title": "Players blocked by Wembanyama",
       "desc": "Every player Victor Wembanyama has blocked, his battles with the bigs and the untouchables he has never blocked."
     },
-    "videos": {
-      "title": "Wembanyama block videos",
+    "replay": {
+      "title": "Replay: Wembanyama’s blocks on video",
       "desc": "Every Victor Wembanyama block on the court, with its video when there is one."
     },
     "radar": {
@@ -96,7 +96,7 @@
     "title": "Explore the blocks",
     "stats": "Season by season, his records and his race against the legends.",
     "players": "Who got blocked, and who is still holding out.",
-    "videos": "The blocks on video, each at its spot on the court.",
+    "replay": "The blocks on video, each at its spot on the court.",
     "radar": "Who gets blocked next game? Set his minutes and see."
   },
   "site": {

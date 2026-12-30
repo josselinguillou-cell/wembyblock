@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { pageOf } from "@/lib/pages";
 import { useI18n } from "./i18n";
 
-const ITEMS = [["stats", ChartColumn], ["players", Users], ["videos", CirclePlay], ["radar", Crosshair], ["jobs", Briefcase]] as const;
+const ITEMS = [["stats", ChartColumn], ["players", Users], ["replay", CirclePlay], ["radar", Crosshair], ["jobs", Briefcase]] as const;
 
 /** Menu du site (l'accueil s'ouvre par le nom du site) : dans la barre du haut sur ordinateur, en bas de l'écran, sous le pouce, sur téléphone et tablette */
 export function Nav() {
