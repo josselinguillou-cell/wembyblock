@@ -533,7 +533,7 @@
   "jobs": {
     "title": "Os bicos de verão do Wemby",
     "sub": "Escolha um bico. As profissões são brincadeira, os números são reais.",
-    "teaser": "Segurança, caixa, entregador… Cada bico tem o seu toco, com o vídeo e os números reais.",
+    "teaser": "Segurança, caixa, entregador… Cada bico tem o seu toco, com o vídeo, os números reais e um minijogo.",
     "open": "Ver os bicos",
     "pick": "Escolher um bico",
     "customer": "{n, plural, one {Cliente do dia} other {Clientes do dia}}: {names}",
@@ -794,6 +794,8 @@
         "n": "Entre os dois tocos em Holmgren",
         "t": "Ele já o havia bloqueado na posse anterior do Thunder."
       }
-    }
+    },
+    "play": "Jogar o minijogo",
+    "playLang": "Jogo em francês"
   }
 }

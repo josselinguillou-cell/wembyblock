@@ -23,7 +23,11 @@ const config = {
   poweredByHeader: false,
   // Une seule adresse publique : www renvoie vers le domaine nu.
   async redirects() {
-    return [{ source: "/:path*", has: [{ type: "host", value: "www.wembyblock.com" }], destination: "https://wembyblock.com/:path*", permanent: true }];
+    return [
+      { source: "/:path*", has: [{ type: "host", value: "www.wembyblock.com" }], destination: "https://wembyblock.com/:path*", permanent: true },
+      { source: "/essai/classement.html", destination: "/jeux/classement.html", permanent: false },
+      ...Object.entries({ jeu: "videur", caisse: "caissier", stock: "magasinier", depannage: "depanneur", livraison: "livreur", espace: "astronaute", atelier: "menuisier" }).map(([avant, id]) => ({ source: `/essai/${avant}.html`, destination: `/jeux/${id}.html`, permanent: false })),
+    ];
   },
   async headers() {
     return [
@@ -40,8 +44,6 @@ const config = {
       // Page privée : miniatures YouTube et Bilibili autorisées, jamais référencée. robots.txt en interdit aussi l'exploration.
       { source: "/admin-classement", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/admin-videos", headers: [cspHeader(" https://i.ytimg.com https://*.hdslb.com"), { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
-      // Essais privés : jamais référencés.
-      { source: "/essai/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/data/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }] },
       // Une vidéo publiée depuis /admin-videos est visible dès la fin du déploiement.
       { source: "/data/video_overrides.json", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },

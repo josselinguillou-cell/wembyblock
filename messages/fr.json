@@ -533,7 +533,7 @@
   "jobs": {
     "title": "Les jobs d’été de Wemby",
     "sub": "Choisissez un job. Les métiers sont pour rire, les chiffres sont vrais.",
-    "teaser": "Videur, caissier, livreur… À chaque job son contre, avec la vidéo et les vrais chiffres.",
+    "teaser": "Videur, caissier, livreur… À chaque job son contre, avec la vidéo, les vrais chiffres et un mini-jeu.",
     "open": "Voir ses jobs",
     "pick": "Choisir un job",
     "customer": "{n, plural, one {Client du jour} other {Clients du jour}} : {names}",
@@ -794,6 +794,8 @@
         "n": "Entre ses deux contres sur Holmgren",
         "t": "Il l’avait déjà contré sur la possession précédente du Thunder."
       }
-    }
+    },
+    "play": "Jouer à son mini-jeu",
+    "playLang": "Jeu en français"
   }
 }

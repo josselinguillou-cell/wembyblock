@@ -533,7 +533,7 @@
   "jobs": {
     "title": "Los trabajos de verano de Wemby",
     "sub": "Elige un trabajo. Los oficios son en broma, las cifras son reales.",
-    "teaser": "Portero de discoteca, cajero, repartidor… Cada trabajo tiene su tapón, con el vídeo y las cifras reales.",
+    "teaser": "Portero de discoteca, cajero, repartidor… Cada trabajo tiene su tapón, con el vídeo, las cifras reales y un minijuego.",
     "open": "Ver sus trabajos",
     "pick": "Elegir un trabajo",
     "customer": "{n, plural, one {Cliente del día} other {Clientes del día}}: {names}",
@@ -794,6 +794,8 @@
         "n": "Entre sus dos tapones a Holmgren",
         "t": "Ya lo había taponado en la posesión anterior de los Thunder."
       }
-    }
+    },
+    "play": "Jugar al minijuego",
+    "playLang": "Juego en francés"
   }
 }

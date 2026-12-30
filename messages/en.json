@@ -533,7 +533,7 @@
   "jobs": {
     "title": "Wemby’s summer jobs",
     "sub": "Pick a job. The jobs are a joke, the numbers are real.",
-    "teaser": "Bouncer, cashier, delivery guy… Every job has its block, with the video and the real numbers.",
+    "teaser": "Bouncer, cashier, delivery guy… Every job has its block, with the video, the real numbers and a mini-game.",
     "open": "See his jobs",
     "pick": "Pick a job",
     "customer": "Today’s {n, plural, one {customer} other {customers}}: {names}",
@@ -794,6 +794,8 @@
         "n": "Between his two blocks on Holmgren",
         "t": "He had already blocked him on the Thunder’s previous possession."
       }
-    }
+    },
+    "play": "Play the mini-game",
+    "playLang": "Game in French"
   }
 }

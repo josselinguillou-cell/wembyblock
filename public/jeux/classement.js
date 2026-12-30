@@ -25,7 +25,7 @@
 
   const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   const google = () => { const a = el("a", "goo"); a.href = `/api/classement/google?retour=${encodeURIComponent(location.pathname + (jeu ? "" : location.hash))}`; a.innerHTML = `${G}<span>Se connecter avec Google</span>`; return a; };
-  const tableau = () => el("a", "txt", "Voir le classement", { href: `/essai/classement.html${jeu ? `#${jeu}` : ""}` });
+  const tableau = () => el("a", "txt", "Voir le classement", { href: `/jeux/classement.html${jeu ? `#${jeu}` : ""}` });
 
   let etat = { ouvert: false, connecte: false, pseudo: null };
   /* choix du pseudo, juste après la première connexion ou pour en changer */
@@ -41,7 +41,7 @@
       if (r.statut === 200) { etat.pseudo = r.pseudo; return apres(); }
       dit.textContent = r.erreur; p.setAttribute("aria-invalid", "true"); p.focus();
     };
-    f.append(el("label", "", titre, { htmlFor: n }), p, age, dit, ok); if (!actuel) f.append(el("a", "txt", "Vos données personnelles", { href: "/essai/classement.html#donnees" })); return f;
+    f.append(el("label", "", titre, { htmlFor: n }), p, age, dit, ok); if (!actuel) f.append(el("a", "txt", "Vos données personnelles", { href: "/jeux/classement.html#donnees" })); return f;
   }
 
   const suite = new URLSearchParams(location.search).get("connexion");
@@ -52,11 +52,11 @@
   if (!jeu) return;
 
   /* ---- Changer de jeu : marche aussi quand le classement est fermé ---- */
-  const JEUX = [["videur", "Le Videur", "jeu", "#ef5b7b"], ["caissier", "Le Caissier", "caisse", "#f6b73c"], ["magasinier", "Le Magasinier", "stock", "#5fc3e4"], ["depanneur", "Le Dépanneur", "depannage", "#8fd6a8"], ["livreur", "Le Livreur", "livraison", "#ffa15c"], ["astronaute", "L’Astronaute", "espace", "#a3b1f5"], ["menuisier", "Le Menuisier", "atelier", "#e7c08a"]];
+  const JEUX = [["videur", "Le Videur", "#ef5b7b"], ["caissier", "Le Caissier", "#f6b73c"], ["magasinier", "Le Magasinier", "#5fc3e4"], ["depanneur", "Le Dépanneur", "#8fd6a8"], ["livreur", "Le Livreur", "#ffa15c"], ["astronaute", "L’Astronaute", "#a3b1f5"], ["menuisier", "Le Menuisier", "#e7c08a"]];
   const choix = el("div", "ecran"), carte = el("div", "carte"), liste = el("nav", "jeux"), retour = el("button", "", "Fermer", { type: "button" });
   choix.hidden = true; carte.setAttribute("role", "dialog"); carte.setAttribute("aria-modal", "true"); carte.setAttribute("aria-label", "Changer de jeu"); liste.setAttribute("aria-label", "Jeux");
-  for (const [id, nom, page, fond] of JEUX) { const a = el("a", "", nom, { href: `${page}.html` }); a.style.background = fond; if (id === jeu) { a.setAttribute("aria-current", "page"); a.append(el("small", "", "ce jeu")); } liste.append(a); }
-  const tete = el("h2", "", "Changer de jeu"); carte.append(tete, liste, retour); choix.append(carte); document.body.append(choix);
+  for (const [id, nom, fond] of JEUX) { const a = el("a", "", nom, { href: `${id}.html` }); a.style.background = fond; if (id === jeu) { a.setAttribute("aria-current", "page"); a.append(el("small", "", "ce jeu")); } liste.append(a); }
+  const tete = el("h2", "", "Changer de jeu"); carte.append(tete, liste, el("a", "lien", "Retour au site", { href: `/jobs#${jeu}` }), retour); /* sans langue : le site choisit celle du visiteur */ choix.append(carte); document.body.append(choix);
   let dela = null;
   const ferme = () => { choix.hidden = true; dela?.focus(); };
   const ouvre = (e) => { dela = e.currentTarget; choix.hidden = false; choix.scrollTop = 0; liste.querySelector("a:not([aria-current])").focus({ preventScroll: true }); };

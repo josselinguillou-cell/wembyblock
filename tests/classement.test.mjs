@@ -30,8 +30,8 @@ test("session et retour", () => {
   assert.equal(c.litSession(s), id);
   assert.equal(c.litSession(s.replace(id, c.idDe("124"))), null);
   assert.equal(c.litSession(s, Date.now() + (c.SESSION_S + 5) * 1000), null);
-  assert.equal(c.retourSur("/essai/jeu.html"), "/essai/jeu.html");
-  for (const r of ["https://exemple.fr", "//exemple.fr/essai/jeu.html", "/essai/../fr", null]) assert.equal(c.retourSur(r), "/essai/classement.html");
+  assert.equal(c.retourSur("/jeux/jeu.html"), "/jeux/jeu.html");
+  for (const r of ["https://exemple.fr", "//exemple.fr/jeux/jeu.html", "/jeux/../fr", null]) assert.equal(c.retourSur(r), "/jeux/classement.html");
 });
 
 test("base trouvée malgré un préfixe choisi dans Vercel", () => {
@@ -41,5 +41,12 @@ test("base trouvée malgré un préfixe choisi dans Vercel", () => {
   process.env.SCORES_KV_REST_API_READ_ONLY_TOKEN = "lecture";
   assert.equal(c.ouvert(), false);
   Object.assign(process.env, { SCORES_KV_REST_API_URL: u, SCORES_KV_REST_API_TOKEN: t });
+  assert.equal(c.ouvert(), true);
+});
+
+test("fermé en ligne sans accord explicite", () => {
+  process.env.VERCEL_ENV = "production";
+  assert.equal(c.ouvert(), false);
+  process.env.CLASSEMENT = "1";
   assert.equal(c.ouvert(), true);
 });

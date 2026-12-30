@@ -82,7 +82,8 @@ export function litPartie(jeton: unknown, jeu: Jeu, maintenant = Date.now()): st
 export const COOKIE_JOUEUR = "wb_joueur", COOKIE_ETAT = "wb_google", SESSION_S = 180 * 86_400;
 /** trim : un copier-coller dans Vercel peut ajouter une espace. */
 export const google = () => { const id = process.env.GOOGLE_CLIENT_ID?.trim(), cle = process.env.GOOGLE_CLIENT_SECRET?.trim(); return id && cle ? { id, cle } : null; };
-export const ouvert = () => base() !== null && google() !== null;
+/** En ligne, le classement reste fermé tant que CLASSEMENT=1 n'est pas posé : mentions légales et accès Google publics d'abord. */
+export const ouvert = () => (process.env.VERCEL_ENV !== "production" || process.env.CLASSEMENT === "1") && base() !== null && google() !== null;
 export const idDe = (sub: string) => empreinte(`google|${sub}`).slice(0, 22);
 export function creeSession(id: string, maintenant = Date.now()) {
   const corps = `${id}.${Math.floor(maintenant / 1000) + SESSION_S}`;
@@ -93,7 +94,7 @@ export function litSession(cookie: string | undefined, maintenant = Date.now()):
   return m && egal(m[4], signe(`session.${m[1]}`)) && Number(m[3]) > maintenant / 1000 ? m[2] : null;
 }
 /** Seules les pages des jeux peuvent recevoir le joueur après la connexion. */
-export const retourSur = (r: unknown) => (typeof r === "string" && /^\/essai\/[a-z]+\.html(#[a-z]+)?$/.test(r) ? r : "/essai/classement.html");
+export const retourSur = (r: unknown) => (typeof r === "string" && /^\/jeux\/[a-z]+\.html(#[a-z]+)?$/.test(r) ? r : "/jeux/classement.html");
 export async function pseudoDe(id: string) { return (await redis<[string | null]>(["HGET", "cl:joueurs", id]))[0]; }
 /** Choisit ou change le pseudo d'un compte. false : déjà pris par un autre. */
 export async function choisit(id: string, pseudo: string): Promise<boolean> {

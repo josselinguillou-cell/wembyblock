@@ -1,5 +1,5 @@
 "use client";
-import { Play } from "lucide-react";
+import { Gamepad2, Play } from "lucide-react";
 import Link from "next/link";
 import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type I18n, type Key, LOCALE } from "@/lib/i18n";
@@ -155,6 +155,7 @@ export function JobsTab() {
         <h3 className="mt-2 text-4xl font-semibold sm:text-5xl">{tr(k(`${id}.name`))}</h3>
         <p className="mt-2 text-lg sm:text-xl">{tr(k(`${id}.line`))}</p>
         <p className="mt-2 text-sm text-mut">{[`${a} ${num(x)}, ${b} ${num(y)}`, quarter(job.quarter), job.clock, longDay(job.date).replace(/ /g, "\u00a0")].join(" · ")}</p>
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><a className="btn btn-on max-sm:w-full" href={`/jeux/${id}.html`}><Gamepad2 size={18} aria-hidden="true" />{tr("jobs.play")}</a>{i.lang !== "fr" && <span className="text-sm text-mut">{tr("jobs.playLang")}</span>}</p>
       </header>
       <Analysis key={id} job={job} />
     </>
