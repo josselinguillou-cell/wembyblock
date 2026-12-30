@@ -62,7 +62,7 @@ dd{text-align:right;font-weight:600;margin:0}
 <div id="haut"><b id="nb" aria-label="Ballons récupérés">0</b><div id="pts" aria-hidden="true"></div><button id="son" aria-pressed="true">Son activé</button></div>
 <div class="ecran" id="debut"><div class="carte">
  <h1>Le Dépanneur</h1>
- <p>Wemby perd son ballon et a 12 secondes pour se rattraper. Glissez le doigt à gauche ou à droite pour changer de couloir, puis placez-vous derrière le voleur pour le contrer.</p>
+ <p>Wemby perd son ballon et a 12 secondes pour se rattraper. Glissez le doigt à gauche ou à droite pour changer de couloir, puis restez derrière le voleur jusqu’à ce que l’anneau soit plein.</p>
  <div class="regles"><div class="c"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Obstacles&nbsp;: évitez. Certains pneus roulent&nbsp;!</div><div class="l"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Clés&nbsp;: ramassez, elles accélèrent.</div></div>
  <button class="p" id="go">Partir en intervention</button>
 </div></div>
@@ -85,12 +85,13 @@ const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* ---- Réglages : tout ce qui change la difficulté est ici ---- */
 const TEMPS=.5,                       // pulsation de la musique, en secondes
  COURSES=5,CHRONO=12,                 // interventions par partie, et vraies secondes pour chacune
- ALLURE=[1.8,1.5,2.4],PLUS=.15,MOINS=.12, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
- AVANCE=[8.4,9.4,10.2],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
- CHUTE=.75,BONUS=.35,                  // secondes perdues sur un obstacle, gagnées par clé
- ECART=.78,ECART2=1.12,               // distance entre deux rangées (0,33 s au rythme maxi) ; plus longue s'il faut traverser deux couloirs (0,47 s)
- TOUT_DROIT=.12,DEUX_LIBRES=.18,      // chances de ne pas devoir bouger, et d'avoir deux couloirs libres
- ROULE=.24,ROULE_Z=[1.7,.95],         // chances d'un pneu qui change de couloir ; il part puis s'arrête à ces distances (0,40 s pour réagir)
+ ALLURE=[2,1.75,2.7],PLUS=.18,MOINS=.1, // vitesse de départ, mini, maxi ; gagnée par ballon récupéré, perdue par échec
+ AVANCE=[8.8,9.7,10],                // secondes sans faute pour rejoindre le voleur : première course, deuxième, dernière
+ TENIR=.5,                            // secondes à passer dans le couloir du voleur pour le contrer (elles s'additionnent)
+ CHUTE=.8,BONUS=.35,                  // secondes perdues sur un obstacle, gagnées par clé
+ ECART=.81,ECART2=1.18,               // distance entre deux rangées (0,30 s au rythme maxi) ; plus longue s'il faut traverser deux couloirs (0,44 s)
+ TOUT_DROIT=.12,DEUX_LIBRES=.14,      // chances de ne pas devoir bouger, et d'avoir deux couloirs libres
+ ROULE=.36,ROULE_Z=[1.75,1],         // chances d'un pneu qui change de couloir ; il part puis s'arrête à ces distances (0,37 s pour réagir)
  GLISSE=.13;                          // vraies secondes pour changer de couloir
 const PAIE={contre:24,sec:4,cle:2,chute:-2,rate:-8,taille:2.24};
 const DIT={oups:["Oups, mon ballon !","Je casse…","Ça m’a glissé des mains.","Panne de dribble."],ok:["…je répare !","Pièce d’origine récupérée.","Dépanné. Sans devis.","Garantie deux ans."],
@@ -161,7 +162,7 @@ function rangees(premiere){const R=[],K=Object.keys(OBST).filter((k)=>k!=="roue"
  return R}
 const place=(r,c,z)=>r.m&&r.o[c]==="roue"&&r.m.a===c?mel(r.m.a,r.m.de,bor((z-ROULE_Z[1])/(ROULE_Z[0]-ROULE_Z[1])))-1:c-1;
 function nouvelle(){const pr=course===0;
- C={pr,phase:"oups",z:t,d:0,x:0,cible:1,gap:pr?AVANCE[0]:mel(AVANCE[1],AVANCE[2],(course-1)/(COURSES-2)),chrono:CHRONO,R:rangees(pr),chute:0,vx:0,appris:!pr,ph:0,
+ C={pr,phase:"oups",z:t,d:0,x:0,cible:1,gap:pr?AVANCE[0]:mel(AVANCE[1],AVANCE[2],(course-1)/(COURSES-2)),chrono:CHRONO,R:rangees(pr),chute:0,tenu:0,vx:0,appris:!pr,ph:0,
   vol:{peau:hasard(PEAUX),mail:hasard(MAILLOTS),cc:hasard(["#221611","#5b3218","#e0a83c"]),num:floor(random()*54)+1}};
  dire("oups",1);note(500,180,.3,.12,"square")}
 function commence(){course=0;res={ok:0,rate:0,cles:0,chutes:0,reste:0,sec:[]};allure=maxi=ALLURE[0];t=0;pulse=-1;bulle=affiche=null;fx=[];etat="jeu";$("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(COURSES);$("debut").hidden=$("fin").hidden=true;der=performance.now();nouvelle()}
@@ -188,8 +189,8 @@ function avance(dt){
   for(const r of C.R)if(!r.vu&&C.d>=r.d){r.vu=true;percute(r,round(C.x)+1)}
   // le voleur connaît le chemin : il prend le couloir libre de la prochaine rangée
   const s=C.R.find((r)=>r.d>C.d+zv()+.1),bv=s.p-1;C.vx+=sign(bv-C.vx)*min(abs(bv-C.vx),dt/.2);
-  if(C.pr&&C.appris)affiche=C.gap>1.2?"Rattrapez le voleur":"Placez-vous derrière lui";
-  if(C.gap<=0&&abs(C.x-C.vx)<.35&&!C.chute)clos(true);else if(C.chrono<=0)clos(false);return}
+  if(C.pr&&C.appris)affiche=C.gap>1.2?"Rattrapez le voleur":"Restez derrière lui pour le contrer";
+  if(C.gap<=0&&abs(C.x-C.vx)<.4&&!C.chute){if(!C.tenu)note(990,990,.08,.12,"triangle");C.tenu+=dt}if(C.tenu>=TENIR)clos(true);else if(C.chrono<=0)clos(false);return}
  const f=t-C.f;C.ph+=dt*12;if(!C.ok||f<.15){C.d+=allure*dt*(C.ok?1:bor(1-f));decor+=allure*dt*(C.ok?1:bor(1-f))}
  C.x+=((C.ok?C.vx:C.cible-1)-C.x)*min(1,dt*12);
  if(C.ok&&!C.impact&&f>.22){C.impact=true;fx.push({t,x:ecX(C.vx,.2)+30,y:ecY(.34)-268*ech(.34)*K-30,m:C.chrono>=1?"RÉPARÉ":"JUSTE À TEMPS",c:"#ffd84a",star:1});secousse=calme?0:10;note(180,40,.25,.7);bruit(1800,.14,.5);note(880,1320,.18,.12,"triangle",.06);try{navigator.vibrate?.(35)}catch{}}
@@ -232,7 +233,7 @@ function dessine(){
    const dr=abs(sin(ph*.55)),b0=[X-46*e*K,ecY(zz)-(22+dr*95)*e*K-y*1.6];
    if(w<.6){const k=bor((w-.12)/.48),a=[ecX(C.x,0)+46*K,ecY(0)-120*K],b=mp(a,b0,k);D.push([k>.4?zz-.01:-.1,pl(b[0],b[1]-sin(k*PI)*120,t*500,mel(.85,e*.85,k),BALLON)])}else D.push([zz-.01,pl(b0[0],b0[1],t*300,e*.85,BALLON)]);
    D.push([0,pl(ecX(C.x,0),ecY(0),(C.cible-1-C.x)*(C.phase==="course"?12:0),K,dos(WEMBY,ph,{tombe:C.chute>.1?1:0}))]);
-   if(C.phase==="course"&&C.gap<1.3){D.push([zz+.01,`<ellipse cx="${r1(X)}" cy="${r1(ecY(zz))}" rx="${r1(46*e)}" ry="${r1(11*e)}" fill="none" stroke="#ffd84a" stroke-width="5"/>`])}
+   if(C.phase==="course"&&C.gap<1.3){D.push([zz+.01,`<ellipse cx="${r1(X)}" cy="${r1(ecY(zz))}" rx="${r1(46*e)}" ry="${r1(11*e)}" fill="none" stroke="#14181c" stroke-opacity=".5" stroke-width="9"/><ellipse cx="${r1(X)}" cy="${r1(ecY(zz))}" rx="${r1(46*e)}" ry="${r1(11*e)}" fill="none" stroke="${C.gap<=0?"#ffd84a":"#fff"}" stroke-width="6" pathLength="100" stroke-dasharray="${C.gap<=0?r1(8+92*bor(C.tenu/TENIR)):100} 100"/>`])}
   }
   for(const o of D)if(o[0]===0)o[1]=`<ellipse cx="${r1(ecX(C.x,0))}" cy="${BY+3}" rx="34" ry="8" fill="${N}" opacity=".35"/>`+o[1];
  }else D.push([0,pl(200,BY,0,K,dos(WEMBY,0))]);
