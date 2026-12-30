@@ -9,12 +9,12 @@ export type Value =
   | { k: "n"; v: number }
   | { k: "txt"; v: string };
 /** Marge ou source affichée sous un chiffre : écart de mesure, ou clé de `jobs.m` */
-export type Margin = { pm: Value } | { key: "sheet" | "clock" | "si" | "span" | "score" | "pass" | "line" | "lossPts" | "inPlay"; vars?: Record<string, string | number> };
+export type Margin = { pm: Value } | { key: "sheet" | "clock" | "si" | "span" | "score" | "line" | "lossPts" | "inPlay"; vars?: Record<string, string | number> };
 export interface Fact { n: string; t?: string; v: Value; m: Margin; star?: true; pre?: "about" | "under"; at?: number; live?: (t: number) => number | null }
-export interface Mark { at: number; key?: "attack" | "jump" | "hand" | "block" | "catch" | "dunk" | "floor"; name?: string; anchor?: "start" | "end"; wide?: true }
-export interface Tracking { segs: [number, number][]; ball: Curve[]; feet: Curve[]; axis: [t: number, label: string, wide?: true][]; marks: Mark[]; top: number; before: Fact; blocks: number[]; gap?: Curve; rival?: string; note?: "noteDallas" }
+export interface Mark { at: number; key?: "attack" | "jump" | "hand" | "block" | "catch" | "shot" | "basket" | "floor"; name?: string; anchor?: "start" | "end"; wide?: true }
+export interface Tracking { segs: [number, number][]; ball: Curve[]; feet: Curve[]; axis: [t: number, label: string, wide?: true][]; marks: Mark[]; top: number; before: Fact; blocks: number[]; gap?: Curve; rival?: string; note?: "noteDallas" | "noteShot" }
 export interface Job { id: JobId; video: string; d0: number; customers: string[]; score: [string, number, string, number]; quarter: number; clock: string; date: string; start?: number; rest: Fact; facts: Fact[]; track?: Tracking }
-export type JobId = "videur" | "caissier" | "magasinier" | "depanneur" | "livreur";
+export type JobId = "videur" | "caissier" | "magasinier" | "depanneur" | "livreur" | "menuisier";
 
 const len = (v: number, d = 2): Value => ({ k: "len", v, d }), sec = (v: number, d = 0): Value => ({ k: "s", v, d }), txt = (v: string): Value => ({ k: "txt", v }), n = (v: number): Value => ({ k: "n", v });
 const pm = (v: Value): Margin => ({ pm: v }), sheet: Margin = { key: "sheet" }, CM15 = pm(len(0.15)), S05 = pm(sec(0.05, 2));
@@ -117,26 +117,46 @@ export const JOBS: Job[] = [
     },
   },
   {
-    id: "livreur", video: "pClPrwDLtM8", d0: 168, customers: ["GG Jackson"], score: ["Grizzlies", 68, "Spurs", 66], quarter: 3, clock: "0:54", date: "2024-03-22", start: 168,
-    rest: { n: "jRest", t: "jRest", v: sec(7), m: S05, pre: "about" },
+    id: "livreur", video: "wpm3EWLvsdQ", d0: 0, customers: ["Noah Clowney", "Terance Mann"], score: ["Spurs", 66, "Nets", 48], quarter: 2, clock: "0:37", date: "2025-10-26", start: 5,
+    rest: { n: "nAll", t: "nRest", v: sec(13.5, 1), m: S05, pre: "about" },
     facts: [
-      { at: 1.67, n: "gHeight", t: "jHeight", v: len(2.8), m: CM15, pre: "about" },
-      { at: 2.97, n: "jReb", t: "jReb", v: sec(1.3, 1), m: S05, pre: "about" },
-      { at: 7.5, n: "jRun", t: "jRun", v: len(23, 0), m: pm(len(1, 0)), pre: "about" },
-      { at: 8.7, n: "jRest", t: "jDunk", v: sec(7), m: S05, pre: "about", star: true },
-      { at: 9, n: "jTie", v: txt("68-68"), m: { key: "pass", vars: { who: "Devin Vassell" } } },
-      { at: 9.2, n: "result", v: txt("97-99"), m: { key: "lossPts", vars: { p: 31 } } },
+      { at: 7.14, n: "n1", t: "n1", v: len(3.6), m: CM15, pre: "about" },
+      { at: 8.86, n: "n2", t: "n2", v: len(3.2), m: CM15, pre: "about" },
+      { at: 9.02, n: "nGap", t: "nGap", v: sec(1.7, 1), m: S05, pre: "about" },
+      { at: 19.25, n: "nShot", t: "nShot", v: len(9, 0), m: pm(len(0.5)), pre: "about" },
+      { at: 20.6, n: "nAll", t: "nAll", v: sec(13.5, 1), m: S05, pre: "about", star: true },
+      { at: 20.82, n: "result", v: txt("118-107"), m: { key: "line", vars: { p: 31, r: 14 } } },
     ],
     track: {
-      segs: [[1.2, 3.3], [7.5, 9.3]], top: 3.6, blocks: [1.67],
-      before: { n: "jBefore", t: "jBefore", v: txt("66-68"), m: sheet },
-      ball: [[[1.2, 2.26], [1.4, 2.44], [1.54, 2.45], [1.6, 2.55], [1.64, 2.69], [1.67, 2.8], [1.7, 2.76], [1.74, 2.61], [1.8, 2.35], [1.87, 1.53], [1.94, 0.74], [2, 0.31], [2.05, 0.12], [2.14, 0.61], [2.2, 0.9], [2.27, 1.3], [2.34, 1.72], [2.4, 1.96], [2.47, 2.22], [2.54, 2.48], [2.6, 2.61], [2.67, 2.72], [2.74, 2.79], [2.8, 2.8], [2.87, 2.77], [2.97, 2.68], [3.07, 2.52], [3.14, 2.28], [3.2, 2.18], [3.3, 1.77]], [[7.5, 3], [7.6, 3.12], [7.7, 3.28], [7.8, 3.3], [7.87, 3.24], [7.94, 3.15], [8, 3], [8.07, 2.84], [8.1, 2.73], [8.14, 2.67], [8.2, 2.6], [8.27, 2.51], [8.34, 2.48], [8.4, 2.53], [8.47, 2.75], [8.5, 2.89], [8.54, 3.02], [8.57, 3.1], [8.6, 3.18], [8.67, 3.16], [8.7, 3.08], [8.8, 2.92], [8.94, 2.82], [9.07, 2.85], [9.14, 2.75], [9.2, 2.55], [9.27, 2.4], [9.3, 2.27]]],
-      feet: [[[1.2, 0], [1.74, 0], [1.84, 0.13], [1.94, 0.14], [2.02, 0], [2.8, 0], [2.85, 0.07], [2.9, 0.13], [2.97, 0.19], [3.02, 0.2], [3.1, 0.16], [3.17, 0.07], [3.22, 0], [3.3, 0]], [[7.5, 0], [8.12, 0], [8.2, 0.21], [8.27, 0.5], [8.34, 0.75], [8.4, 0.86], [8.47, 0.76], [8.54, 0.5], [8.6, 0.27], [8.67, 0.13], [8.74, 0], [9.3, 0]]],
-      axis: [[2, "2:50"], [3, "2:51"], [8, "2:56"], [9, "2:57"]],
-      marks: [{ at: 1.67, key: "block" }, { at: 2.97, key: "catch" }, { at: 8.12, key: "catch", anchor: "end" }, { at: 8.7, key: "dunk", anchor: "start" }],
+      segs: [[6.4, 9.2], [18.6, 20.9]], top: 5.4, blocks: [7.14, 8.86], note: "noteShot",
+      before: { n: "nBefore", t: "nBefore", v: txt("66-48"), m: sheet },
+      ball: [[[6.4, 1.35], [6.5, 1.77], [6.6, 2.1], [6.67, 2.3], [6.74, 2.57], [6.8, 2.82], [6.87, 3.08], [6.94, 3.24], [7, 3.38], [7.07, 3.45], [7.14, 3.58], [7.2, 3.6], [7.27, 3.58], [7.34, 3.48], [7.4, 3.36], [7.5, 3.05], [7.6, 2.66], [7.7, 2.3], [7.8, 2.05], [7.9, 1.8], [8, 1.5], [8.2, 1.3], [8.4, 1.65], [8.47, 2.07], [8.5, 2.25], [8.54, 2.5], [8.6, 2.7], [8.67, 2.86], [8.7, 2.96], [8.74, 3.07], [8.8, 3.15], [8.87, 3.22], [8.94, 3.34], [9, 3.5], [9.07, 3.58], [9.2, 3.62]], [[18.6, 0.95], [18.7, 0.95], [18.8, 1.4], [18.9, 1.9], [19, 2.2], [19.07, 2.35], [19.14, 2.55], [19.2, 2.78], [19.25, 2.9], [19.4, 3.73], [19.55, 4.4], [19.7, 4.86], [19.85, 5.1], [20, 5.13], [20.1, 5.02], [20.2, 4.82], [20.3, 4.5], [20.4, 4.1], [20.47, 3.77], [20.54, 3.4], [20.6, 3.05], [20.67, 2.75], [20.74, 2.5], [20.9, 1.7]]],
+      feet: [[[6.4, 0], [6.9, 0], [6.94, 0.1], [7, 0.24], [7.07, 0.35], [7.14, 0.4], [7.2, 0.4], [7.27, 0.35], [7.34, 0.27], [7.4, 0.16], [7.47, 0], [8.7, 0], [8.74, 0.09], [8.8, 0.22], [8.87, 0.32], [8.94, 0.37], [9, 0.37], [9.07, 0.32], [9.14, 0.22], [9.2, 0.1]], [[18.6, 0], [19.05, 0], [19.2, 0.08], [19.3, 0.08], [19.42, 0], [20.9, 0]]],
+      axis: [[7, "0:07"], [8, "0:08"], [9, "0:09"], [19, "0:19"], [20, "0:20"]],
+      marks: [{ at: 7.14, name: "Clowney" }, { at: 8.86, name: "Mann" }, { at: 19.25, key: "shot" }, { at: 20.6, key: "basket" }],
+    },
+  },
+  {
+    id: "menuisier", video: "GPbczl2HdXo", d0: 340, customers: ["Jimmy Butler"], score: ["Spurs", 108, "Warriors", 107], quarter: 4, clock: "0:32", date: "2025-11-14", start: 340,
+    rest: { n: "mBoard", t: "mRest", v: sec(0.1, 1), m: S05, pre: "under" },
+    facts: [
+      { at: 3.04, n: "gJump", t: "gJump", v: sec(0.2, 1), m: S05, pre: "about" },
+      { at: 3.15, n: "gHeight", t: "mHeight", v: len(3.1), m: CM15, pre: "about" },
+      { at: 3.27, n: "mBoard", t: "mBoard", v: sec(0.1, 1), m: S05, pre: "under", star: true },
+      { at: 3.45, n: "gLift", t: "gLift", v: len(0.25), m: CM15, pre: "about" },
+      { at: 3.7, n: "mFox", t: "mFox", v: sec(0.5, 1), m: S05, pre: "about" },
+      { at: 3.86, n: "result", v: txt("108-109"), m: { key: "lossPts", vars: { p: 26 } } },
+    ],
+    track: {
+      segs: [[2.6, 3.95]], top: 3.6, blocks: [3.24],
+      before: { n: "mBefore", t: "mBefore", v: sec(1.3, 1), m: S05, pre: "about" },
+      ball: [[[2.6, 1.05], [2.7, 1.43], [2.8, 2.25], [2.87, 2.5], [2.94, 2.56], [3, 2.65], [3.07, 2.78], [3.1, 2.85], [3.14, 3.02], [3.17, 3.09], [3.2, 3.12], [3.24, 3.12], [3.27, 3.08], [3.3, 2.95], [3.34, 2.84], [3.4, 2.66], [3.44, 2.53], [3.47, 2.41], [3.5, 2.26], [3.54, 2.08], [3.57, 1.95], [3.6, 1.77], [3.7, 1.15], [3.8, 1.05], [3.95, 1.1]]],
+      feet: [[[2.6, 0], [3.04, 0], [3.07, 0.05], [3.14, 0.21], [3.2, 0.26], [3.27, 0.26], [3.34, 0.2], [3.4, 0.08], [3.44, 0], [3.95, 0]]],
+      axis: [[3, "5:43"]],
+      marks: [{ at: 3.04, key: "jump", anchor: "end" }, { at: 3.24, key: "block", anchor: "start" }, { at: 3.7, key: "catch" }],
     },
   },
 ];
 /** Métiers dont le contre n'est pas encore choisi */
-export const SOON = ["astronaute", "menuisier"] as const;
+export const SOON = ["astronaute"] as const;
 export const jobImage = (id: string) => `/images/jobs/${id}.svg`;

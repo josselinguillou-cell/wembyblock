@@ -559,11 +559,13 @@
     "hand": "Main",
     "block": "Contre",
     "catch": "Prise",
-    "dunk": "Dunk",
+    "shot": "Tir",
+    "basket": "Panier",
     "floor": "Ballon au sol",
     "chart": "Hauteur du ballon et des pieds de Wembanyama pendant l’action",
     "note": "Mesures relevées image par image sur cette vidéo, puis calées sur les lignes du terrain. Positions à {d} près, instants à {t} près.",
     "noteDallas": "Les secondes entre les contres viennent de la feuille de match (3:51, 3:44 et 3:38).",
+    "noteShot": "Au sommet du tir à trois points, le ballon se perd dans le public : sa courbe est complétée par le calcul.",
     "u": {
       "s": "{n} s",
       "sec": "{n, plural, one {# seconde} other {# secondes}}"
@@ -574,7 +576,6 @@
       "si": "Selon Sports Illustrated",
       "span": "{a}, puis {b}",
       "score": "{who}, {score}",
-      "pass": "Passe de {who}",
       "line": "{p} points, {r} rebonds",
       "lossPts": "Défaite, malgré {p} points",
       "inPlay": "En 13 secondes de jeu"
@@ -605,7 +606,8 @@
       "name": "L’Astronaute"
     },
     "menuisier": {
-      "name": "Le Menuisier"
+      "name": "Le Menuisier",
+      "line": "« Solide, ma planche ! »"
     },
     "f": {
       "gBefore": {
@@ -671,17 +673,6 @@
         "n": "Du 1er au 3e contre",
         "t": "Trois contres sur une seule possession, et le ballon est enfin aux Spurs."
       },
-      "jRest": {
-        "n": "Du contre au dunk",
-        "t": "Il contre, prend le rebond, lance Vassell et conclut lui-même en alley-oop."
-      },
-      "jReb": {
-        "n": "Du contre au rebond",
-        "t": "Un rebond au sol, et Wembanyama reprend lui-même le ballon."
-      },
-      "jTie": {
-        "n": "Égalisation"
-      },
       "kRest": {
         "n": "Sans sauter",
         "t": "Wembanyama lève simplement le bras, un pied planté au sol."
@@ -728,19 +719,50 @@
         "n": "Pointe de vitesse",
         "t": "Sa vitesse au plus fort, juste avant de rattraper Black."
       },
-      "jBefore": {
-        "n": "Avant le contre",
-        "t": "Les Spurs ont deux points de retard, et GG Jackson attaque le cercle."
+      "nRest": {
+        "t": "Deux contres de suite sous un cercle, puis un tir à trois points de très loin face à l’autre."
       },
-      "jHeight": {
-        "t": "Main droite, presque sans sauter : un pied est encore au ras du parquet."
+      "n1": {
+        "n": "1er contre, Clowney",
+        "t": "Main droite, au-dessus du cercle. Brooklyn récupère le ballon."
       },
-      "jRun": {
-        "n": "D’un cercle à l’autre",
-        "t": "Il donne le ballon à Vassell et court vers l’autre panier."
+      "n2": {
+        "n": "2e contre, Mann",
+        "t": "Encore la main droite. Brooklyn garde la possession et manque un tir à trois points."
       },
-      "jDunk": {
-        "t": "Il attrape la passe de Vassell au vol et marque avant de retomber."
+      "nGap": {
+        "n": "Entre les deux contres",
+        "t": "À peine retombé, il ressaute."
+      },
+      "nShot": {
+        "n": "Distance du tir",
+        "t": "Bien derrière la ligne à trois points, avec un défenseur devant lui."
+      },
+      "nAll": {
+        "n": "Du 1er contre au panier",
+        "t": "Pris sous un cercle, déposé dans l’autre : 69-48 pour les Spurs."
+      },
+      "nBefore": {
+        "n": "Avant les contres",
+        "t": "Fin du 2e quart-temps, les Spurs sont devant et Brooklyn attaque le cercle."
+      },
+      "mRest": {
+        "t": "Une demi-minute à jouer, un point d’avance : Wembanyama plaque le tir de Butler contre la planche."
+      },
+      "mHeight": {
+        "t": "Main gauche, juste au-dessus du cercle."
+      },
+      "mBoard": {
+        "n": "Du contre à la planche",
+        "t": "Sous sa main, le ballon part droit contre la planche."
+      },
+      "mFox": {
+        "n": "Du contre à la prise de Fox",
+        "t": "De’Aaron Fox attrape le ballon avant qu’il touche le sol."
+      },
+      "mBefore": {
+        "n": "De Curry à Butler",
+        "t": "Wembanyama défend sur Curry, qui passe à Butler. Voici le temps entre la passe et le contre."
       }
     }
   }

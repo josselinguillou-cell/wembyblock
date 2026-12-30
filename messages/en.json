@@ -559,11 +559,13 @@
     "hand": "Hand",
     "block": "Block",
     "catch": "Catch",
-    "dunk": "Dunk",
+    "shot": "Shot",
+    "basket": "Basket",
     "floor": "Ball down",
     "chart": "Height of the ball and of Wembanyama’s feet during the play",
     "note": "Measured frame by frame on this video, then matched to the court lines. Positions within {d}, times within {t}.",
     "noteDallas": "The seconds between blocks come from the play-by-play (3:51, 3:44 and 3:38).",
+    "noteShot": "At the top of the three-point shot, the ball gets lost in the crowd: that part of its curve is calculated.",
     "u": {
       "s": "{n} s",
       "sec": "{n, plural, one {# second} other {# seconds}}"
@@ -574,7 +576,6 @@
       "si": "According to Sports Illustrated",
       "span": "{a}, then {b}",
       "score": "{who}, {score}",
-      "pass": "{who} assist",
       "line": "{p} points, {r} rebounds",
       "lossPts": "Loss, despite {p} points",
       "inPlay": "In 13 seconds of play"
@@ -605,7 +606,8 @@
       "name": "The Astronaut"
     },
     "menuisier": {
-      "name": "The Carpenter"
+      "name": "The Carpenter",
+      "line": "“Now that’s solid board!”"
     },
     "f": {
       "gBefore": {
@@ -671,17 +673,6 @@
         "n": "From 1st to 3rd block",
         "t": "Three blocks on one possession, and the Spurs finally get the ball."
       },
-      "jRest": {
-        "n": "From block to dunk",
-        "t": "He blocks it, grabs the rebound, finds Vassell and finishes the alley-oop himself."
-      },
-      "jReb": {
-        "n": "From block to rebound",
-        "t": "One bounce, and Wembanyama collects the ball himself."
-      },
-      "jTie": {
-        "n": "Tied up"
-      },
       "kRest": {
         "n": "Without jumping",
         "t": "Wembanyama simply raises his arm, one foot planted on the floor."
@@ -728,19 +719,50 @@
         "n": "Top speed",
         "t": "His fastest moment, just before he catches Black."
       },
-      "jBefore": {
-        "n": "Before the block",
-        "t": "The Spurs are down two, and GG Jackson attacks the rim."
+      "nRest": {
+        "t": "Two straight blocks under one rim, then a very deep three at the other."
       },
-      "jHeight": {
-        "t": "Right hand, barely a jump: one foot is still skimming the floor."
+      "n1": {
+        "n": "1st block, Clowney",
+        "t": "Right hand, above the rim. Brooklyn gets the ball back."
       },
-      "jRun": {
-        "n": "From rim to rim",
-        "t": "He gives the ball to Vassell and runs to the other basket."
+      "n2": {
+        "n": "2nd block, Mann",
+        "t": "Right hand again. Brooklyn keeps possession and misses a three."
       },
-      "jDunk": {
-        "t": "He catches Vassell’s pass in the air and scores before landing."
+      "nGap": {
+        "n": "Between the two blocks",
+        "t": "He has barely landed when he goes up again."
+      },
+      "nShot": {
+        "n": "Shot distance",
+        "t": "Well behind the three-point line, with a defender in front of him."
+      },
+      "nAll": {
+        "n": "From 1st block to basket",
+        "t": "Picked up under one rim, dropped off in the other: 69-48 Spurs."
+      },
+      "nBefore": {
+        "n": "Before the blocks",
+        "t": "Late in the 2nd quarter, the Spurs lead and Brooklyn attacks the rim."
+      },
+      "mRest": {
+        "t": "Half a minute left, up by one: Wembanyama pins Butler’s shot against the backboard."
+      },
+      "mHeight": {
+        "t": "Left hand, just above the rim."
+      },
+      "mBoard": {
+        "n": "From block to backboard",
+        "t": "Off his hand, the ball goes straight into the backboard."
+      },
+      "mFox": {
+        "n": "From block to Fox’s catch",
+        "t": "De’Aaron Fox grabs the ball before it touches the floor."
+      },
+      "mBefore": {
+        "n": "From Curry to Butler",
+        "t": "Wembanyama is guarding Curry, who passes to Butler. This is the time from pass to block."
       }
     }
   }

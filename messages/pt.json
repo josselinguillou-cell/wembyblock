@@ -559,11 +559,13 @@
     "hand": "Mão",
     "block": "Toco",
     "catch": "Posse",
-    "dunk": "Enterrada",
+    "shot": "Arremesso",
+    "basket": "Cesta",
     "floor": "Bola no chão",
     "chart": "Altura da bola e dos pés do Wembanyama durante o lance",
     "note": "Medidas feitas quadro a quadro neste vídeo e ajustadas às linhas da quadra. Posições com margem de {d}, tempos com margem de {t}.",
     "noteDallas": "Os segundos entre os tocos vêm da súmula do jogo (3:51, 3:44 e 3:38).",
+    "noteShot": "No ponto mais alto da bola de três, ela se perde no meio da torcida: essa parte da curva é calculada.",
     "u": {
       "s": "{n} s",
       "sec": "{n, plural, one {# segundo} other {# segundos}}"
@@ -574,7 +576,6 @@
       "si": "Segundo a Sports Illustrated",
       "span": "{a} e depois {b}",
       "score": "{who}, {score}",
-      "pass": "Assistência de {who}",
       "line": "{p} pontos, {r} rebotes",
       "lossPts": "Derrota, apesar dos {p} pontos",
       "inPlay": "Em 13 segundos de jogo"
@@ -605,7 +606,8 @@
       "name": "O Astronauta"
     },
     "menuisier": {
-      "name": "O Marceneiro"
+      "name": "O Marceneiro",
+      "line": "“Essa tábua é firme!”"
     },
     "f": {
       "gBefore": {
@@ -671,17 +673,6 @@
         "n": "Do 1º ao 3º toco",
         "t": "Três tocos em uma única posse, e a bola enfim é dos Spurs."
       },
-      "jRest": {
-        "n": "Do toco à enterrada",
-        "t": "Dá o toco, pega o rebote, aciona Vassell e ele mesmo completa a ponte aérea."
-      },
-      "jReb": {
-        "n": "Do toco ao rebote",
-        "t": "Um quique, e o próprio Wembanyama pega a bola."
-      },
-      "jTie": {
-        "n": "Empate"
-      },
       "kRest": {
         "n": "Sem pular",
         "t": "Wembanyama só levanta o braço, com um pé fincado no chão."
@@ -728,19 +719,50 @@
         "n": "Velocidade máxima",
         "t": "Seu momento mais rápido, pouco antes de alcançar Black."
       },
-      "jBefore": {
-        "n": "Antes do toco",
-        "t": "Os Spurs perdem por dois, e GG Jackson ataca o aro."
+      "nRest": {
+        "t": "Dois tocos seguidos debaixo de um aro e, depois, uma bola de três de muito longe no outro."
       },
-      "jHeight": {
-        "t": "Mão direita, quase sem pular: um pé ainda está rente ao chão."
+      "n1": {
+        "n": "1º toco, Clowney",
+        "t": "Mão direita, acima do aro. O Brooklyn recupera a bola."
       },
-      "jRun": {
-        "n": "De um aro ao outro",
-        "t": "Ele entrega a bola a Vassell e corre para a outra cesta."
+      "n2": {
+        "n": "2º toco, Mann",
+        "t": "Mão direita de novo. O Brooklyn mantém a posse e erra uma bola de três."
       },
-      "jDunk": {
-        "t": "Pega no ar o passe de Vassell e marca antes de cair."
+      "nGap": {
+        "n": "Entre os dois tocos",
+        "t": "Mal aterrissa e já salta de novo."
+      },
+      "nShot": {
+        "n": "Distância do arremesso",
+        "t": "Bem atrás da linha de três, com um defensor à frente."
+      },
+      "nAll": {
+        "n": "Do 1º toco à cesta",
+        "t": "Retirado debaixo de um aro, entregue no outro: 69-48 para os Spurs."
+      },
+      "nBefore": {
+        "n": "Antes dos tocos",
+        "t": "Fim do 2º quarto: os Spurs estão na frente e o Brooklyn ataca o aro."
+      },
+      "mRest": {
+        "t": "Meio minuto no relógio, um ponto à frente: Wembanyama prensa o arremesso de Butler na tabela."
+      },
+      "mHeight": {
+        "t": "Mão esquerda, logo acima do aro."
+      },
+      "mBoard": {
+        "n": "Do toco à tabela",
+        "t": "Da mão dele, a bola vai direto na tabela."
+      },
+      "mFox": {
+        "n": "Do toco à posse de Fox",
+        "t": "De’Aaron Fox pega a bola antes que ela toque o chão."
+      },
+      "mBefore": {
+        "n": "De Curry a Butler",
+        "t": "Wembanyama marca Curry, que passa para Butler. Este é o tempo entre o passe e o toco."
       }
     }
   }
