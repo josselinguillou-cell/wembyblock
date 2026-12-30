@@ -488,8 +488,11 @@
     "usa": "United States",
     "data": "Personal data",
     "data1": "The site asks for no information, creates no account and uses no analytics or advertising. If you choose a language, that choice is kept for one year in a cookie used for nothing else. Players you mark “Out” are saved in your browser only; clearing the site’s data removes them. The host may keep technical logs, including IP addresses, to run and protect the service.",
+    "data1Ranking": "The site uses no analytics or advertising. If you choose a language, that choice is kept for one year in a cookie used for nothing else. Players you mark “Out” are saved in your browser only; clearing the site’s data removes them. The host may keep technical logs, including IP addresses, to run and protect the service.",
     "data2": "Opening a YouTube video loads it from Google, which receives your IP address and may store information in your browser. A Bilibili video, offered for the Chinese stream, is loaded from Bilibili in the same way. Nothing is loaded until you open a video. To choose a video that plays where you are, the site uses the country derived from your IP address and your browser language; it stores neither.",
     "data3": "Player portraits are loaded from the NBA’s servers (cdn.nba.com), which receive your IP address.",
+    "ranking1": "Mini-game leaderboard, optional: if you sign in with Google, the site keeps a fingerprint of your Google ID, your nickname, your best score in each game and the date of your last game, in order to run the leaderboard you join. The nickname and scores are public. Your name, photo and email address are not kept. A cookie keeps you signed in for 180 days, and a fingerprint of your IP address is kept for one hour at most to prevent abuse. The leaderboard is for players aged 15 and over.",
+    "ranking2": "This data goes through Google (sign-in), Vercel (hosting) and Upstash (score database). You can change your nickname or delete your account and scores on the leaderboard page; an account with no game for two years is erased. You have the right to access, correct and erase your data, and you can complain to the French data protection authority (CNIL).",
     "brands": "Sports data and trademarks",
     "brands1": "Statistics come from third-party sources listed at the bottom of the home page and are provided without warranty. Probabilities are estimates, not betting advice. This site is independent: it is neither affiliated with nor endorsed by the NBA, the San Antonio Spurs, Victor Wembanyama or BALLDONTLIE. Names mentioned belong to their owners."
   },
@@ -796,6 +799,7 @@
       }
     },
     "play": "Play the mini-game",
-    "playLang": "Game in French"
+    "playLang": "Game in French",
+    "ranking": "See the leaderboard"
   }
 }

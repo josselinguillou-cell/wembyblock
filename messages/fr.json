@@ -488,8 +488,11 @@
     "usa": "États-Unis",
     "data": "Données personnelles",
     "data1": "Le site ne demande aucune information, ne crée pas de compte et n’utilise ni mesure d’audience, ni publicité. Si vous choisissez une langue, ce choix est gardé un an dans un cookie qui ne sert qu’à cela. Les joueurs que vous cochez « Forfait » sont enregistrés dans votre navigateur seulement ; effacer les données du site les supprime. L’hébergeur peut conserver des journaux techniques, dont l’adresse IP, pour faire fonctionner et protéger le service.",
+    "data1Ranking": "Le site n’utilise ni mesure d’audience, ni publicité. Si vous choisissez une langue, ce choix est gardé un an dans un cookie qui ne sert qu’à cela. Les joueurs que vous cochez « Forfait » sont enregistrés dans votre navigateur seulement ; effacer les données du site les supprime. L’hébergeur peut conserver des journaux techniques, dont l’adresse IP, pour faire fonctionner et protéger le service.",
     "data2": "Ouvrir une vidéo YouTube la charge depuis Google, qui reçoit votre adresse IP et peut enregistrer des informations dans votre navigateur. Une vidéo Bilibili, proposée pour le flux chinois, est chargée de la même façon depuis Bilibili. Rien n’est chargé tant que vous n’ouvrez pas de vidéo. Pour choisir une vidéo lisible chez vous, le site utilise le pays déduit de votre adresse IP et la langue de votre navigateur ; il n’enregistre ni l’un ni l’autre.",
     "data3": "Les portraits des joueurs sont chargés depuis les serveurs de la NBA (cdn.nba.com), qui reçoivent votre adresse IP.",
+    "ranking1": "Classement des mini-jeux, facultatif : si vous vous connectez avec Google, le site garde une empreinte de votre identifiant Google, votre pseudo, votre meilleure note dans chaque jeu et la date de votre dernière partie, afin de tenir le classement que vous rejoignez. Le pseudo et les notes sont publics. Votre nom, votre photo et votre adresse mail ne sont pas gardés. Un cookie vous garde connecté 180 jours, et une empreinte de votre adresse IP est gardée une heure au plus contre les abus. Le classement est réservé aux 15 ans et plus.",
+    "ranking2": "Ces données passent par Google (connexion), Vercel (hébergement) et Upstash (base des scores). Vous pouvez changer de pseudo ou supprimer votre compte et vos notes sur la page du classement ; un compte sans partie pendant deux ans est effacé. Vous avez un droit d’accès, de rectification et d’effacement, et vous pouvez saisir la CNIL.",
     "brands": "Données sportives et marques",
     "brands1": "Les statistiques viennent de sources tierces citées en bas de la page d’accueil et sont fournies sans garantie. Les probabilités sont des estimations, pas des conseils de pari. Ce site est indépendant : il n’est ni affilié, ni approuvé par la NBA, les San Antonio Spurs, Victor Wembanyama ou BALLDONTLIE. Les noms cités appartiennent à leurs titulaires."
   },
@@ -796,6 +799,7 @@
       }
     },
     "play": "Jouer à son mini-jeu",
-    "playLang": "Jeu en français"
+    "playLang": "Jeu en français",
+    "ranking": "Voir le classement"
   }
 }

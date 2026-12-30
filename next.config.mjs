@@ -20,6 +20,8 @@ const cspHeader = (images) => ({ key: "Content-Security-Policy", value: csp(imag
 
 /** @type {import('next').NextConfig} */
 const config = {
+  // Le classement est ouvert sur les aperçus, et en ligne seulement avec CLASSEMENT=1.
+  env: { NEXT_PUBLIC_RANKING: process.env.VERCEL_ENV === "preview" || process.env.CLASSEMENT === "1" ? "1" : "" },
   poweredByHeader: false,
   // Une seule adresse publique : www renvoie vers le domaine nu.
   async redirects() {

@@ -19,6 +19,9 @@ export const site = {
   /** Portraits : {id} est l'identifiant NBA (lib/nbaIds.json), {slug} le nom (chet-holmgren). NEXT_PUBLIC_PORTRAITS=0 : initiales. */
   portraits: process.env.NEXT_PUBLIC_PORTRAITS === "0" ? "" : process.env.NEXT_PUBLIC_PORTRAITS || "https://cdn.nba.com/headshots/nba/latest/260x190/{id}.png",
 
+  /** Classement des mini-jeux : bouton et mentions légales (même réglage que lib/classement.ts, voir next.config.mjs) */
+  ranking: process.env.NEXT_PUBLIC_RANKING === "1",
+
   /** Mentions légales */
   editor: {
     /** true si le site est tenu à titre personnel, non professionnel */

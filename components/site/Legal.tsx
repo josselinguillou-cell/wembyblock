@@ -26,9 +26,10 @@ export function Legal() {
       <dl className="kv">{line(tr("legal.name"), host.name)}{line(tr("legal.address"), `${host.address}, ${tr("legal.usa")}`)}{line(tr("legal.phone"), host.phone)}</dl>
 
       <h2>{tr("legal.data")}</h2>
-      <p>{tr("legal.data1")}</p>
+      <p>{tr(site.ranking ? "legal.data1Ranking" : "legal.data1")}</p>
       {site.videos.iframe && <p>{tr("legal.data2")}</p>}
       {site.portraits.startsWith("https://cdn.nba.com/") && <p>{tr("legal.data3")}</p>}
+      {site.ranking && <><p>{tr("legal.ranking1")}</p><p>{tr("legal.ranking2")} <a href="/jeux/classement.html">{tr("jobs.ranking")}</a></p></>}
 
       <h2>{tr("legal.brands")}</h2>
       <p>{tr("legal.brands1")}</p>

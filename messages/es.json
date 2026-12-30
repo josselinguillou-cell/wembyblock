@@ -488,8 +488,11 @@
     "usa": "Estados Unidos",
     "data": "Datos personales",
     "data1": "El sitio no pide ninguna información, no crea cuentas y no utiliza medición de audiencia ni publicidad. Si eliges un idioma, esa elección se guarda un año en una cookie que solo sirve para eso. Los jugadores que marcas como «Baja» se guardan únicamente en tu navegador; al borrar los datos del sitio se eliminan. El proveedor de alojamiento puede conservar registros técnicos, incluida la dirección IP, para hacer funcionar y proteger el servicio.",
+    "data1Ranking": "El sitio no utiliza medición de audiencia ni publicidad. Si eliges un idioma, esa elección se guarda un año en una cookie que solo sirve para eso. Los jugadores que marcas como «Baja» se guardan únicamente en tu navegador; al borrar los datos del sitio se eliminan. El proveedor de alojamiento puede conservar registros técnicos, incluida la dirección IP, para hacer funcionar y proteger el servicio.",
     "data2": "Al abrir un vídeo de YouTube, este se carga desde Google, que recibe tu dirección IP y puede guardar información en tu navegador. Un vídeo de Bilibili, ofrecido para la fuente en chino, se carga del mismo modo desde Bilibili. No se carga nada hasta que abres un vídeo. Para elegir un vídeo que se pueda ver donde estás, el sitio usa el país deducido de tu dirección IP y el idioma de tu navegador; no guarda ninguno de los dos.",
     "data3": "Los retratos de los jugadores se cargan desde los servidores de la NBA (cdn.nba.com), que reciben tu dirección IP.",
+    "ranking1": "Clasificación de los minijuegos, opcional: si inicias sesión con Google, el sitio guarda una huella de tu identificador de Google, tu apodo, tu mejor nota en cada juego y la fecha de tu última partida, para gestionar la clasificación a la que te unes. El apodo y las notas son públicos. Tu nombre, tu foto y tu correo electrónico no se guardan. Una cookie mantiene la sesión abierta 180 días, y una huella de tu dirección IP se guarda una hora como máximo para evitar abusos. La clasificación está reservada a mayores de 15 años.",
+    "ranking2": "Estos datos pasan por Google (inicio de sesión), Vercel (alojamiento) y Upstash (base de puntuaciones). Puedes cambiar de apodo o eliminar tu cuenta y tus notas en la página de la clasificación; una cuenta sin partidas durante dos años se borra. Tienes derecho de acceso, rectificación y supresión, y puedes reclamar ante la autoridad francesa de protección de datos (CNIL).",
     "brands": "Datos deportivos y marcas",
     "brands1": "Las estadísticas proceden de fuentes de terceros citadas al pie de la página de inicio y se ofrecen sin garantía. Las probabilidades son estimaciones, no consejos de apuestas. Este sitio es independiente: no está afiliado a la NBA, los San Antonio Spurs, Victor Wembanyama ni BALLDONTLIE, ni cuenta con su aprobación. Los nombres citados pertenecen a sus titulares."
   },
@@ -796,6 +799,7 @@
       }
     },
     "play": "Jugar al minijuego",
-    "playLang": "Juego en francés"
+    "playLang": "Juego en francés",
+    "ranking": "Ver la clasificación"
   }
 }
