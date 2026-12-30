@@ -187,3 +187,13 @@ Le site affiche les portraits officiels, chargés depuis `cdn.nba.com`. `lib/nba
 - `app/[lang]/` : pages de chaque langue. `lib/i18n.ts`, `components/site/i18n.tsx`, `LangSwitch.tsx` : traduction, formats et sélecteur.
 - `app/globals.css` : couleurs, polices et styles de base (Tailwind CSS 4).
 - `.github/workflows/` : vérifications et mise à jour quotidienne.
+
+## Classement des mini-jeux
+
+Actif seulement si ces quatre variables existent dans Vercel (sinon, les jeux marchent sans classement) :
+
+1. **Base des scores** : installer [Upstash for Redis](https://vercel.com/marketplace/upstash/upstash-kv), région Francfort, et la relier au projet. Vercel ajoute `KV_REST_API_URL` et `KV_REST_API_TOKEN`.
+2. **Connexion Google** : dans [Google Auth Platform](https://console.cloud.google.com/auth/clients), créer un client « Application Web » avec les adresses de retour `https://wembyblock.com/api/classement/google/retour` et `https://wembyblock-git-essai-jeu-josse-wemby.vercel.app/api/classement/google/retour`, puis ajouter `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` dans Vercel.
+3. Redéployer.
+
+Notes de référence, contrôles et comptes : `lib/classement.ts`. Les aperçus utilisent la même base que la version en ligne, avec des scores séparés. Page privée : `/admin-classement` (même mot de passe que `/admin-videos`). Avant l'ouverture : compléter le responsable et le contact dans `public/essai/classement.html`, et mettre à jour les mentions légales (`messages/*.json`, `legal.data1`).

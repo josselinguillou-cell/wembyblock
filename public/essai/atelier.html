@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Le Menuisier, mini-jeu</title>
+<meta name="claude:search" content="Mini-jeu de rebond en français, jouable au téléphone. Un menuisier très grand tient une planche à bout de bras et renvoie un ballon pour enfoncer les clous d'une étagère, d'une chaise et d'un panneau de basket. Dessin à plat, atelier en bois clair, fiche de paie humoristique à la fin.">
+<style>
+@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Oswald;src:url(oswald-latin-wght-normal.woff2);font-weight:200 700;font-display:swap}
+:root{color-scheme:light;--n:#14181c;--rose:#e7c08a;--or:#ffd84a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--rose);color:var(--n);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+text{font-family:Oswald,sans-serif;font-weight:700;text-anchor:middle}
+#haut{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px;color:#fff;pointer-events:none}
+#haut b{font:700 30px/1 Oswald,sans-serif;min-width:1.2em}
+#pts{flex:1;display:flex;gap:2px;justify-content:center}
+#pts i{flex:0 1 12px;height:12px;border-radius:6px;background:#14181c40}
+#pts .ok{background:#fff}#pts .top{background:var(--or)}#pts .non{background:var(--n)}#pts .vip{background:#14181c80;box-shadow:inset 0 0 0 2px #fff}
+button,.lien{font:600 17px/1.2 Inter,sans-serif;color:var(--n);border:2.5px solid var(--n);border-radius:12px;min-height:50px;padding:10px 18px;background:#fff;cursor:pointer;text-decoration:none;display:grid;place-items:center;text-align:center;touch-action:manipulation}
+button.p{background:var(--or)}
+button:focus-visible,.lien:focus-visible{outline:3px solid var(--n);outline-offset:3px}
+#son{pointer-events:auto;min-height:44px;padding:4px 12px;font-size:14px}
+.ecran{position:fixed;inset:0;overflow:auto;display:grid;padding:16px;background:#14181c66}
+.ecran[hidden]{display:none}
+.carte{margin:auto;width:min(100%,400px);background:#fff;border:3px solid var(--n);border-radius:16px;padding:20px;display:grid;gap:14px}
+h1{font:700 44px/1 Oswald,sans-serif;text-transform:uppercase}
+.regles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.regles div{border-radius:10px;padding:10px;font-weight:600;font-size:15px;line-height:1.3}
+.regles svg{display:block;height:84px;margin:0 auto 8px}
+.c{background:#ffe1e7}.l{background:#e3e8eb}
+.fiche{position:relative;padding:18px 20px}
+.fiche header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--n);padding-bottom:6px}
+.fiche h2{font:700 26px/1.1 Oswald,sans-serif}.fiche header span{font-size:13px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+dd{text-align:right;font-weight:600;margin:0}
+.net{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid var(--n);padding-top:8px;font-weight:600}
+.net b{font:700 38px/1 Oswald,sans-serif}
+.avis{font:600 21px/1.2 Oswald,sans-serif;color:#b3173b}
+.petit{font-size:14px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<style>#haut b{color:var(--n)}#pts i{background:#14181c40}#pts .ok{background:var(--or);box-shadow:inset 0 0 0 2px var(--n)}#pts .moyen{background:#fff;box-shadow:inset 0 0 0 2px var(--n)}#pts .non{background:var(--n)}#pts i{height:12px;flex-basis:12px}</style>
+</head>
+<body>
+<svg id="jeu" role="img" aria-label="Wemby en menuisier renvoie le ballon avec une planche">
+<g id="cam">
+ <rect x="-3000" y="-3000" width="6400" height="6560" fill="#e7c08a"/>
+ <g id="scene"></g>
+ <g><rect x="14" y="-12" width="212" height="50" rx="10" fill="#14181c"/><rect x="19" y="-7" width="202" height="40" rx="7" fill="#3f6ea3"/><text x="120" y="22" font-size="24" fill="#fff">WEMBY &amp; FILS</text></g>
+ <g id="fx"></g>
+</g>
+</svg>
+<div id="haut"><b id="nb" aria-label="Clous plantés">0</b><div id="pts" aria-hidden="true"></div><button id="son" aria-pressed="true">Son activé</button></div>
+<div class="ecran" id="debut"><div class="carte">
+ <h1>Le Menuisier</h1>
+ <p>Plus de marteau&nbsp;? Prenez un ballon. Faites glisser la planche pour le renvoyer sur les clous, et livrez trois ouvrages avant la fermeture.</p>
+ <div class="regles"><div class="l"><svg viewBox="-50 -72 100 84" id="r1" aria-hidden="true"></svg>Clous foncés&nbsp;: il faut taper deux ou trois fois.</div><div class="c"><svg viewBox="-50 -72 100 84" id="r2" aria-hidden="true"></svg>Tir d’un client&nbsp;: contrez-le, il plantera aussi.</div></div>
+ <button class="p" id="go">Ouvrir l’atelier</button>
+</div></div>
+<div class="ecran" id="fin" hidden><div class="carte fiche">
+ <header><h2>Fiche de paie</h2><span>Atelier Wemby &amp; Fils</span></header>
+ <dl id="lignes"></dl>
+ <div class="net"><span id="lib">Net à payer</span><b id="net"></b></div>
+ <p class="avis" id="avis"></p><p class="petit" id="precis"></p>
+ <div class="act"><button class="p" id="re">Rejouer</button><button id="copie">Copier ma fiche</button></div>
+</div></div>
+<script>
+{
+"use strict";
+const $=(i)=>document.getElementById(i),N="#14181c",{sin,cos,PI,min,max,abs,hypot,floor,round,random,sign,sqrt}=Math;
+const mel=(a,b,k)=>a+(b-a)*k,bor=(x)=>min(1,max(0,x)),dou=(k)=>k*k*(3-2*k),r1=(x)=>x.toFixed(1);
+const hasard=(a)=>a[floor(random()*a.length)],entre=(a,b)=>a+random()*(b-a);
+const calme=matchMedia("(prefers-reduced-motion:reduce)").matches,DOIGT=matchMedia("(pointer:coarse)").matches;
+
+/* ---- Réglages : tout ce qui change la difficulté est ici ---- */
+const TEMPS=.5,                        // pulsation de la musique, en secondes
+ DUREE=60,                             // secondes avant la fermeture de l'atelier
+ VIT=[350,430,500],VITMAX=DOIGT?590:620,         // vitesse du ballon pour chaque ouvrage, et maximum
+ GAIN=1.012,                           // le ballon accélère à chaque clou frappé
+ PLANCHE=[DOIGT?108:102,DOIGT?94:88,DOIGT?84:78], // largeur de la planche
+ ANGLE=62,                             // inclinaison maximale du renvoi au bord de la planche, en degrés
+ GUIDE=.5,                             // aide discrète : part de l'écart corrigée quand un clou est presque dans l'axe
+ TIRS=[10,20,30,40,50],                // moments où un client tire : contré, son ballon travaille pour vous
+ COUPS=[[1,1,1,1,1,1,2,2,2],[1,1,1,1,1,2,2,2,2,3,3],[1,1,1,1,1,2,2,2,2,2,3,3,3,3]], // coups nécessaires par clou
+ GLISSE=1.35;                          // déplacement de la planche par rapport au doigt
+const PAIE={clou:4,ouvrage:14,contre:6,sec:1,chute:-3,taille:2.24};
+const DIT={chute:["Dans la sciure.","Aïe, mon pied.","On balaiera.","Mauvais rebond."],clou:["Toc.","Bien planté.","Ça, c’est du chêne."],contre:["Contreplaqué !","Merci pour le ballon.","Refusé, poncé, verni."],fin:["Solide, ma planche !"],scie:["Attention aux doigts."]};
+
+/* ---- Repères ---- */
+const SOL=650,S=.5,PY=404,RB=15,X1=6,X2=394,HAUT=48,RC=13; // PY : dessus de la planche ; RB : ballon ; RC : tête de clou
+/* ouvrages : pièces de bois [x, y, largeur, hauteur], clous [x, y] */
+const OUV=[{n:"L’ÉTAGÈRE",b:[[84,84,18,196],[298,84,18,196],[70,96,260,20],[70,170,260,20],[70,244,260,20]],c:[[93,106],[200,106],[307,106],[93,180],[200,180],[307,180],[93,254],[200,254],[307,254]],s:0},
+ {n:"LA CHAISE",b:[[112,74,18,216],[270,74,18,216],[104,82,192,20],[104,126,192,20],[92,186,216,24],[121,246,158,16]],c:[[121,92],[200,92],[279,92],[121,136],[279,136],[104,198],[200,198],[296,198],[121,254],[200,254],[279,254]],s:1},
+ {n:"LE PANNEAU",b:[[58,72,71,204],[129,72,71,204],[200,72,71,204],[271,72,71,204]],c:[[74,88],[158,88],[242,88],[326,88],[74,174],[326,174],[74,260],[326,260],[152,150],[248,150],[152,226],[248,226],[116,260],[284,260]],s:2,cadre:1}];
+const HXM=14.5;
+/* ---- Dessin ---- */
+const li=(p,w,c)=>{const d=p.map((q)=>r1(q[0])+","+r1(q[1])).join(" ");return[[N,w+5],[c,w]].map(([s,l])=>`<polyline points="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${s}" stroke-width="${l}"/>`).join("")};
+const pl=(x,y,a,e,s,o=1)=>`<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(a)}) scale(${e.toFixed(3)})"${o<1?` opacity="${o.toFixed(2)}"`:""}>${s}</g>`,T=`stroke="${N}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const BALLON=`<circle r="18" fill="#f08a24" ${T}/><path d="M-18 0H18M0 -18V18M-13 -13Q-4 0 -13 13M13 -13Q4 0 13 13" fill="none" stroke="${N}" stroke-width="2"/>`;
+const W={"rire": "<g transform=\"translate(100 72) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10 18Q0 21 10 18Q7 29 0 29Q-7 29 -10 18Z\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(124 56) rotate(24)\"><rect x=\"-3\" y=\"-20\" width=\"6\" height=\"34\" rx=\"1\" fill=\"#ffd84a\" stroke=\"#14181c\" stroke-width=\"2\"/><path d=\"M-3 14h6l-3 7Z\" fill=\"#f2dcb9\" stroke=\"#14181c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g>", "coin": "<g transform=\"translate(100 72) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8 22Q2 25 9 18\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g transform=\"translate(124 56) rotate(24)\"><rect x=\"-3\" y=\"-20\" width=\"6\" height=\"34\" rx=\"1\" fill=\"#ffd84a\" stroke=\"#14181c\" stroke-width=\"2\"/><path d=\"M-3 14h6l-3 7Z\" fill=\"#f2dcb9\" stroke=\"#14181c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g>", "droit": "<g transform=\"translate(100 72) rotate(0)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8 22H8\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g transform=\"translate(124 56) rotate(24)\"><rect x=\"-3\" y=\"-20\" width=\"6\" height=\"34\" rx=\"1\" fill=\"#ffd84a\" stroke=\"#14181c\" stroke-width=\"2\"/><path d=\"M-3 14h6l-3 7Z\" fill=\"#f2dcb9\" stroke=\"#14181c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g>", "corps": "<path d=\"M56 156Q58 136 86 130L100 136L114 130Q142 136 144 156L148 262H52Z\" fill=\"#d8402f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><clipPath id=\"cl\"><path d=\"M56 156Q58 136 86 130L100 136L114 130Q142 136 144 156L148 262H52Z\"/></clipPath><g clip-path=\"url(#cl)\"><path d=\"M66 134V262\" fill=\"none\" stroke=\"#8f2318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M80 134V262\" fill=\"none\" stroke=\"#8f2318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M120 134V262\" fill=\"none\" stroke=\"#8f2318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M134 134V262\" fill=\"none\" stroke=\"#8f2318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M54 150H146\" fill=\"none\" stroke=\"#8f2318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M54 166H146\" fill=\"none\" stroke=\"#8f2318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M54 182H146\" fill=\"none\" stroke=\"#8f2318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M54 198H146\" fill=\"none\" stroke=\"#8f2318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M56 156Q58 136 86 130L100 136L114 130Q142 136 144 156L148 262H52Z\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M76 178H124V262H70Z\" fill=\"#3f6ea3\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"80,180 74,138\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#14181c\" stroke-width=\"13\"/><polyline points=\"80,180 74,138\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#3f6ea3\" stroke-width=\"8\"/><polyline points=\"120,180 126,138\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#14181c\" stroke-width=\"13\"/><polyline points=\"120,180 126,138\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#3f6ea3\" stroke-width=\"8\"/><circle cx=\"80\" cy=\"184\" r=\"3.5\" fill=\"#ffd84a\"/><circle cx=\"120\" cy=\"184\" r=\"3.5\" fill=\"#ffd84a\"/><g transform=\"translate(100 204) rotate(0)\"><rect x=\"-17\" y=\"-7\" width=\"34\" height=\"14\" rx=\"2\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"2\"/><text y=\"4\" style=\"text-anchor:middle;font:700 10px Oswald,sans-serif;fill:#14181c\">WEMBY</text></g>", "main": "<g transform=\"translate(0 0) rotate(0) scale(1 1)\"><path d=\"M-7 -4L-12 -24\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"12.5\" ry=\"12.5\" fill=\"#14181c\"/><path d=\"M-7 -4L-12 -24\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"10.3\" ry=\"10.3\" fill=\"#8b5a3e\"/></g>", "poing": "<g transform=\"translate(0 0) rotate(0)\"><path d=\"M-11 -8Q-12 -12 -6 -12H7Q12 -12 12 -6V6Q12 12 5 12H-5Q-11 12 -11 6Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-11 -4H1M-11 2H1M-10 7H1\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"};
+function plie(a,b,l,s){const dx=b[0]-a[0],dy=b[1]-a[1],d=hypot(dx,dy)||1,h=sqrt(max(0,l*l-d*d/4));return[(a[0]+b[0])/2-dy/d*h*s,(a[1]+b[1])/2+dx/d*h*s]}
+/* Wemby de face, pieds en (x, SOL - air) ; c : accroupi 0 à 1 ; b : bras levé 0 à 1 ; tir : ballon en main */
+function wemby(x,air,c,b,{mine="coin",ph=0,tir=0}={}){
+ const e=c*62,y=SOL-air-432*S,ep=[140,157+e],m=[mel(168,129,b),mel(262+e*.6,-32+e,b)],k=plie(ep,m,max(88,hypot(m[0]-ep[0],m[1]-ep[1])/2*1.01),b>.5?1:-1),ep2=[60,158+e];
+ let s="";for(const q of[-1,1]){const p=air>4?[100+q*24,418-min(26,air*.2)*(q>0?1:.2)]:[100+q*28+sin(ph+(q>0?PI:0))*24*(ph?1:0),432-max(0,cos(ph+(q>0?PI:0)))*16*(ph?1:0)],h=[100+q*20,250+e];
+  s+=li([h,plie(h,p,90,-q),p],27,"#3f6ea3")+`<path d="M${r1(p[0]-17)} ${r1(p[1]+6)}q-3 -18 17 -18q18 0 20 18z" fill="#fff" ${T}/>`}
+ const m2=tir?[92,m[1]+16]:[mel(26,34,b),mel(250,236,b)+e*.7],k2=plie(ep2,m2,max(62,hypot(m2[0]-ep2[0],m2[1]-ep2[1])/2*1.01),tir?-1:1);
+ if(tir)s+=li([ep2,k2,m2],22,"#d8402f")+pl(m2[0],m2[1],0,1,W.poing);
+ s+=`<g transform="translate(0 ${r1(e)})">${W.corps}${W[mine]}</g>`;
+ if(!tir)s+=li([ep2,k2,m2],22,"#d8402f")+pl(m2[0],m2[1],0,1,W.poing);
+ s+=li([ep,k,m],22,"#d8402f")+li([[mel(k[0],m[0],.72),mel(k[1],m[1],.72)],m],14,"#8b5a3e")+(b>.4?pl(m[0],m[1],0,1.55,W.main):pl(m[0],m[1],0,1,W.poing));
+ return`<ellipse cx="${r1(x)}" cy="${SOL+3}" rx="${r1(38-air*.08)}" ry="6" fill="${N}" opacity=".35"/>`+pl(x-100*S,y,0,S,s)}
+/* ---- Son : tout est fabriqué ici, aucun fichier ---- */
+let ac=null,son=true;try{son=localStorage.menuisierSon!=="0"}catch{}
+const note=(f0,f1,d,v,ty="sine",q=0)=>{if(!ac||!son)return;const t=ac.currentTime+q,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+let bruitB;const bruit=(f,d,v,ty="bandpass")=>{if(!ac||!son)return;if(!bruitB){bruitB=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const x=bruitB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=random()*2-1}const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruitB;q.type=ty;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)};
+const majSon=()=>{$("son").textContent=son?"Son activé":"Son coupé";$("son").setAttribute("aria-pressed",son)};majSon();
+$("son").onclick=()=>{son=!son;majSon();try{localStorage.menuisierSon=son?"1":"0"}catch{}};
+
+
+
+/* ---- Partie ---- */
+let L=[],C=[],SC=[],t=0,etat="attente",phase="",z0=0,niv=0,x=200,vx=0,but=200,secousse=0,pulse=-1,bulle=null,affiche=null,fx=[],res,der=performance.now(),vue=[0,-60,400,660],temps=DUREE,tirs=[],ann=null,touches={},g=null,ecl=[],pl0=100,fini=null,dernier=0;
+const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}},fxt=(m,c,star,x,y)=>fx.push({t,m,c,star,x,y});
+const melange=(a)=>{for(let i=a.length-1;i>0;i--){const j=floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const reste=()=>C.filter((c)=>c.h>0).length,total=OUV.reduce((s,o)=>s+o.c.length,0),larg=()=>PLANCHE[niv];
+function monte(n){niv=n;const o=OUV[n],h=melange([...COUPS[n]]);C=o.c.map(([a,b],i)=>({x:a,y:b,h:h[i],m:h[i],f:-9}));SC=[...Array(o.s)].map((_,i)=>({y:o.s>1&&i?308:o.s>1?120:316,a:[60,340],p:random()*6,v:i?1.1:.9,x:200,f:-9}));if(o.s>1)SC[0].y=203;
+ L=L.filter((b)=>b.y<PY);if(L.length>1)L.length=1;phase="pose";z0=t;$("nb").textContent=res.clous}
+function commence(){dispatchEvent(new Event("jeu:debut"));res={clous:0,ouvrages:0,contres:0,tirs:0,chutes:0,fini:false};t=0;temps=DUREE;pulse=-1;bulle=affiche=null;fx=[];ecl=[];x=but=200;vx=0;L=[];tirs=TIRS.map((q)=>q+entre(-1.5,1.5));ann=null;fini=null;touches={};etat="jeu";
+ $("pts").innerHTML="<i></i>".repeat(OUV.length);$("debut").hidden=$("fin").hidden=true;der=performance.now();monte(0)}
+const enMain=()=>L.find((b)=>b.main);
+function sert(){if(!enMain()&&!L.some((b)=>!b.client))L.push({x,y:PY-RB,vx:0,vy:0,main:true,z:t,a:0})}
+function part(){const b=enMain();if(!b||t-b.z<.15)return;b.main=false;const v=VIT[niv],a=(random()<.5?-1:1)*entre(.12,.4);b.v=v;b.vx=v*sin(a);b.vy=-v*cos(a);note(300,620,.14,.14,"triangle");bruit(900,.1,.14)}
+function eclats(X,Y,n,c){for(let i=0;i<n;i++)ecl.push({x:X,y:Y,vx:entre(-120,120),vy:entre(-190,20),t,c})}
+/* renvoi sur la planche : l'endroit touché donne la direction */
+function renvoie(b){const w=larg()/2,k=max(-1,min(1,(b.x-x)/(w+RB*.5)));let a=k*ANGLE*PI/180+vx*.00012;b.v=min(VITMAX,max(b.v||0,VIT[niv]));
+ let m=null,e0=.24;for(const c of C)if(c.h>0){const q=Math.atan2(c.x-b.x,b.y-c.y),e=abs(q-a);if(e<e0){e0=e;m=q}}if(m!=null)a+=(m-a)*GUIDE;
+ b.vx=b.v*sin(a);b.vy=-b.v*cos(a);b.y=PY-RB;pl0=t;note(210,150,.07,.2,"square");bruit(1100,.05,.2);
+ if(b.client){b.client=false;res.contres++;fxt("CONTRÉ","#ffd84a",1,b.x,b.y);dire("contre");secousse=calme?0:9;note(180,40,.25,.6);try{navigator.vibrate?.(30)}catch{}}}
+function frappe(c,b){const dx=b.x-c.x,dy=b.y-c.y,d=hypot(dx,dy)||1,nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;b.x=c.x+nx*(RC+RB+.1);b.y=c.y+ny*(RC+RB+.1);if(vn<0){b.vx-=2*vn*nx;b.vy-=2*vn*ny}
+ if(b.client)return;c.h--;c.f=t;dernier=t;b.v=min(VITMAX,b.v*GAIN);eclats(c.x,c.y,c.h?4:8,c.h?"#c3ced5":"#e6bc86");note(c.h?900:620,c.h?700:300,.09,.2,"square");bruit(c.h?3200:1500,.06,.25);
+ if(!c.h){res.clous++;$("nb").textContent=res.clous;if(random()<.16)dire("clou",.8);if(!reste())ouvrage()}}
+function ouvrage(){res.ouvrages++;$("pts").children[niv].className="ok";phase="ouvrage";z0=t;note(523,523,.12,.12,"triangle");note(784,784,.25,.12,"triangle",.13);
+ if(niv+1>=OUV.length){res.fini=true;res.sec=temps;fini={x:L[0]?.x??200,y:L[0]?.y??200};L=[];dire("fin",2.6)}else fxt(OUV[niv].n+" : POSÉ"+(niv===1||niv===0?"E":""),"#ffd84a",1,200,180)}
+function bouge(b,dt){
+ b.a+=b.vx*dt*1.6;b.x+=b.vx*dt;b.y+=b.vy*dt;
+ if(b.x<X1+RB){b.x=X1+RB;b.vx=abs(b.vx);bruit(700,.04,.1)}if(b.x>X2-RB){b.x=X2-RB;b.vx=-abs(b.vx);bruit(700,.04,.1)}if(b.y<HAUT+RB&&b.vy<0){b.y=HAUT+RB;b.vy=abs(b.vy);bruit(700,.04,.1)}
+ for(const c of C)if(c.h>0&&hypot(b.x-c.x,b.y-c.y)<RC+RB){frappe(c,b);if(phase!=="jeu")return}
+ for(const s of SC)if(hypot(b.x-s.x,b.y-s.y)<20+RB&&t-s.f>.12){const a=Math.atan2(b.y-s.y,b.x-s.x)+entre(-.35,.35);s.f=t;b.v=min(VITMAX,(b.v||VIT[niv])*1.05);b.vx=cos(a)*b.v;b.vy=sin(a)*b.v;eclats(b.x,b.y,5,"#ffd84a");note(1500,900,.12,.1,"sawtooth")}
+ // pas de trajectoire presque horizontale
+ if(abs(b.vy)<(b.v||300)*.24){b.vy=(b.vy<0?-1:1)*(b.v||300)*.24;const r=(b.v||300)/hypot(b.vx,b.vy);b.vx*=r;b.vy*=r}
+ if(b.vy>0&&b.y>PY-RB&&b.y<PY+16&&abs(b.x-x)<larg()/2+RB*.75)renvoie(b)}
+function avance(dt){
+ t+=dt;const p0=floor(t/TEMPS*(1+niv*.12));if(p0!==pulse){pulse=p0;note(98,46,.13,p0%2?.16:.26);if(p0%2)bruit(5200,.03,.05,"highpass");if(p0%4===3){note(1050,900,.03,.05,"square")}}
+ if(touches.ArrowLeft)but-=dt*560;if(touches.ArrowRight)but+=dt*560;const m=larg()/2;but=max(X1+m-14,min(X2-m+14,but));const xa=x;x+=(but-x)*min(1,dt*32);vx=mel(vx,(x-xa)/max(dt,.001),.3);
+ for(const s of SC){s.x=200+sin(t*s.v+s.p)*128}
+ affiche=null;const f=t-z0;
+ if(phase==="ouvrage"){for(const b of L){b.y+=(PY-RB-b.y)*min(1,dt*6);b.x+=(x-b.x)*min(1,dt*6)}if(niv+1>=OUV.length){if(f>2.5)termine()}else if(f>1.15){L=[];monte(niv+1)}return}
+ if(phase==="pose"){if(f>.5){phase="jeu";z0=t;dernier=t}sert();const b=enMain();if(b){b.x=x;b.y=PY-RB;b.z=t}return}
+ const b0=enMain();
+ if(b0&&niv===0&&!res.clous&&!res.chutes)affiche="Glissez pour bouger, touchez pour lancer";else{temps=max(0,temps-dt);if(!res.clous||t<9)affiche="Bord de la planche : le ballon part de côté"}
+ if(temps<=0){termine();return}if(temps<10&&Math.ceil(temps)!==Math.ceil(temps+dt))note(1200,1200,.06,.1,"square");
+ // tirs des clients
+ if(tirs.length&&DUREE-temps>tirs[0]&&L.length<3){tirs.shift();ann={x:entre(70,330),t,to:entre(60,340)};note(900,900,.09,.1,"square");note(700,700,.12,.1,"square",.12)}
+ if(ann&&t-ann.t>.9){const v=mel(230,330,niv/2),dx=ann.to-ann.x,d=hypot(dx,PY);L.push({x:ann.x,y:HAUT+RB+2,vx:dx/d*v,vy:PY/d*v,v,a:0,client:true});res.tirs++;ann=null}
+ if(b0){b0.x+=(x-b0.x)*min(1,dt*30);b0.y=PY-RB;if(t-b0.z>3.5&&(res.clous||res.chutes))part()}
+ for(let i=0;i<4;i++){for(const b of [...L])if(!b.main){bouge(b,dt/4);if(phase!=="jeu")return}}
+ // ballon qui tourne en rond : on le ramène doucement vers un clou
+ if(t-dernier>7&&!b0){dernier=t-4;const b=L.find((b)=>!b.client),c=C.find((c)=>c.h>0);if(b&&c){const a=Math.atan2(c.y-b.y,c.x-b.x)+entre(-.1,.1);if(b.y<PY-40){b.vx=cos(a)*b.v;b.vy=sin(a)*b.v}}}
+ for(const b of [...L])if(b.y>PY+170){L.splice(L.indexOf(b),1);if(b.client){fxt("PANIER","#fff");continue}res.chutes++;fxt("TOMBÉ","#fff");dire("chute");note(240,90,.3,.14,"sawtooth");bruit(500,.2,.2);eclats(b.x,560,10,"#e6bc86")}
+ sert()}
+const eur=(x)=>(x<0?"−\u00a0":"")+abs(x).toFixed(2).replace(".",",")+"\u00a0€";
+let texte="";
+function termine(){
+ etat="fin";const L=[["Clous plantés : "+res.clous+" sur "+total,res.clous*PAIE.clou],["Ouvrages livrés : "+res.ouvrages+" sur "+OUV.length,res.ouvrages*PAIE.ouvrage],["Contres : "+res.contres+" sur "+res.tirs,res.contres*PAIE.contre]];
+ if(res.fini)L.push(["Secondes d’avance : "+floor(res.sec),floor(res.sec)*PAIE.sec]);L.push(["Prime de hauteur (2,24 m)",PAIE.taille]);if(res.chutes)L.push(["Ballons dans la sciure : "+res.chutes,res.chutes*PAIE.chute]);
+ const net=L.reduce((s,l)=>s+l[1],0),avis=res.fini&&!res.chutes?"Travail d’orfèvre. En bois.":res.fini?"Solide, ma planche !":res.ouvrages===2?"Il manque le panneau. Le détail.":res.ouvrages===1?"L’étagère tient. Ne posez rien dessus.":"Le meuble est livré en kit.";
+ $("lignes").innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${eur(b)}</dd>`).join("");$("net").textContent=eur(abs(net));$("lib").textContent=net<0?"Vous nous devez":"Net à payer";$("avis").textContent=avis;
+ let rec=null;try{rec=localStorage.menuisierRecord;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.menuisierRecord=net}catch{}
+ $("precis").textContent=rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`;
+ texte=`Le Menuisier, fiche de paie : ${res.clous} clous plantés sur ${total}, ${res.ouvrages} ouvrages sur ${OUV.length}, ${res.contres} contres. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+/* ---- Images ---- */
+const piece=([X,Y,w,h],i)=>{const v=h>w;return`<rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="3" fill="${i%2?"#c98f55":"#d7a46a"}" ${T}/>`+(v?`<path d="M${X+w*.32} ${Y+10}V${Y+h-12}M${X+w*.68} ${Y+24}V${Y+h-30}" stroke="#a8713c" stroke-width="2" stroke-linecap="round"/>`:`<path d="M${X+12} ${Y+h*.35}H${X+w-30}M${X+34} ${Y+h*.68}H${X+w-12}" stroke="#a8713c" stroke-width="2" stroke-linecap="round"/>`)};
+function clou(c){const z=t-c.f,e=c.h>0?.72+c.h*.13:.62,b=z<.12?1-.22*(1-z/.12):1;if(c.h<=0)return pl(c.x,c.y,0,1,`<circle r="8" fill="#a8713c" ${T}/><circle r="5.500" fill="#ffd84a"/>`);
+ return pl(c.x,c.y,0,1,`<ellipse cx="3" cy="${3+c.h*2}" rx="${RC}" ry="${RC}" fill="${N}" opacity=".3"/>`+pl(0,0,0,e*b,`<circle r="${RC+2}" fill="${["","#c3ced5","#8fa2ad","#59656e"][c.h]}" ${T}/><path d="M-6 0H6M0 -6V6" stroke="${N}" stroke-width="3" stroke-linecap="round" opacity="${c.h>1?1:.55}"/>`)+(c.h>1?`<text y="-17" font-size="13" fill="${N}">${c.h}</text>`:""))}
+const SCIE=`<path d="${[...Array(12)].map((_,i)=>{const a=i*PI/6,b=a+PI/12,q=a+PI/7;return`${i?"L":"M"}${r1(cos(a)*19)} ${r1(sin(a)*19)}L${r1(cos(b)*25)} ${r1(sin(b)*25)}`}).join("")}Z" fill="#e8edf0" ${T}/><circle r="7" fill="#c81f45" ${T}/>`,
+ PLAN=(w)=>`<rect x="${-w/2}" y="0" width="${w}" height="15" rx="3" fill="#e6bc86" ${T}/><path d="M${-w/2+10} 5H${w/2-24}M${-w/2+26} 10H${w/2-10}" stroke="#a8713c" stroke-width="2" stroke-linecap="round"/><path d="M${-w/2+1.500} 1.500h9v12h-9zM${w/2-10.500} 1.500h9v12h-9z" fill="#c81f45"/>`,
+ BLEU=BALLON.replace("#f08a24","#5fc3e4");
+function outils(){let s="";for(let i=-5;i<9;i++)s+=`<path d="M${i*96} -400V700" stroke="#d9ad72" stroke-width="3"/>`;return s+`<rect x="-3000" y="470" width="6400" height="14" fill="#c98f55"/>`+
+ [[-150,120],[560,150]].map(([a,b])=>pl(a,b,0,1.3,`<rect x="-70" y="-60" width="140" height="120" fill="#bfe3ff" ${T}/><path d="M0 -60V60M-70 0H70" stroke="${N}" stroke-width="6"/><path d="M0 -60V60M-70 0H70" stroke="#fff" stroke-width="3"/>`)).join("")+
+ [[-250,320],[640,330]].map(([a,b])=>pl(a,b,12,1.2,`<path d="M0 0L90 -18V22L0 12Z" fill="#c3ced5" ${T}/><path d="M0 -6h-30q-14 0 -14 12q0 14 14 14h30z" fill="#c81f45" ${T}/>`)).join("")}
+function dessine(){
+ const jeu=etat!=="attente";let s=outils();
+ if(jeu){const o=OUV[niv],f=t-z0,po=phase==="pose"?dou(bor(f/.45)):1,so=phase==="ouvrage"&&niv+1<OUV.length?dou(bor((f-.55)/.55)):0;
+  s+=`<g transform="translate(${r1((1-po)*420-so*420)} 0)">`;
+  if(o.cadre)s+=`<path d="M200 -200V80" stroke="${N}" stroke-width="22"/><path d="M200 -200V80" stroke="#7d8a93" stroke-width="16"/>`;
+  s+=o.b.map(piece).join("");
+  if(o.cadre)s+=`<rect x="58" y="72" width="284" height="204" fill="none" stroke="#fff" stroke-width="6"/><rect x="152" y="150" width="96" height="76" fill="none" stroke="#c81f45" stroke-width="7"/><path d="M178 284L184 318M193 284L195 318M207 284L205 318M222 284L216 318M181 301H219" stroke="#fff" stroke-width="2.500"/><path d="M174 281H226" stroke="${N}" stroke-width="11" stroke-linecap="round"/><path d="M174 281H226" stroke="#f0622d" stroke-width="6" stroke-linecap="round"/>`;
+  s+=C.map(clou).join("")+"</g>";
+  if(phase!=="ouvrage")for(const q of SC)s+=`<path d="M58 ${q.y}H342" stroke="${N}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".5"/>`+pl(q.x,q.y,t*700,1+(t-q.f<.12?.2:0),SCIE);
+  // tir annoncé
+  if(ann){const k=(t-ann.t)/.9;s+=pl(ann.x,HAUT+34+sin(k*18)*4,0,1,`<path d="M-14 -14H14V2H24L0 26L-24 2H-14Z" fill="#5fc3e4" ${T}/>`)}
+  // Wemby, planche à bout de bras
+  const fi=phase==="ouvrage"&&res.fini,ju=fi?dou(bor(f/.35))*(PY+14-193):0,re=t-pl0<.12?5:0,X=fi?mel(x,200-HXM,dou(bor(f/.35))):x;
+  s+=`<g transform="translate(0 ${r1(re-ju)})">`+wemby(X,0,0,1,{mine:fi||phase==="ouvrage"?"rire":L.some((b)=>!b.main&&b.y>PY-90)?"droit":"coin",tir:fi?0:1})+(fi?"":pl(x,PY,max(-7,min(7,vx*.012)),1,PLAN(larg())))+"</g>";
+  for(const b of L)if(phase!=="pose"||b.main)s+=pl(b.x,b.y+(b.main?re:0),b.a,RB/18,b.client?BLEU:BALLON);
+  if(fi){const k=dou(bor(f/.35));s+=pl(mel(fini.x,200,k),mel(fini.y,188,k),k*360,.95,BALLON);if(f>.3&&f<.5)s+=pl(200,188,0,1,`<path d="M0 -58L12 -24L44 -40L27 -9L60 4L26 15L38 48L7 28L-10 60L-16 26L-50 36L-29 7L-58 -10L-24 -16L-34 -48L-8 -27Z" fill="#fff" ${T}/>`);if(f>=.33)s+=`<g transform="translate(0 ${r1(-ju)})">${pl(200,PY+14,0,1.55*S,W.main)}</g>`}
+ }else s+=OUV[0].b.map(piece).join("")+wemby(200,sin(t*3)*3+3,0,1,{mine:"rire",tir:1})+pl(200,PY-sin(t*3)*3,0,1,PLAN(106));
+ // établi au premier plan
+ s+=`<rect x="-3000" y="540" width="6400" height="1500" fill="#b9793f"/><rect x="-3000" y="534" width="6400" height="20" fill="#8b5a2b" stroke="${N}" stroke-width="3"/><path d="M-400 580H-120M-60 600H150M190 578H330M380 604H620" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/><path d="M36 534q8 -16 24 -12q12 -12 26 0q16 -4 22 12z" fill="#f2dcb9" ${T}/><path d="M300 534q10 -12 26 -9q16 -6 30 9z" fill="#f2dcb9" ${T}/>`;
+ ecl=ecl.filter((e)=>t-e.t<.5);for(const e of ecl){const z=t-e.t;s+=`<rect x="${r1(e.x+e.vx*z)}" y="${r1(e.y+e.vy*z+450*z*z)}" width="7" height="4" rx="1" fill="${e.c}" stroke="${N}" stroke-width="1" opacity="${(1-z*2).toFixed(2)}" transform="rotate(${r1(z*500)} ${r1(e.x+e.vx*z)} ${r1(e.y+e.vy*z+450*z*z)})"/>`}
+ $("scene").innerHTML=s;
+ s="";if(jeu){const k=temps/DUREE,b=temps<10&&etat==="jeu";s+=`<rect x="240" y="-12" width="146" height="50" rx="10" fill="${N}"/><text x="313" y="13" font-size="17" fill="${b?"#ff6b5e":"#fff"}">FERMETURE ${Math.ceil(temps)} S</text><rect x="252" y="21" width="122" height="9" rx="4.500" fill="#59656e"/><rect x="252" y="21" width="${r1(122*k)}" height="9" rx="4.500" fill="${b?"#ff6b5e":"#ffd84a"}"/>`}
+ fx=fx.filter((f)=>t-f.t<.8);
+ for(const f of fx){const z=t-f.t,k=bor(z/.12);
+  if(f.star&&z<.18)s+=`<path transform="translate(${r1(f.x)} ${r1(f.y)}) scale(${(.45+k*.5).toFixed(2)})" d="M0 -58L12 -24L44 -40L27 -9L60 4L26 15L38 48L7 28L-10 60L-16 26L-50 36L-29 7L-58 -10L-24 -16L-34 -48L-8 -27Z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`;
+  const g=f.m.length>14?26:32,l=f.m.length*g*.5+34;s+=`<g opacity="${(1-bor((z-.55)/.25)).toFixed(2)}" transform="translate(200 584) rotate(-3) scale(${(1.6-.6*k).toFixed(2)})"><rect x="${r1(-l/2)}" y="${-g*.75}" width="${r1(l)}" height="${g*1.5}" rx="8" fill="${f.c}" stroke="${N}" stroke-width="4"/><text y="${g*.36}" font-size="${g}" fill="${f.c==="#fff"?"#c81f45":N}">${f.m}</text></g>`}
+ if(bulle&&t>bulle.a)bulle=null;
+ if(bulle&&etat==="jeu"){const l=bulle.x.length*8.300+30;s+=`<g transform="translate(200 ${res.fini?92:344})"><rect x="${r1(-l/2)}" y="-20" width="${r1(l)}" height="40" rx="8" fill="#fff" stroke="${N}" stroke-width="3"/><text y="7" font-size="18" style="font-weight:600" fill="${N}">${bulle.x}</text></g>`}
+ if(affiche&&etat==="jeu"&&!fx.length)s+=`<g transform="translate(200 586)"><rect x="-190" y="-19" width="380" height="36" rx="8" fill="${N}"/><text y="7" font-size="17" style="font-weight:600" fill="#fff">${affiche}</text></g>`;
+ $("fx").innerHTML=s;
+ $("cam").setAttribute("transform",secousse>.3?`translate(${r1((random()-.5)*secousse*2)} ${r1((random()-.5)*secousse*2)})`:"");secousse*=.86}
+function taille(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const H=max(705,400*h/w),L=H*w/h;vue=[200-L/2,612-H,L,H];$("jeu").setAttribute("viewBox",vue.map(r1).join(" "))}
+addEventListener("resize",taille);taille();
+function image(n){const dt=min(.05,max(0,(n-der)/1000));der=n;if(etat==="jeu")avance(dt);else t+=dt;dessine();requestAnimationFrame(image)}
+$("r1").innerHTML=[1,2,3].map((h,i)=>clou({x:-31+i*31,y:-24,h,f:-9})).join("");$("r2").innerHTML=pl(0,-12,0,.8,PLAN(104))+pl(8,-34,0,.95,BLEU);
+const depart=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}commence()};
+$("go").onclick=depart;$("re").onclick=depart;
+const J=$("jeu"),ech=()=>vue[2]/innerWidth;
+// au doigt : la planche suit le déplacement, où que l'on pose le doigt ; à la souris : elle suit le pointeur
+J.addEventListener("pointerdown",(e)=>{e.preventDefault();if(etat!=="jeu")return;g={id:e.pointerId,x:e.clientX,d:0,t:performance.now()};try{J.setPointerCapture(e.pointerId)}catch{}if(e.pointerType==="mouse")part()});
+J.addEventListener("pointermove",(e)=>{if(etat!=="jeu")return;if(e.pointerType==="mouse"){but=vue[0]+e.clientX*ech();return}if(!g||e.pointerId!==g.id)return;const d=e.clientX-g.x;g.x=e.clientX;g.d+=abs(d);but+=d*ech()*GLISSE});
+J.addEventListener("pointerup",(e)=>{if(g&&e.pointerId===g.id){if(e.pointerType!=="mouse"&&g.d<14)part();g=null}});J.addEventListener("pointercancel",()=>{g=null});
+addEventListener("keydown",(e)=>{if(etat!=="jeu")return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();touches[e.key]=true}else if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();part()}});
+addEventListener("keyup",(e)=>{delete touches[e.key]});
+$("copie").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texte)}catch{ok=false}$("copie").textContent=ok?"Copié":"Copie refusée"};
+requestAnimationFrame(image);
+/* prise pour les essais automatiques */
+window.__jeu={get t(){return t},get L(){return L},get C(){return C},get x(){return x},set but(v){but=v},get niv(){return niv},get phase(){return phase},get etat(){return etat},get res(){return res},get temps(){return temps},part,larg,PY,RB,X1,X2,total};
+}
+</script>
+<script src="classement.js" data-jeu="menuisier"></script>
+</body>
+</html>

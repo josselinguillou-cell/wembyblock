@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Le Magasinier, mini-jeu</title>
+<meta name="claude:search" content="Mini-jeu d’adresse en français, jouable au téléphone. Un magasinier très grand garde des étagères : on monte et on descend son bras avec le doigt pour bloquer les ballons de basket à la bonne hauteur, sans jamais sauter, et on laisse passer les colis. Dessin à plat, fond bleu, fiche de paie humoristique à la fin.">
+<style>
+@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Oswald;src:url(oswald-latin-wght-normal.woff2);font-weight:200 700;font-display:swap}
+:root{color-scheme:light;--n:#14181c;--rose:#5fc3e4;--or:#ffd84a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--rose);color:var(--n);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+text{font-family:Oswald,sans-serif;font-weight:700;text-anchor:middle}
+#haut{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px;color:#fff;pointer-events:none}
+#haut b{font:700 30px/1 Oswald,sans-serif;min-width:1.2em}
+#pts{flex:1;display:flex;gap:2px;justify-content:center}
+#pts i{flex:0 1 12px;height:12px;border-radius:6px;background:#14181c40}
+#pts .ok{background:#fff}#pts .top{background:var(--or)}#pts .non{background:var(--n)}#pts .vip{background:#14181c80;box-shadow:inset 0 0 0 2px #fff}
+button,.lien{font:600 17px/1.2 Inter,sans-serif;color:var(--n);border:2.5px solid var(--n);border-radius:12px;min-height:50px;padding:10px 18px;background:#fff;cursor:pointer;text-decoration:none;display:grid;place-items:center;text-align:center;touch-action:manipulation}
+button.p{background:var(--or)}
+button:focus-visible,.lien:focus-visible{outline:3px solid var(--n);outline-offset:3px}
+#son{pointer-events:auto;min-height:44px;padding:4px 12px;font-size:14px}
+.ecran{position:fixed;inset:0;overflow:auto;display:grid;padding:16px;background:#14181c66}
+.ecran[hidden]{display:none}
+.carte{margin:auto;width:min(100%,400px);background:#fff;border:3px solid var(--n);border-radius:16px;padding:20px;display:grid;gap:14px}
+h1{font:700 44px/1 Oswald,sans-serif;text-transform:uppercase}
+.regles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.regles div{border-radius:10px;padding:10px;font-weight:600;font-size:15px;line-height:1.3}
+.regles svg{display:block;height:84px;margin:0 auto 8px}
+.c{background:#ffe1e7}.l{background:#e3e8eb}
+.fiche{position:relative;padding:18px 20px}
+.fiche header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--n);padding-bottom:6px}
+.fiche h2{font:700 26px/1.1 Oswald,sans-serif}.fiche header span{font-size:13px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+dd{text-align:right;font-weight:600;margin:0}
+.net{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid var(--n);padding-top:8px;font-weight:600}
+.net b{font:700 38px/1 Oswald,sans-serif}
+.avis{font:600 21px/1.2 Oswald,sans-serif;color:#b3173b}
+.petit{font-size:14px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<style>#haut b{color:var(--n)}#pts{height:14px;border:2.5px solid var(--n);border-radius:8px;background:#ffffff66;overflow:hidden;justify-content:flex-start}#pts i{flex:none;width:0;height:100%;border-radius:0;background:var(--or)}</style>
+</head>
+<body>
+<svg id="jeu" role="img" aria-label="Wemby en magasinier devant les étagères du dépôt">
+<g id="cam">
+ <rect x="-3000" y="-3000" width="6400" height="3560" fill="#5fc3e4"/><g id="mur"></g>
+ <rect x="-3000" y="556" width="6400" height="3000" fill="#8a97a0"/><rect x="-3000" y="553" width="6400" height="6" fill="#14181c"/><path d="M-1200 574H1600" stroke="#ffd84a" stroke-width="8" stroke-dasharray="34 20"/>
+ <g transform="translate(0 10)"><rect x="14" y="-22" width="196" height="50" rx="10" fill="#14181c"/><rect x="19" y="-17" width="186" height="40" rx="7" fill="#ffd84a"/><text x="112" y="13" font-size="27" fill="#14181c">LE DÉPÔT</text></g>
+ <g transform="translate(14 52)"><rect width="150" height="58" rx="5" fill="#fff" stroke="#14181c" stroke-width="2.5"/><text x="75" y="20" font-size="13" fill="#14181c">JOURS SANS SAUTER</text><text id="jours" x="75" y="49" font-size="26" fill="#c81f45">312</text></g>
+ <g id="rayon"></g><g id="stock"></g>
+ <ellipse cx="285" cy="560" rx="66" ry="9" fill="#14181c" opacity=".35"/>
+ <g id="wemby"></g><g id="objets"></g><g id="bras"></g><g id="fx"></g>
+</g>
+</svg>
+<div id="haut"><b id="nb" aria-label="Contres">0</b><div id="pts" aria-hidden="true"><i></i></div><button id="son" aria-pressed="true">Son activé</button></div>
+<div class="ecran" id="debut"><div class="carte">
+ <h1>Le Magasinier</h1>
+ <p>Glissez le doigt vers le haut ou le bas : le bras de Wemby suit. Mettez sa main devant les ballons. Interdit de sauter.</p>
+ <div class="regles"><div class="c"><svg viewBox="-45 -42 90 84" id="r1" aria-hidden="true"></svg>Ballons&nbsp;: bloquez.</div><div class="l"><svg viewBox="-45 -42 90 84" id="r2" aria-hidden="true"></svg>Colis&nbsp;: laissez passer.</div></div>
+ <button class="p" id="go">Pointer à l’entrée</button>
+</div></div>
+<div class="ecran" id="fin" hidden><div class="carte fiche">
+ <header><h2>Fiche de paie</h2><span>Le Dépôt, stock et rayons</span></header>
+ <dl id="lignes"></dl>
+ <div class="net"><span id="lib">Net à payer</span><b id="net"></b></div>
+ <p class="avis" id="avis"></p><p class="petit" id="precis"></p>
+ <div class="act"><button class="p" id="re">Rejouer</button><button id="copie">Copier ma fiche</button></div>
+</div></div>
+<script>
+{
+"use strict";
+const W={"rire": "<g transform=\"translate(98 74) rotate(-5)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10 18Q0 21 10 18Q7 29 0 29Q-7 29 -10 18Z\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g>", "coin": "<g transform=\"translate(98 74) rotate(-5)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8 22Q2 25 9 18\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>", "droit": "<g transform=\"translate(98 74) rotate(-5)\"><path d=\"M-11 24V60H11V24Z\" fill=\"#6f452f\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -4q-8 -4 -7 5q1 9 9 9ZM24 -4q8 -4 7 5q-1 9 -9 9Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-24 -22Q-25 22 -14 34Q0 46 14 34Q25 22 24 -22Q18 -40 0 -40Q-18 -40 -24 -22Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-13 28Q0 22 13 28L10 36Q0 43 -10 36Z\" fill=\"#14181c\" opacity=\".55\"/><path d=\"M-26 -14Q-31 -30 -25 -36Q-27 -46 -17 -46Q-14 -55 -5 -51Q2 -58 9 -51Q18 -54 20 -45Q29 -43 26 -34Q31 -27 26 -14Q23 -26 15 -27Q0 -31 -15 -27Q-23 -26 -26 -14Z\" fill=\"#221611\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"-9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><ellipse cx=\"9.5\" cy=\"-5\" rx=\"5\" ry=\"4.2\" fill=\"#fff\"/><circle cx=\"-8.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><circle cx=\"10.5\" cy=\"-4.6\" r=\"2.7\" fill=\"#14181c\"/><path d=\"M-16 -13Q-10 -17 -4 -13M4 -13Q10 -17 16 -13\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1 -2Q-6 10 -4 11Q0 14 5 11\" fill=\"none\" stroke=\"#6f452f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8 22H8\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>", "corps": "<path d=\"M56 156Q58 136 86 130L100 136L114 130Q142 136 144 156L148 262H52Z\" fill=\"#2f5d8a\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M62 142L86 130L92 262H54L56 156ZM138 142L114 130L108 262H146L144 156Z\" fill=\"#ffd84a\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M56 196L90 196M110 196L146 196\" fill=\"none\" stroke=\"#e8edf0\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g transform=\"translate(80 176) rotate(0)\"><rect x=\"-17\" y=\"-7\" width=\"34\" height=\"14\" rx=\"2\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"2\"/><text y=\"4\" style=\"text-anchor:middle;font:700 10px Oswald,sans-serif;fill:#14181c\">WEMBY</text></g>", "bras": "<polyline points=\"142,160 172,198 140,216\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#14181c\" stroke-width=\"28\"/><polyline points=\"142,160 172,198 140,216\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2f5d8a\" stroke-width=\"23\"/><g transform=\"translate(120 206) rotate(-8)\"><rect x=\"-20\" y=\"-26\" width=\"40\" height=\"52\" rx=\"3\" fill=\"#b9793f\" stroke=\"#14181c\" stroke-width=\"2.5\"/><rect x=\"-15\" y=\"-19\" width=\"30\" height=\"41\" rx=\"1\" fill=\"#fff\" stroke=\"#14181c\" stroke-width=\"1.5\"/><rect x=\"-8\" y=\"-29\" width=\"16\" height=\"8\" rx=\"2\" fill=\"#c3ced5\" stroke=\"#14181c\" stroke-width=\"2\"/><path d=\"M-9 -9H9M-9 0H9M-9 9H4\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g transform=\"translate(138 216) rotate(-80)\"><path d=\"M-11 -8Q-12 -12 -6 -12H7Q12 -12 12 -6V6Q12 12 5 12H-5Q-11 12 -11 6Z\" fill=\"#8b5a3e\" stroke=\"#14181c\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-11 -4H1M-11 2H1M-10 7H1\" fill=\"none\" stroke=\"#14181c\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>", "main": "<g transform=\"translate(0 0) rotate(0) scale(1 1)\"><path d=\"M-7 -4L-12 -24\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#14181c\" stroke-width=\"10.5\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"12.5\" ry=\"12.5\" fill=\"#14181c\"/><path d=\"M-7 -4L-12 -24\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-2.5 -6L-4.5 -31\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M2.5 -6L3.5 -31\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M7 -4L11 -26\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M9 4L20 -7\" stroke=\"#8b5a3e\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cy=\"2\" rx=\"10.3\" ry=\"10.3\" fill=\"#8b5a3e\"/></g>"};
+const $=(i)=>document.getElementById(i),N="#14181c",{sin,cos,PI,min,max,abs,hypot,atan2,floor,random,sign}=Math;
+const mel=(a,b,k)=>a+(b-a)*k,mp=(a,b,k)=>[mel(a[0],b[0],k),mel(a[1],b[1],k)],bor=(x)=>min(1,max(0,x)),r1=(x)=>x.toFixed(1);
+const hasard=(a)=>a[floor(random()*a.length)],entre=(a,b)=>a+random()*(b-a),melange=(a)=>{for(let i=a.length;i>1;){const j=floor(random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---- Réglages : tout ce qui change la difficulté est ici ---- */
+const TEMPS=.5,                       // pulsation de la musique, en secondes
+ ALLURE=[1.4,1,1.9],PLUS=.04,MOINS=.08, // départ, mini, maxi ; gagnée par ballon bloqué, perdue par erreur
+ HX=185,HAUT=60,BAS=505,              // position de la main, hauteurs extrêmes
+ PRISE=32,PAUME=11,COLIS=25,          // tolérance en hauteur : ballon bloqué, pleine paume, colis touché (on pardonne)
+ BRAS_V=1500,REACTION=.25,            // vitesse maxi du bras (unités par vraie seconde) et temps de réaction garanti entre deux passages
+ GAIN=1.6,                            // le bras bouge 1,6 fois plus que le doigt
+ G=900,SOL=536;
+// combien de chaque sorte par partie : même total à chaque fois, ordre et hauteurs au hasard
+const LOT=[[8,"tendu"],[8,"lob"],[7,"rebond"],[7,"colis"],[5,"duo"]];
+const PAIE={contre:5,paume:4,range:-5,casse:-9,taille:2.24,escabeau:10};
+const DIT={ok:["Rayon complet.","Pas de ça ici.","Mal étiqueté.","Retour à l’envoyeur."],paume:["Sans même sauter.","L’escabeau ? Connais pas.","Pile à ma hauteur."],
+ range:["Qui a rangé ça là ?","L’inventaire est faux.","Ça, c’est pas du stock."],casse:["C’était fragile…","Colis perdu, dossier ouvert.","Oups. Mention « haut »."],colis:["Bien rangé.","Colis en rayon."]};
+
+/* ---- Dessin ---- */
+const li=(p,w,c)=>{const d=p.map((q)=>r1(q[0])+","+r1(q[1])).join(" ");return[[N,w+5],[c,w]].map(([s,l])=>`<polyline points="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${s}" stroke-width="${l}"/>`).join("")};
+const pl=(x,y,a,e,s)=>`<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(a)}) scale(${e.toFixed(2)})">${s}</g>`,T=`stroke="${N}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const FORME={ballon:`<circle r="21" fill="#f08a24" ${T}/><path d="M-21 0H21M0 -21V21M-15 -15Q-4 0 -15 15M15 -15Q4 0 15 15" fill="none" stroke="${N}" stroke-width="2"/>`,
+ colis:`<rect x="-23" y="-20" width="46" height="40" rx="2" fill="#d7a46a" ${T}/><rect x="-6" y="-20" width="12" height="40" fill="#f2dcb9" stroke="${N}" stroke-width="1.500"/><path d="M12 12v-12m-4 4l4 -4l4 4" fill="none" ${T}/><rect x="-19" y="6" width="11" height="8" fill="#fff" stroke="${N}" stroke-width="1.500"/>`};
+function plie(a,b,l,s){const dx=b[0]-a[0],dy=b[1]-a[1],d=hypot(dx,dy)||1,h=Math.sqrt(max(0,l*l-d*d/4));return[(a[0]+b[0])/2-dy/d*h*s,(a[1]+b[1])/2+dx/d*h*s]}
+const ETAGES=[150,240,330,420,510]; // dessus des planches
+{let s="";for(let x=-1300;x<1700;x+=130)s+=`<path d="M${x} -460V553" stroke="#4fb2d4" stroke-width="3"/>`;$("mur").innerHTML=s;
+ s=`<rect x="222" y="66" width="190" height="490" fill="#3d87a6"/>`;for(const y of ETAGES)s+=`<rect x="216" y="${y}" width="202" height="9" fill="#b9793f" ${T}/>`;for(const x of[216,408])s+=`<rect x="${x}" y="60" width="10" height="496" fill="#e4572e" ${T}/>`;$("rayon").innerHTML=s}
+
+/* Wemby : dessin de la carte, pieds au sol pendant toute la partie */
+const WX=190,WY=161,E=.95;
+$("wemby").innerHTML=[[262,256],[307,313]].map(([a,b])=>li([[a,WY+246],[a+(b-a)/2,480],[b,546]],27,"#22456a")+`<path d="M${b-15} 560q-2 -16 14 -16q15 0 17 16z" fill="#8b5a2b" stroke="${N}" stroke-width="2.500"/>`).join("")+`<g id="haut-w"><g id="tw">${W.coin}</g>${W.corps}${W.bras}</g>`;
+let humeur="coin";const mine=(h)=>{if(h!==humeur){humeur=h;$("tw").innerHTML=W[h]}};
+let main=300,vise=300,coup=-9; // hauteur de la main, hauteur demandée, dernier impact
+function wemby(){
+ const resp=calme?0:sin(t*PI/TEMPS)*1.200;$("haut-w").setAttribute("transform",`translate(${WX} ${r1(WY+resp)}) scale(${E})`);
+ const z=t-coup,rec=z>=0&&z<.18?sin(z/.18*PI)*13:0,ep=[WX+60*E,WY+157*E+resp],q=[HX+rec,main],an=mel(-4,-82,bor((main-130)/330)),r=an*PI/180,pg=[q[0]-sin(r)*20,q[1]+cos(r)*20];
+ const d=hypot(pg[0]-ep[0],pg[1]-ep[1]),c=plie(ep,pg,max(56,d/2*1.030),main<ep[1]?1:-1),av=mp(pg,c,12/(hypot(c[0]-pg[0],c[1]-pg[1])||1));
+ $("bras").innerHTML=li([ep,c,av],22,"#2f5d8a")+li([av,mp(av,pg,.5)],14,"#8b5a3e")+`<g transform="translate(${r1(pg[0])} ${r1(pg[1])}) rotate(${r1(an)}) scale(-1.450 1.450)">${W.main}</g>`}
+
+/* ---- Son : tout est fabriqué ici, aucun fichier ---- */
+let ac=null,son=true;try{son=localStorage.magasinierSon!=="0"}catch{}
+const note=(f0,f1,d,v,ty="sine",q=0)=>{if(!ac||!son)return;const t=ac.currentTime+q,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+let bruitB;const bruit=(f,d,v,ty="bandpass")=>{if(!ac||!son)return;if(!bruitB){bruitB=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const x=bruitB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=random()*2-1}const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruitB;q.type=ty;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)};
+const majSon=()=>{$("son").textContent=son?"Son activé":"Son coupé";$("son").setAttribute("aria-pressed",son)};majSon();
+$("son").onclick=()=>{son=!son;majSon();try{localStorage.magasinierSon=son?"1":"0"}catch{}};
+
+
+
+/* ---- Partie ---- */
+let O=[],t=0,etat="attente",allure=1,maxi=1,gel=0,secousse=0,pulse=-1,bulle=null,affiche=null,fx=[],res,rangs=[],der=performance.now(),vue=[0,-60,400,660],touches={};
+const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}};
+/* Trajectoire, écrite à partir du passage devant la main : z = temps avant ce passage (négatif après) */
+const px=(o,z)=>HX-o.vx*z,py=(o,z)=>o.f==="lob"?o.y-o.w*z+G/2*z*z:o.f==="rebond"?((u)=>SOL-o.w*u+G/2*u*u)(abs(o.zb-z)):o.y+o.w*z;
+const duree=(o)=>(HX-min(-30,vue[0]-30))/o.vx;
+function lance(sorte,f,y,tc,role=""){
+ for(let k=0;;k++){const o={sorte,b:sorte==="ballon",f,y,tc,role,vx:role?150:entre(155,200),rot:entre(-260,260),a0:entre(0,360)},D=215/o.vx;
+  if(f==="tendu")o.w=role?0:entre(-60,60);
+  else if(f==="lob")o.w=entre(180,620);
+  else{o.zb=entre(.35,.75);o.w=(SOL-y+G/2*o.zb*o.zb)/o.zb}
+  let ok=true;for(let z=0;z<D;z+=.05){const q=py(o,z);if(q>SOL+2||q<-45)ok=false}
+  if(ok)return o;if(k>60){f="tendu"}}}
+function commence(){dispatchEvent(new Event("jeu:debut"));
+ const suite=melange(LOT.flatMap(([n,g])=>Array(n).fill(g)));O=[lance("ballon","tendu",190,2.6,"essai"),lance("colis","tendu",300,4.6,"colis1")];
+ let tc=4.6,y=300;const place=(ny,base)=>{const mini=ALLURE[2]*(REACTION+abs(ny-y)/BRAS_V);tc+=max(mini,base);y=ny;return tc};
+ for(const g of suite){const ny=entre(HAUT+12,BAS-12),q=place(ny,TEMPS*hasard([1.5,2,2,2.5,3]));
+  if(g==="colis")O.push(lance("colis",hasard(["tendu","lob"]),ny,q));
+  else if(g==="duo"){O.push(lance("ballon",hasard(["tendu","lob"]),ny,q));const libre=[[HAUT,ny-125],[ny+125,BAS]].filter(([a,b])=>b>a),[a,b]=hasard(libre);O.push(lance("colis","tendu",entre(a,b),q+entre(-.1,.1)))}
+  else O.push(lance("ballon",g,ny,q))}
+ const monte=random()<.5;for(let i=0;i<5;i++)O.push(lance("ballon","tendu",monte?455-i*85:115+i*85,place(monte?455-i*85:115+i*85,i?0:TEMPS*3),"escalier"));
+ O.sort((a,b)=>a.tc-b.tc);res={ok:0,paume:0,range:0,casse:0};allure=maxi=ALLURE[0];t=0;pulse=-1;bulle=affiche=null;fx=[];gel=0;rangs=[];coup=-9;main=vise=400;etat="jeu";mine("coin");
+ $("nb").textContent=0;$("stock").innerHTML="";$("debut").hidden=$("fin").hidden=true;der=performance.now()}
+const regle=(d)=>{allure=min(ALLURE[2],max(ALLURE[1],allure+d));maxi=max(maxi,allure)};
+function range(o){ // ce qui n'est pas bloqué finit sur l'étagère la plus proche
+ let e=0;ETAGES.forEach((p,i)=>{if(abs(p-24-o.y)<abs(ETAGES[e]-24-o.y))e=i});const x=e<1?hasard([248,300,352,384]):hasard([358,384,253]);
+ o.la=[x+entre(-4,4),ETAGES[e]-(o.b?22:21)];rangs=rangs.filter((r)=>hypot(r.la[0]-o.la[0],r.la[1]-o.la[1])>26);rangs.push(o)}
+function bloque(o){const e=abs(main-o.y),y=py(o,o.tc-t);o.h={t,x:HX-14,y,vx:-entre(380,560),vy:(o.y-main)*7-140};coup=t;
+ try{navigator.vibrate?.(o.b?18:45)}catch{}
+ if(!o.b){res.casse++;regle(-MOINS);gel=.08;secousse=calme?0:8;fx.push({t,x:HX-10,y,m:"CASSÉ",c:"#fff"});dire("casse");mine("droit");bruit(900,.3,.5);note(220,110,.3,.18,"square");return}
+ res.ok++;$("nb").textContent=res.ok;const top=e<=PAUME&&o.role!=="essai";if(o.role!=="essai")regle(PLUS);if(top)res.paume++;gel=calme?.02:top?.07:.03;secousse=calme?0:top?7:4;
+ fx.push({t,x:HX-14,y,...(top?{m:"PLEINE PAUME",c:"#ffd84a"}:{})});note(180,45,.2,.6);bruit(1800,.1,.4);if(top)note(880,1320,.16,.12,"triangle",.04);
+ mine(top?"rire":"coin");if(top||!bulle&&random()<.4)dire(top?"paume":"ok",.9)}
+function avance(dt){
+ for(const[k,s]of[["ArrowUp",-1],["ArrowDown",1]])if(touches[k])vise=min(BAS,max(HAUT,vise+s*900*dt));
+ main+=sign(vise-main)*min(abs(vise-main),BRAS_V*dt);
+ if(gel>0){gel-=dt;return}
+ let n=t+dt*allure;const e=O[0];if(e.role==="essai"&&!e.h&&n>=e.tc)n=abs(main-e.y)<=PRISE?e.tc:max(t,e.tc-.002); // le premier ballon attend la main
+ t=n;const p=floor(t/TEMPS);if(p!==pulse){pulse=p;note(90,42,.15,p%2?.18:.28);if(p%2)bruit(5000,.04,.05,"highpass");if(p%4===2)note(147,147,.12,.06,"triangle")}
+ affiche=null;
+ for(const o of O){if(o.h||o.passe)continue;
+  if(t>=o.tc){const d=abs(main-py(o,o.tc-t));
+   if(o.b?abs(main-o.y)<=PRISE:t-o.tc<.03&&d<=COLIS)bloque(o);
+   else if(t>o.tc+(o.b?.07*allure:.03)){o.passe=t;range(o);if(o.b){res.range++;regle(-MOINS);dire("range");mine("droit");note(240,150,.28,.12,"sawtooth")}else{note(660,990,.1,.07,"triangle");if(!bulle&&random()<.4)dire("colis",.8)}}}
+  else if(t>o.tc-duree(o)){if(o.role==="essai")affiche="Glissez jusqu’à la hauteur du ballon";else if(o.role==="colis1")affiche="Colis : écartez la main";else if(o.role==="escalier")affiche="Fin de service : l’escalier"}}
+ if(t>O.at(-1).tc+1.3)termine()}
+const eur=(x)=>(x<0?"−\u00a0":"")+abs(x).toFixed(2).replace(".",",")+"\u00a0€";
+let texte="";
+function termine(){
+ etat="fin";const tot=O.filter((o)=>o.b).length,L=[["Ballons bloqués : "+res.ok,res.ok*PAIE.contre],["Pleine paume : "+res.paume,res.paume*PAIE.paume],["Prime de hauteur (2,24 m)",PAIE.taille],["Économie d’escabeau",PAIE.escabeau]];
+ if(res.range)L.push(["Ballons mal rangés : "+res.range,res.range*PAIE.range]);if(res.casse)L.push(["Colis cassés : "+res.casse,res.casse*PAIE.casse]);
+ const net=L.reduce((s,l)=>s+l[1],0),k=(res.ok-res.casse)/tot;
+ const avis=k===1?"Inventaire parfait. L’escabeau part à la retraite.":k>=.85?"Chef de rayon. De tous les rayons.":k>=.65?"Bon élément. Vérifie encore les étiquettes.":k>=.4?"L’inventaire sera refait. Par quelqu’un d’autre.":"On a retrouvé des ballons au rayon surgelés.";
+ $("lignes").innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${eur(b)}</dd>`).join("");$("net").textContent=eur(abs(net));$("lib").textContent=net<0?"Vous nous devez":"Net à payer";$("avis").textContent=avis;
+ let rec=null;try{rec=localStorage.magasinierRecord;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.magasinierRecord=net}catch{}
+ const ry=maxi.toFixed(1).replace(".",",");
+ $("precis").textContent=`Détente totale : 0 cm. Rythme maximal\u00a0:\u00a0×${ry}. `+(rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`);
+ texte=`Le Magasinier, fiche de paie : ${res.ok} ballons bloqués sur ${tot} sans sauter, dont ${res.paume} pleine paume, rythme ×${ry}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+function dessine(){
+ let s="";
+ for(const o of O){
+  if(o.h){const y=t-o.h.t;if(y<.8)s+=pl(o.h.x+o.h.vx*y,o.h.y+o.h.vy*y+800*y*y,o.a0+y*700,1,FORME[o.sorte]);continue}
+  if(o.passe)continue;const z=o.tc-t;if(z>duree(o)+.1)continue;s+=pl(px(o,z),py(o,z),o.b?o.a0+t*o.rot:sin(z*4+o.a0)*9,1,FORME[o.sorte])}
+ $("objets").innerHTML=s;
+ $("stock").innerHTML=rangs.map((o)=>{const k=bor((t-o.passe)/.28),x0=px(o,o.tc-o.passe),y0=py(o,o.tc-o.passe);return pl(mel(x0,o.la[0],k),mel(y0,o.la[1],k*k),0,1,FORME[o.sorte])}).join("");
+ $("pts").firstChild.style.width=(etat==="attente"?0:bor(t/(O.at(-1).tc))*100)+"%";
+ wemby();
+ s="";const e=O[0];
+ if(etat==="jeu"&&e&&!e.h&&t>1.2){const k=(performance.now()%1200)/1200,d=e.y<main-PRISE?-1:e.y>main+PRISE?1:0;if(d)for(const i of[0,1,2])s+=`<path d="M${HX-68} ${r1(main+d*(24+i*22))}l16 ${d*14}l16 ${-d*14}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="${(floor(k*3)===i?1:.35)}"/>`}
+ fx=fx.filter((f)=>t-f.t<.7);
+ for(const f of fx){const z=t-f.t,k=bor(z/.12);
+  if(z<.16)s+=`<path transform="translate(${r1(f.x)} ${r1(f.y)}) scale(${(.4+k*.55).toFixed(2)})" d="M0 -58L12 -24L44 -40L27 -9L60 4L26 15L38 48L7 28L-10 60L-16 26L-50 36L-29 7L-58 -10L-24 -16L-34 -48L-8 -27Z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`;
+  if(f.m){const l=f.m.length*13+30;s+=`<g opacity="${(1-bor((z-.45)/.25)).toFixed(2)}" transform="translate(200 586) rotate(-3) scale(${(1.5-.5*k).toFixed(2)})"><rect x="${-l/2}" y="-21" width="${l}" height="42" rx="7" fill="${f.c}" stroke="${N}" stroke-width="3.500"/><text y="10" font-size="27" fill="${f.c==="#fff"?"#c81f45":N}">${f.m}</text></g>`}}
+ if(bulle&&t>bulle.a)bulle=null;
+ if(bulle){const l=bulle.x.length*8.300+30;s+=`<g transform="translate(${r1(392-l/2)} 92)"><path d="M${r1(-l/2)} -20H${r1(l/2)}V20H${r1(l/2-84)}L${r1(l/2-104)} 50L${r1(l/2-112)} 20H${r1(-l/2)}Z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/><text y="7" font-size="18" style="font-weight:600" fill="${N}">${bulle.x}</text></g>`}
+ if(affiche&&etat==="jeu"&&!fx.some((f)=>f.m))s+=`<g transform="translate(200 590)"><rect x="-190" y="-19" width="380" height="36" rx="8" fill="${N}"/><text y="7" font-size="18" style="font-weight:600" fill="#fff">${affiche}</text></g>`;
+ $("fx").innerHTML=s;
+ $("cam").setAttribute("transform",secousse>.3?`translate(${r1((random()-.5)*secousse*2)} ${r1((random()-.5)*secousse*2)})`:"");secousse*=.86}
+function taille(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const H=max(705,400*h/w),L=H*w/h;vue=[200-L/2,612-H,L,H];$("jeu").setAttribute("viewBox",vue.map(r1).join(" "))}
+addEventListener("resize",taille);taille();
+function image(n){const dt=min(.05,max(0,(n-der)/1000));der=n;if(etat==="jeu")avance(dt);else t+=dt;dessine();requestAnimationFrame(image)}
+$("r1").innerHTML=FORME.ballon;$("r2").innerHTML=pl(0,0,-6,1.2,FORME.colis);
+const depart=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}commence()};
+$("go").onclick=depart;$("re").onclick=depart;
+// au doigt, le bras suit le déplacement ; à la souris, il suit le pointeur
+const J=$("jeu");let suivi=null,y0=0,m0=0;const borne=(y)=>min(BAS,max(HAUT,y));
+J.addEventListener("pointerdown",(e)=>{e.preventDefault();if(e.pointerType==="mouse")return;suivi=e.pointerId;y0=e.clientY;m0=vise;try{J.setPointerCapture(e.pointerId)}catch{}});
+J.addEventListener("pointermove",(e)=>{if(e.pointerType==="mouse")vise=borne(vue[1]+e.clientY/innerHeight*vue[3]);
+ else if(e.pointerId===suivi){const v=m0+(e.clientY-y0)/innerHeight*vue[3]*GAIN;vise=borne(v);if(v!==vise){y0=e.clientY;m0=vise}}}); // en butée, le doigt repart de là
+for(const n of["pointerup","pointercancel"])J.addEventListener(n,(e)=>{if(e.pointerId===suivi)suivi=null});
+addEventListener("keydown",(e)=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){touches[e.key]=true;if(etat==="jeu")e.preventDefault()}});addEventListener("keyup",(e)=>{touches[e.key]=false});
+$("copie").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texte)}catch{ok=false}$("copie").textContent=ok?"Copié":"Copie refusée"};
+requestAnimationFrame(image);
+/* prise pour les essais automatiques */
+window.__jeu={get t(){return t},get O(){return O},get etat(){return etat},get res(){return res},get maxi(){return maxi},get allure(){return allure},set allure(x){allure=x},get main(){return main},set vise(y){vise=borne(y)},duree,px,py,PRISE,COLIS,ALLURE,vue:()=>vue};
+}
+</script>
+<script src="classement.js" data-jeu="magasinier"></script>
+</body>
+</html>
