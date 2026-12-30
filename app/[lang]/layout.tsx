@@ -42,7 +42,7 @@ export default async function RootLayout({ children, params }: Props & { childre
   return (
     <html lang={TAG[lang]}>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.searchName, alternateName: ["Wemby Block", "Wemby Blocks", site.domain], url: site.url, description: MESSAGES[lang].meta.description, inLanguage: TAG[lang] }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.searchName, alternateName: ["Wemby Block", site.domain], url: site.url, description: MESSAGES[lang].meta.description, inLanguage: TAG[lang] }) }} />
         <I18nProvider lang={lang} messages={MESSAGES[lang]}>{children}</I18nProvider>
       </body>
     </html>
