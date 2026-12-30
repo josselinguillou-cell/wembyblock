@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type I18n, type Key, LOCALE } from "@/lib/i18n";
 import { at, type Fact, type Job, jobImage, JOBS, type JobId, type Margin, SOON, type Tracking, type Value } from "@/lib/jobs";
-import { JobPlayer, type Mode, segmentAt, type Status, YT } from "@/lib/jobPlayer";
+import { JobPlayer, type Mode, segmentAt, type Status, YT, type Stop } from "@/lib/jobPlayer";
 import { watchUrl } from "@/lib/videoSources";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
@@ -95,17 +95,22 @@ function Chart({ track, d0, t, onHover, onPick }: { track: Tracking; d0: number;
   );
 }
 
+/** Secondes pour lire un chiffre et son texte ; un caractère chinois ou japonais compte pour deux. */
+const reading = (...texts: string[]) => Math.min(6, Math.max(3, 1.2 + [...texts.join(" ")].reduce((s, c) => s + (c > "\u2e80" ? 2 : 1), 0) / 17));
+
 function Analysis({ job }: { job: Job }) {
   const i = useI18n(), { tr, lang } = i, { config } = useDash(), frame = useRef<HTMLIFrameElement>(null), player = useRef<JobPlayer>(null);
-  const { track, d0 } = job, segs = track?.segs, start = job.start ?? Math.floor(d0 + (segs?.[0][0] ?? 0)), [now, setNow] = useState<{ t: number; mode: Mode }>({ t: -99, mode: null }), [hover, setHover] = useState<number | null>(null), [status, setStatus] = useState<Status>("hint");
+  const stops = useRef<Stop[]>([]), { track, d0 } = job, segs = track?.segs, start = job.start ?? Math.floor(d0 + (segs?.[0][0] ?? 0)), [now, setNow] = useState<{ t: number; mode: Mode }>({ t: -99, mode: null }), [hover, setHover] = useState<number | null>(null), [status, setStatus] = useState<Status>("hint");
   useEffect(() => {
     if (!frame.current) return;
-    const p = new JobPlayer({ frame: frame.current, d0, segs, onTime: (t, mode) => setNow({ t, mode }), onStatus: setStatus });
+    const p = new JobPlayer({ frame: frame.current, d0, segs, stops: () => stops.current, onTime: (t, mode) => setNow({ t, mode }), onStatus: setStatus });
     player.current = p;
     return () => p.stop();
   }, [d0, segs]);
   // L'adresse du lecteur ne change pas avec la langue du site : la lecture en cours n'est pas interrompue.
   const [src] = useState(() => `${YT}/embed/${job.video}?${new URLSearchParams({ start: String(start), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`);
+
+  useEffect(() => { stops.current = job.facts.map((f) => [f.at!, reading(label(i, f), f.t ? tr(k(`f.${f.t}.t`)) : margin(i, f.m))]); });
 
   const t = hover ?? now.t, inside = !!segs && t >= segs[0][0] && t <= segs[segs.length - 1][1] + 0.2;
   let cur = -1;

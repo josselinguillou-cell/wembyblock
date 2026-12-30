@@ -544,7 +544,7 @@
     "slow": "Slow motion only",
     "real": "Real speed",
     "hint": "Once at real speed, then in slow motion.",
-    "hintSlow": "Slow motion, four times slower, sound off.",
+    "hintSlow": "Slow motion without sound, with freeze-frames to read the numbers.",
     "hintStart": "If nothing starts, tap the video’s play button first.",
     "refused": "YouTube won’t play this video here.",
     "sheet": "Numbers from the official play-by-play.",

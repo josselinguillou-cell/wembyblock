@@ -80,11 +80,11 @@ export const JOBS: Job[] = [
     rest: { n: "kRest", t: "kRest", v: len(0), m: { key: "si" } },
     facts: [
       { at: 2.37, n: "gLift", t: "kLift", v: len(0), m: { key: "si" }, star: true },
-      { at: 2.64, n: "kTop", t: "kTop", v: len(3.05), m: CM15, pre: "about" },
-      { at: 2.91, n: "kHold", t: "kHold", v: sec(0.4, 1), m: S05, pre: "about" },
-      { at: 3.18, n: "kJump", t: "kJump", v: len(0.4), m: CM15, pre: "about" },
-      { at: 3.45, n: "kCatch", t: "kCatch", v: sec(0.9, 1), m: S05, pre: "about" },
-      { at: 3.72, n: "toBasket", v: sec(10), m: { key: "score", vars: { who: "Harrison Barnes", score: "59-67" } } },
+      { at: 2.57, n: "kTop", t: "kTop", v: len(3.05), m: CM15, pre: "about" },
+      { at: 2.77, n: "kHold", t: "kHold", v: sec(0.4, 1), m: S05, pre: "about" },
+      { at: 2.95, n: "kJump", t: "kJump", v: len(0.4), m: CM15, pre: "about" },
+      { at: 3.24, n: "kCatch", t: "kCatch", v: sec(0.9, 1), m: S05, pre: "about" },
+      { at: 3.6, n: "toBasket", v: sec(10), m: { key: "score", vars: { who: "Harrison Barnes", score: "59-67" } } },
     ],
     track: {
       segs: [[1.5, 3.9]], top: 3.6, blocks: [2.57], rival: "Jeffries",
@@ -141,11 +141,11 @@ export const JOBS: Job[] = [
     rest: { n: "mBoard", t: "mRest", v: sec(0.1, 1), m: S05, pre: "under" },
     facts: [
       { at: 3.04, n: "gJump", t: "gJump", v: sec(0.2, 1), m: S05, pre: "about" },
-      { at: 3.32, n: "gHeight", t: "mHeight", v: len(3.1), m: CM15, pre: "about" },
-      { at: 3.6, n: "mBoard", t: "mBoard", v: sec(0.1, 1), m: S05, pre: "under", star: true },
-      { at: 3.9, n: "gLift", t: "gLift", v: len(0.25), m: CM15, pre: "about" },
-      { at: 4.2, n: "mFox", t: "mFox", v: sec(0.5, 1), m: S05, pre: "about" },
-      { at: 4.5, n: "result", v: txt("108-109"), m: { key: "lossPts", vars: { p: 26 } } },
+      { at: 3.24, n: "gHeight", t: "mHeight", v: len(3.1), m: CM15, pre: "about" },
+      { at: 3.34, n: "mBoard", t: "mBoard", v: sec(0.1, 1), m: S05, pre: "under", star: true },
+      { at: 3.5, n: "gLift", t: "gLift", v: len(0.25), m: CM15, pre: "about" },
+      { at: 3.7, n: "mFox", t: "mFox", v: sec(0.5, 1), m: S05, pre: "about" },
+      { at: 4.3, n: "result", v: txt("108-109"), m: { key: "lossPts", vars: { p: 26 } } },
     ],
     track: {
       segs: [[2.6, 4.9]], top: 3.6, blocks: [3.24],

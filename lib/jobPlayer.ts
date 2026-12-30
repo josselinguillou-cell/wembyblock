@@ -1,14 +1,18 @@
+/** Instant d'un chiffre, et secondes nécessaires pour le lire */
+export type Stop = [t: number, read: number];
 /** Lecteur YouTube piloté par l'API IFrame (postMessage) : passages à vitesse réelle, puis au ralenti, sans le son. */
 export const YT = "https://www.youtube-nocookie.com";
 export type Mode = "both" | "slow" | "real" | null;
 export type Status = "hint" | "real" | "hintSlow" | "hintStart" | "refused";
-interface Options { frame: HTMLIFrameElement; d0: number; segs?: [number, number][]; onTime: (t: number, mode: Mode) => void; onStatus: (s: Status) => void }
+interface Options { frame: HTMLIFrameElement; d0: number; segs?: [number, number][]; stops: () => Stop[]; onTime: (t: number, mode: Mode) => void; onStatus: (s: Status) => void }
 
 export class JobPlayer {
   private last = { ct: 0, at: 0, rate: 1, state: -1 };
   private ready = false; private mode: Mode = null; private goal: number | null = null; private asked = 0; private seg = 0;
   /** auto : le bouton de lecture de YouTube lance aussi l'analyse, une fois. entered : le passage mesuré a commencé (une publicité peut le précéder). */
   private auto = true; private entered = false;
+  /** Au ralenti, arrêt sur image quand le chiffre suivant arrive trop vite */
+  private next: Stop[] = []; private resume = 0; private held = 0;
   private muted = false; private cut = false; private raf = 0; private hello: ReturnType<typeof setInterval>;
   private shown = NaN; private shownMode: Mode = null;
 
@@ -44,10 +48,11 @@ export class JobPlayer {
   }
   private play(mode: Mode, rate: number, t: number) {
     this.auto = false; this.entered = false; this.mode = mode; this.goal = this.o.d0 + t; this.asked = performance.now();
+    this.resume = 0; this.next = mode === "slow" ? this.o.stops().filter(([a]) => a > t) : [];
     this.cmd("setPlaybackRate", rate); this.sound(rate < 1); this.cmd("seekTo", this.goal, true); this.cmd("playVideo");
     this.o.onStatus(rate < 1 ? "hintSlow" : mode === "both" ? "hint" : "real");
   }
-  private free() { this.mode = null; this.cmd("setPlaybackRate", 1); this.sound(false); this.o.onStatus("real"); }
+  private free() { this.mode = null; this.resume = 0; this.cmd("setPlaybackRate", 1); this.sound(false); this.o.onStatus("real"); }
   real(mode: "both" | "real") { if (this.o.segs) this.play(mode, 1, this.o.segs[0][0] - 0.3); }
   slow(i = 0, from?: number) {
     const s = this.o.segs; if (!s) return;
@@ -60,14 +65,19 @@ export class JobPlayer {
     const { segs, d0 } = this.o, v = this.position(), t = v - d0;
     const playing = this.last.state === 1;
     if (segs && playing && this.auto) { this.auto = false; if (t > -5 && t < segs[0][0] + 0.6) { this.mode = "both"; this.o.onStatus("hint"); } }
-    if (this.goal != null && playing && v > this.goal - 0.6 && v < this.goal + 1.5) this.goal = null;
+    if (this.goal != null && playing && v > this.goal - 0.6 && v < this.goal + (this.mode === "slow" ? 0.3 : 1.5)) this.goal = null;
     if (this.goal != null && performance.now() - this.asked > 5000 && this.last.state !== 1) { this.asked = Infinity; this.o.onStatus("hintStart"); }
-    if (segs && this.mode && this.goal == null && playing) {
+    if (this.resume && performance.now() > this.resume) { this.resume = 0; this.cmd("playVideo"); }
+    else if (this.resume && playing && performance.now() > this.held + 800) this.resume = 0; // relancé à la main
+    if (segs && this.mode && this.goal == null && playing && !this.resume) {
       const end = segs[segs.length - 1][1];
       const out = t < segs[0][0] - 1 || t > end + 2;
       if (!out) this.entered = true;
       if (out) { if (this.entered) this.free(); }
-      else if (this.mode === "slow") { if (t > segs[this.seg][1] + 0.1) { if (this.seg < segs.length - 1) this.slow(this.seg + 1); else this.free(); } }
+      else if (this.next.length && t >= this.next[0][0]) {
+        const [a, read] = this.next.shift()!, end = segs[this.seg][1] + 0.1, wait = read - ((this.next[0]?.[0] < end ? this.next[0][0] : end) - a) / 0.25;
+        if (wait > 0.2) { this.held = performance.now(); this.resume = this.held + wait * 1000; this.cmd("pauseVideo"); }
+      } else if (this.mode === "slow") { if (t > segs[this.seg][1] + 0.1) { if (this.seg < segs.length - 1) this.slow(this.seg + 1); else this.free(); } }
       else if (t > end + 0.1) { if (this.mode === "both") this.slow(); else this.free(); }
     }
     if (segs && !(Math.abs(t - this.shown) < 0.004 && this.mode === this.shownMode)) { this.shown = t; this.shownMode = this.mode; this.o.onTime(t, this.mode); }

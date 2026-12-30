@@ -544,7 +544,7 @@
     "slow": "Ralenti seul",
     "real": "Vitesse réelle",
     "hint": "Une fois à vitesse réelle, puis au ralenti.",
-    "hintSlow": "Ralenti, quatre fois moins vite, sans le son.",
+    "hintSlow": "Ralenti sans le son, avec des arrêts sur image pour lire les chiffres.",
     "hintStart": "Si rien ne démarre, touchez d’abord le bouton de lecture de la vidéo.",
     "refused": "YouTube refuse la lecture de cette vidéo ici.",
     "sheet": "Chiffres de la feuille de match officielle.",
