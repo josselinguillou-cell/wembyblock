@@ -30,10 +30,10 @@ export function TicketBar({ d, api, save, onAbout }: { d: Ticket; api: NextGame 
         <Link href={`/${lang}`} onClick={() => { if (location.pathname === `/${lang}`) scrollTo({ top: 0, behavior: "smooth" }); }} className="shrink-0 font-disp text-xl font-semibold whitespace-nowrap uppercase max-sm:py-2 max-sm:text-[15px] max-sm:leading-[1.15]">Wemby <span className="text-teal">{"//"}</span> <br className="sm:hidden" />No-fly zone</Link>
         <Nav />
         <i aria-hidden="true" className="mr-auto lg:hidden" />
+        {ticket}
         <LangSwitch />
         {/* « À propos » reste accessible depuis le pied de page. */}
         <button className="btn w-11 shrink-0 px-0 max-xl:hidden" aria-label={tr("common.about")} title={tr("common.about")} onClick={onAbout}><Info size={18} aria-hidden="true" /></button>
-        {ticket}
       </div>
     </header>
   );
@@ -48,7 +48,6 @@ export function TicketBar({ d, api, save, onAbout }: { d: Ticket; api: NextGame 
   const ics = () => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Contres Wembanyama//FR", "BEGIN:VEVENT", `UID:${stamp(t)}-spurs`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(t)}`, `DTEND:${stamp(end)}`, `SUMMARY:${title}`, `LOCATION:${g[3].replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
   return bar(
     <div ref={box} className="relative flex shrink-0 items-center gap-2 sm:gap-3">
-      <button className="btn w-11 px-0 max-sm:hidden" aria-label={tr("ticket.add")} aria-expanded={menu} onClick={() => setMenu(!menu)}><CalendarPlus size={18} aria-hidden="true" /></button>
       <motion.div className="relative isolate flex h-11 min-w-0 shrink-0 items-center gap-2.5 px-3.5 text-[#0b1016] drop-shadow-[0_0_14px_#00B2A955] max-[399px]:gap-1.5 max-[399px]:px-2.5" initial={{ opacity: 0, y: -24, rotateX: 50 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
         <span aria-hidden="true" className="ticket absolute inset-0 -z-10" />
         <span aria-hidden="true" className={`relative size-2.5 shrink-0 rounded-full max-sm:hidden ${live ? "bg-rose text-rose" : "bg-live text-live"}`}><i className="onde" /></span>
@@ -61,6 +60,7 @@ export function TicketBar({ d, api, save, onAbout }: { d: Ticket; api: NextGame 
         {/* Sur téléphone, toucher le billet ouvre le menu du calendrier. */}
         <button className="absolute inset-0 rounded-lg sm:hidden" aria-label={tr("ticket.add")} aria-expanded={menu} onClick={() => setMenu(!menu)} />
       </motion.div>
+      <button className="btn w-11 px-0 max-sm:hidden" aria-label={tr("ticket.add")} aria-expanded={menu} onClick={() => setMenu(!menu)}><CalendarPlus size={18} aria-hidden="true" /></button>
       {menu && (
         <div className="card absolute top-13 right-0 z-10 grid w-60 p-1.5 text-sm shadow-xl">
           <a className="flex min-h-11 items-center rounded-lg px-3 hover:bg-line" target="_blank" rel="noopener noreferrer" href={`https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: title, dates: `${stamp(t)}/${stamp(end)}`, location: g[3] })}`}>{tr("ticket.google")}</a>
