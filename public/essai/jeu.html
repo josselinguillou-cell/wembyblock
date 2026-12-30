@@ -200,7 +200,7 @@ $("son").onclick=()=>{son=!son;majSon();try{localStorage.videurSon=son?"1":"0"}c
 /* ---- Partie ---- */
 let allure=1,maxi=1,V=[],t=0,etat="attente",gel=0,secousse=0,pulse=-1,bulle=null,fx=[],res,ecarts,der=performance.now(),vue=[0,-60,400,660],affiche=null,filet=0;
 const dire=(k,d=1.1)=>{bulle={x:hasard(DIT[k]),a:t+d}};
-function commence(){
+function commence(){dispatchEvent(new Event("jeu:debut"));
  const suite=tirage();let q=0;
  V=suite.map(([genre,ecart,saut,role,nf=0],i)=>{saut=max(SAUT_MIN,saut);q+=max(ECART_MIN,ecart);const ami=genre==="ami",gros=role==="colosse",vit=gros?95:min(VIT_MAX,150+i*4),feinte=nf*(.42+random()*.2),tc=q*TEMPS;
   const x0=min(-70,vue[0]-70);
@@ -258,7 +258,7 @@ function termine(){
  const m=ecarts.length?ecarts.reduce((a,b)=>a+b)/ecarts.length:null;let rec=null;try{rec=localStorage.videurRecord;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.videurRecord=net}catch{}
  $("precis").textContent=(m==null?"":`En moyenne à ${m.toFixed(2).replace(".",",")} s du moment parfait. `)+`Rythme maximal : ×${maxi.toFixed(1).replace(".",",")}. `+(rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`);
  texte=`Le Videur, fiche de paie : ${res.ok} contres sur ${adv}, dont ${res.top} parfaits, rythme ×${maxi.toFixed(1).replace(".",",")}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
- $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1);
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1);
 }
 function dessine(){
  wemby(t);
@@ -293,5 +293,6 @@ requestAnimationFrame(image);
 window.__jeu={get t(){return t},get V(){return V},get etat(){return etat},get res(){return res},get allure(){return allure},get maxi(){return maxi},touche,fen,ALLURE,GESTE,ECART_MIN,get geste(){return t-bras.t}};
 }
 </script>
+<script src="classement.js" data-jeu="videur"></script>
 </body>
 </html>

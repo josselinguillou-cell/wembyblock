@@ -152,7 +152,7 @@ function vague([b,c,role=""],t0){
   for(let i=0;i<c;i++)l.push(objet(hasard(COURSES),t0+entre(0,.3),entre(90,300),floor(random()*2),entre(40,360)));
   const cs=l.filter((o)=>!o.b);if(essai>300||l.every((o)=>!o.b||libre(o,cs)))return{role,o:l,b,fautes:0,contres:0,lot:0,fin:max(...l.map((o)=>o.t0+vol(o)))}}
 }
-function commence(){
+function commence(){dispatchEvent(new Event("jeu:debut"));
  const suite=[...DEBUT,...melange(SUITE.flatMap(([n,...x])=>Array.from({length:n},()=>x))),FINALE];let q=TEMPS*3;
  V=suite.map((x,i)=>{const v=vague(x,q);q+=TEMPS*(i<3?5:x[0]+x[1]>=4?hasard([4,4.5]):hasard([3,3.5,4]));if(i===suite.length-2)q+=TEMPS;return v});
  O=V.flatMap((v)=>v.o.map((o)=>(o.v_=v,o)));res={ok:0,lots:0,partis:0,casse:0,record:0};allure=maxi=ALLURE[0];t=0;pulse=-1;bulle=affiche=null;fx=[];trace=[];doigt=null;gel=0;tamp=0;etat="jeu";mine("rire");
@@ -201,7 +201,7 @@ function termine(){
  const ry=maxi.toFixed(1).replace(".",",");
  $("precis").textContent=`Meilleur geste : ${res.record} ballon${res.record>1?"s":""}. Rythme maximal\u00a0:\u00a0×${ry}. `+(rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`);
  texte=`Le Caissier, fiche de paie : ${res.ok} ballons contrés sur ${tot}, ${res.lots} lots de trois, rythme ×${ry}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
- $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
 function dessine(dt){
  const ms=performance.now();
  let s="";for(const o of O){const z=t-o.t0;if(z<0)continue;
@@ -240,5 +240,6 @@ requestAnimationFrame(image);
 window.__jeu={get t(){return t},get O(){return O},get V(){return V},get etat(){return etat},get res(){return res},get maxi(){return maxi},get allure(){return allure},set allure(x){allure=x},get doigt(){return doigt},pos,vol,vivant,pose,glisse,leve,RAYON,ALLURE,G};
 }
 </script>
+<script src="classement.js" data-jeu="caissier"></script>
 </body>
 </html>

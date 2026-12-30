@@ -132,7 +132,7 @@ const melange=(a)=>{for(let i=a.length-1;i>0;i--){const j=floor(random()*(i+1));
 const reste=()=>C.filter((c)=>c.h>0).length,total=OUV.reduce((s,o)=>s+o.c.length,0),larg=()=>PLANCHE[niv];
 function monte(n){niv=n;const o=OUV[n],h=melange([...COUPS[n]]);C=o.c.map(([a,b],i)=>({x:a,y:b,h:h[i],m:h[i],f:-9}));SC=[...Array(o.s)].map((_,i)=>({y:o.s>1&&i?308:o.s>1?120:316,a:[60,340],p:random()*6,v:i?1.1:.9,x:200,f:-9}));if(o.s>1)SC[0].y=203;
  L=L.filter((b)=>b.y<PY);if(L.length>1)L.length=1;phase="pose";z0=t;$("nb").textContent=res.clous}
-function commence(){res={clous:0,ouvrages:0,contres:0,tirs:0,chutes:0,fini:false};t=0;temps=DUREE;pulse=-1;bulle=affiche=null;fx=[];ecl=[];x=but=200;vx=0;L=[];tirs=TIRS.map((q)=>q+entre(-1.5,1.5));ann=null;fini=null;touches={};etat="jeu";
+function commence(){dispatchEvent(new Event("jeu:debut"));res={clous:0,ouvrages:0,contres:0,tirs:0,chutes:0,fini:false};t=0;temps=DUREE;pulse=-1;bulle=affiche=null;fx=[];ecl=[];x=but=200;vx=0;L=[];tirs=TIRS.map((q)=>q+entre(-1.5,1.5));ann=null;fini=null;touches={};etat="jeu";
  $("pts").innerHTML="<i></i>".repeat(OUV.length);$("debut").hidden=$("fin").hidden=true;der=performance.now();monte(0)}
 const enMain=()=>L.find((b)=>b.main);
 function sert(){if(!enMain()&&!L.some((b)=>!b.client))L.push({x,y:PY-RB,vx:0,vy:0,main:true,z:t,a:0})}
@@ -185,7 +185,7 @@ function termine(){
  let rec=null;try{rec=localStorage.menuisierRecord;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.menuisierRecord=net}catch{}
  $("precis").textContent=rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`;
  texte=`Le Menuisier, fiche de paie : ${res.clous} clous plantés sur ${total}, ${res.ouvrages} ouvrages sur ${OUV.length}, ${res.contres} contres. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
- $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
 /* ---- Images ---- */
 const piece=([X,Y,w,h],i)=>{const v=h>w;return`<rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="3" fill="${i%2?"#c98f55":"#d7a46a"}" ${T}/>`+(v?`<path d="M${X+w*.32} ${Y+10}V${Y+h-12}M${X+w*.68} ${Y+24}V${Y+h-30}" stroke="#a8713c" stroke-width="2" stroke-linecap="round"/>`:`<path d="M${X+12} ${Y+h*.35}H${X+w-30}M${X+34} ${Y+h*.68}H${X+w-12}" stroke="#a8713c" stroke-width="2" stroke-linecap="round"/>`)};
 function clou(c){const z=t-c.f,e=c.h>0?.72+c.h*.13:.62,b=z<.12?1-.22*(1-z/.12):1;if(c.h<=0)return pl(c.x,c.y,0,1,`<circle r="8" fill="#a8713c" ${T}/><circle r="5.500" fill="#ffd84a"/>`);
@@ -246,5 +246,6 @@ requestAnimationFrame(image);
 window.__jeu={get t(){return t},get L(){return L},get C(){return C},get x(){return x},set but(v){but=v},get niv(){return niv},get phase(){return phase},get etat(){return etat},get res(){return res},get temps(){return temps},part,larg,PY,RB,X1,X2,total};
 }
 </script>
+<script src="classement.js" data-jeu="menuisier"></script>
 </body>
 </html>

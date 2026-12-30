@@ -139,7 +139,7 @@ function lance(sorte,f,y,tc,role=""){
   else{o.zb=entre(.35,.75);o.w=(SOL-y+G/2*o.zb*o.zb)/o.zb}
   let ok=true;for(let z=0;z<D;z+=.05){const q=py(o,z);if(q>SOL+2||q<-45)ok=false}
   if(ok)return o;if(k>60){f="tendu"}}}
-function commence(){
+function commence(){dispatchEvent(new Event("jeu:debut"));
  const suite=melange(LOT.flatMap(([n,g])=>Array(n).fill(g)));O=[lance("ballon","tendu",190,2.6,"essai"),lance("colis","tendu",300,4.6,"colis1")];
  let tc=4.6,y=300;const place=(ny,base)=>{const mini=ALLURE[2]*(REACTION+abs(ny-y)/BRAS_V);tc+=max(mini,base);y=ny;return tc};
  for(const g of suite){const ny=entre(HAUT+12,BAS-12),q=place(ny,TEMPS*hasard([1.5,2,2,2.5,3]));
@@ -184,7 +184,7 @@ function termine(){
  const ry=maxi.toFixed(1).replace(".",",");
  $("precis").textContent=`Détente totale : 0 cm. Rythme maximal\u00a0:\u00a0×${ry}. `+(rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`);
  texte=`Le Magasinier, fiche de paie : ${res.ok} ballons bloqués sur ${tot} sans sauter, dont ${res.paume} pleine paume, rythme ×${ry}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
- $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
 function dessine(){
  let s="";
  for(const o of O){
@@ -224,5 +224,6 @@ requestAnimationFrame(image);
 window.__jeu={get t(){return t},get O(){return O},get etat(){return etat},get res(){return res},get maxi(){return maxi},get allure(){return allure},set allure(x){allure=x},get main(){return main},set vise(y){vise=borne(y)},duree,px,py,PRISE,COLIS,ALLURE,vue:()=>vue};
 }
 </script>
+<script src="classement.js" data-jeu="magasinier"></script>
 </body>
 </html>

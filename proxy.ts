@@ -13,4 +13,4 @@ export function proxy(request: NextRequest) {
 }
 
 /** Jamais redirigés vers une langue : ce que lisent les moteurs de recherche et tous les fichiers (dernier motif : toute adresse contenant un point). */
-export const config = { matcher: ["/((?!sitemap\\.xml$|robots\\.txt$|manifest\\.webmanifest$|favicon\\.ico$|api/|admin-videos$|_next/|_vercel/|data/|images/|.*\\..*).*)"] };
+export const config = { matcher: ["/((?!sitemap\\.xml$|robots\\.txt$|manifest\\.webmanifest$|favicon\\.ico$|api/|admin-videos$|admin-classement$|_next/|_vercel/|data/|images/|.*\\..*).*)"] };

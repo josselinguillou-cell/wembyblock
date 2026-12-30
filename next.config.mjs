@@ -38,6 +38,7 @@ const config = {
         ],
       },
       // Page privée : miniatures YouTube et Bilibili autorisées, jamais référencée. robots.txt en interdit aussi l'exploration.
+      { source: "/admin-classement", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/admin-videos", headers: [cspHeader(" https://i.ytimg.com https://*.hdslb.com"), { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       // Essais privés : jamais référencés.
       { source: "/essai/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },

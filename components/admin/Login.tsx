@@ -2,7 +2,7 @@
 import { type FormEvent, useState } from "react";
 
 /** onDone : appelé après la connexion ; par défaut, la page se recharge et affiche l'éditeur. */
-export function Login({ onDone = () => location.reload(), expired }: { onDone?: () => void; expired?: boolean }) {
+export function Login({ onDone = () => location.reload(), expired, titre = "Gestion des vidéos" }: { onDone?: () => void; expired?: boolean; titre?: string }) {
   const [password, setPassword] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -19,7 +19,7 @@ export function Login({ onDone = () => location.reload(), expired }: { onDone?: 
   };
   return (
     <form onSubmit={submit} className="card w-full max-w-sm p-6">
-      <h1 className="font-disp text-2xl font-medium uppercase">Gestion des vidéos</h1>
+      <h1 className="font-disp text-2xl font-medium uppercase">{titre}</h1>
       {expired && <p className="note mt-2">Votre session a expiré. Votre saisie est conservée.</p>}
       <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
       <label className="mt-5 block text-sm text-mut" htmlFor="mdp">Mot de passe</label>

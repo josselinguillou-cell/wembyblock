@@ -171,7 +171,7 @@ const melange=(a)=>{for(let i=a.length-1;i>0;i--){const j=floor(random()*(i+1));
 const COUL=["#d7a46a","#c98f55","#e6bc86","#b9793f"];
 /* même composition à chaque partie, ordre tiré au sort ; toujours un grand colis pour commencer */
 function commande(){const a=LOT.flatMap(([k,w,h,q])=>[...Array(q)].map(()=>({k,w,h}))),g=a.findIndex((c)=>c.k==="grand"),p=a.splice(g,1)[0];return[p,...melange(a)].map((c,i)=>({...c,c:COUL[i%4],r:random()}))}
-function commence(){res={casse:0,contres:0,rates:0,poses:0,max:0};t=0;n=0;pulse=-1;bulle=affiche=null;fx=[];tour=[];arb.clear();corps.length=0;
+function commence(){dispatchEvent(new Event("jeu:debut"));res={casse:0,contres:0,rates:0,poses:0,max:0};t=0;n=0;pulse=-1;bulle=affiche=null;fx=[];tour=[];arb.clear();corps.length=0;
  corps.push(boite(PX,SOL+100,4000,200,{fixe:true,sol:true}),boite(PX,(PALETTE+SOL)/2,PL*2,SOL-PALETTE,{fixe:true}));
  ordre=commande();const s=random()<.5?1:-1;vents=VENT.map((v)=>v*s);vent=0;som=PALETTE;cam=0;nac=SOL;reste=0;
  $("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(NB);$("debut").hidden=$("fin").hidden=true;der=performance.now();etat="jeu";C={phase:"vise",z:0,s:-9,p:-PI/2}}
@@ -227,7 +227,7 @@ function termine(){
  let rec=null;try{rec=localStorage.livreurTour;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.livreurTour=net}catch{}
  $("precis").textContent=rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`;
  texte=`Le Livreur, fiche de paie : ${k} colis empilés sur ${NB}, ${e} étages, ${res.contres} contres sur ${R}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
- $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
 /* ---- Images ---- */
 function carton(w,h,c,r){const x=-w/2,y=-h/2,b=min(16,w*.2);return`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}" ${T}/><rect x="${-b/2}" y="${y+1.2}" width="${b}" height="${h-2.4}" fill="#f2dcb9"/>`+(r<.34?`<path d="M${x+9} ${-y-6}v-13m-4 4l4 -4l4 4M${x+20} ${-y-6}v-13m-4 4l4 -4l4 4" fill="none" stroke="${N}" stroke-width="2"/>`:r<.67&&w>60?`<rect x="${-x-30}" y="${y+6}" width="23" height="14" rx="1" fill="#fff" stroke="${N}" stroke-width="1.800"/><path d="M${-x-26} ${y+11}h15M${-x-26} ${y+15}h9" stroke="${N}" stroke-width="1.600"/>`:`<circle cx="${-x-13}" cy="${-y-12}" r="6.500" fill="#c81f45"/>`)}
 /* manche à air : k de -1 à 1 */
@@ -288,5 +288,6 @@ requestAnimationFrame(image);
 window.__jeu={get t(){return t},get C(){return C},get etat(){return etat},get res(){return res},get tour(){return tour},get n(){return n},get vent(){return vent},corps,tape,viseX,haut,VOLT,PX,visable,sommet};
 }
 </script>
+<script src="classement.js" data-jeu="livreur"></script>
 </body>
 </html>

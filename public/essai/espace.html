@@ -141,7 +141,7 @@ function carte(){const l=melange([...Array(NB-3)].map((_,i)=>i+3)),mob=l.slice(0
  SA=[];for(const i of h){if(SA.length>=SATS)break;const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L=hypot(dx,dy);
   for(let e=0;e<14;e++){const c=random()<.5?-1:1,k=entre(.42,.6),d=entre(48,84),q={x:mel(a.x,b.x,k)-dy/L*c*d,y:mel(a.y,b.y,k)+dx/L*c*d,a:entre(-30,30),f:random()*6,i};if(q.x<14||q.x>386||P.some((u)=>hypot(u.x-q.x,u.y-q.y)<orb(u)+36+u.mob))continue;if(min(fenetre(a,b,1,[q]),fenetre(a,b,-1,[q]))>=FEN_MIN){SA.push(q);break}}}
  ET=melange([...Array(NB-1)].map((_,i)=>i)).slice(0,ETOILES).map((i)=>{const a=P[i],b=P[i+1],k=entre(.44,.56);return{x:mel(a.x,b.x,k)+entre(-14,14),y:mel(a.y,b.y,k),i}}).filter((e)=>!SA.some((s)=>hypot(s.x-e.x,s.y-e.y)<46))}
-function commence(){res={planetes:0,etoiles:0,perdus:0,lune:false,oxy:0};t=0;oxy=OXY;pulse=-1;bulle=affiche=null;fx=[];trace=[];cam=0;k0=0;lib=false;carte();etat="jeu";phase="contre";z0=0;appui=false;tApp=-9;
+function commence(){dispatchEvent(new Event("jeu:debut"));res={planetes:0,etoiles:0,perdus:0,lune:false,oxy:0};t=0;oxy=OXY;pulse=-1;bulle=affiche=null;fx=[];trace=[];cam=0;k0=0;lib=false;carte();etat="jeu";phase="contre";z0=0;appui=false;tApp=-9;
  B={x:-30,y:200,vx:0,vy:0,p:null,der:-1,q:0};$("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(NB);$("debut").hidden=$("fin").hidden=true;der=performance.now()}
 const MAINC=()=>[WX+HX,SOL-(432+22)*S-46]; // endroit du contre de départ
 const proche=(q=0)=>{let m=null,d0=1e9;for(const p of P){const d=hypot(px(p)-B.x-B.vx*q,p.y-B.y-B.vy*q);if(d<portee(p)&&d<d0){d0=d;m=p}}return m};
@@ -186,7 +186,7 @@ function termine(){
  let rec=null;try{rec=localStorage.astronauteRecord;rec=rec==null?null:+rec;if(rec==null||net>rec)localStorage.astronauteRecord=net}catch{}
  $("precis").textContent=rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`;
  texte=`L’Astronaute, fiche de paie : ${res.planetes} planètes sur ${NB}, ${res.etoiles} étoiles${res.lune?", ballon livré sur la lune":""}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
- $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
 /* ---- Images ---- */
 const FIXES=[...Array(90)].map((_,i)=>[(i*197)%1500-550,(i*331)%760,i%5?1.6:2.8,i%3]);
 function planete(p,x,on){const r=p.r,[a,b]=p.c;let s="";
@@ -257,5 +257,6 @@ requestAnimationFrame(image);
 window.__jeu={get t(){return t},get B(){return B},get P(){return P},get SA(){return SA},get ET(){return ET},get LUNE(){return LUNE},get phase(){return phase},get etat(){return etat},get res(){return res},get oxy(){return oxy},get appui(){return appui},presse,releve,px,vit,portee,proche,NB,PASY,G1,G2,orb,fenetre};
 }
 </script>
+<script src="classement.js" data-jeu="astronaute"></script>
 </body>
 </html>

@@ -166,7 +166,7 @@ function nouvelle(){const pr=course===0;
  C={pr,phase:"oups",z:t,d:0,x:0,cible:1,gap:pr?AVANCE[0]:mel(AVANCE[1],AVANCE[2],(course-1)/(COURSES-2)),chrono:CHRONO,R:rangees(pr),chute:0,tenu:0,vx:0,appris:!pr,ph:0,
   vol:{peau:hasard(PEAUX),mail:hasard(MAILLOTS),cc:hasard(["#221611","#5b3218","#e0a83c"]),num:floor(random()*54)+1}};
  dire("oups",1);note(500,180,.3,.12,"square")}
-function commence(){course=0;res={ok:0,rate:0,cles:0,chutes:0,reste:0,sec:[]};allure=maxi=ALLURE[0];t=0;pulse=-1;bulle=affiche=null;fx=[];etat="jeu";$("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(COURSES);$("debut").hidden=$("fin").hidden=true;der=performance.now();nouvelle()}
+function commence(){dispatchEvent(new Event("jeu:debut"));course=0;res={ok:0,rate:0,cles:0,chutes:0,reste:0,sec:[]};allure=maxi=ALLURE[0];t=0;pulse=-1;bulle=affiche=null;fx=[];etat="jeu";$("nb").textContent=0;$("pts").innerHTML="<i></i>".repeat(COURSES);$("debut").hidden=$("fin").hidden=true;der=performance.now();nouvelle()}
 function bouge(s){if(etat!=="jeu"||!C||C.phase!=="course")return;const n=min(2,max(0,C.cible+s));if(n===C.cible)return;C.cible=n;C.appris=true;bruit(1200,.07,.12)}
 const zv=()=>C.gap*.25+.34;
 function percute(r,c){const k=r.o[c];if(!k)return;r.o[c]=null;
@@ -210,7 +210,7 @@ function termine(){
  const m=res.sec.length?min(...res.sec):null;
  $("precis").textContent=(m==null?"":`Dépannage le plus rapide\u00a0: ${virg(m)}\u00a0s. `)+(rec==null?"":net>rec?"Nouveau record !":`Votre record : ${eur(rec)}.`);
  texte=`Le Dépanneur, fiche de paie : ${res.ok} ballons récupérés sur ${COURSES}${m==null?"":`, le plus rapide en ${virg(m)} s`}. ${net<0?"Je leur dois":"Net à payer"} : ${eur(abs(net))}. « ${avis} »`;
- $("copie").textContent="Copier ma fiche";$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
+ $("copie").textContent="Copier ma fiche";dispatchEvent(new CustomEvent("jeu:fin",{detail:net}));$("fin").hidden=false;$("fin").scrollTop=0;$("re").focus({preventScroll:true});note(1200,1200,.1,.12,"triangle");note(1600,1600,.3,.12,"triangle",.1)}
 function dessine(){
  let s="";const pas=.7,ph=decor%pas;for(let z=9;z>-.4;z-=pas){const a=z-ph,b=a+.3;if(a<-.33)continue;for(const c of[-.53,.53])s+=`<path d="M${r1(ecX(c-.025,b))} ${r1(ecY(b))}L${r1(ecX(c+.025,b))} ${r1(ecY(b))}L${r1(ecX(c+.025,a))} ${r1(ecY(a))}L${r1(ecX(c-.025,a))} ${r1(ecY(a))}Z" fill="#fff"/>`}$("lignes-r").innerHTML=s;
  s="";for(let i=floor(decor/.55)+12;i>=floor(decor/.55)-1;i--){const z=i*.55-decor;if(z<-.3||z>6)continue;const c=i%2?-1:1;s+=pl(ecX(c*(2.55+(i*7%5)*.12),z),ecY(z),0,ech(z)*1.15,i%9===4||i%9===7?GARAGE:ARBRE)}$("decor").innerHTML=s;
@@ -273,5 +273,6 @@ requestAnimationFrame(image);
 window.__jeu={get t(){return t},get C(){return C},get course(){return course},get etat(){return etat},get res(){return res},get maxi(){return maxi},get allure(){return allure},set allure(x){allure=x},bouge,zv,ALLURE,ROULE_Z,ECART,ECART2,GLISSE};
 }
 </script>
+<script src="classement.js" data-jeu="depanneur"></script>
 </body>
 </html>
