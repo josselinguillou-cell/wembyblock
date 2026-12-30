@@ -105,7 +105,7 @@ function Analysis({ job }: { job: Job }) {
     return () => p.stop();
   }, [d0, segs]);
   // L'adresse du lecteur ne change pas avec la langue du site : la lecture en cours n'est pas interrompue.
-  const [src] = useState(() => `${YT}/embed/${job.video}?${new URLSearchParams({ start: String(segs ? Math.floor(d0 + segs[0][0]) : 0), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`);
+  const [src] = useState(() => `${YT}/embed/${job.video}?${new URLSearchParams({ start: String(Math.floor(d0 + (segs?.[0][0] ?? 0))), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`);
 
   const t = hover ?? now.t, inside = !!segs && t >= segs[0][0] && t <= segs[segs.length - 1][1] + 0.2;
   let cur = -1;
@@ -117,7 +117,7 @@ function Analysis({ job }: { job: Job }) {
       <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)]">
         <div className="aspect-video min-h-52 w-full overflow-hidden rounded-xl border border-line bg-black">
           {config.iframe ? <iframe ref={frame} title={tr("jobs.video")} src={src} className="size-full" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-            : <div className="grid size-full place-content-center"><ExtLink href={watchUrl(job.video, segs ? Math.floor(d0 + segs[0][0]) : 0)} main>{tr("clip.watch")}</ExtLink></div>}
+            : <div className="grid size-full place-content-center"><ExtLink href={watchUrl(job.video, Math.floor(d0 + (segs?.[0][0] ?? 0)))} main>{tr("clip.watch")}</ExtLink></div>}
         </div>
         <Big n={label(i, f)} v={live != null ? show(i, f.v, live) : f.v.k === "n" ? tr("common.blocks", { n: f.v.v }) : value(i, f)} m={margin(i, f.m)} t={f.t && tr(k(`f.${f.t}.t`))} />
       </div>

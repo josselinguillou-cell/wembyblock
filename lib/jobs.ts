@@ -1,6 +1,6 @@
 /**
  * Les jobs d'été : un métier par contre. L'humour est dans les textes (messages/, « jobs »), jamais dans les données.
- * Les temps sont en secondes de la vidéo, moins `d0`. `segs` : passages mesurés image par image ; absent tant que la vidéo n'est pas relevée.
+ * Les temps sont en secondes de la vidéo, moins `d0` (départ du lecteur tant que la vidéo n'est pas mesurée). `segs` : passages mesurés image par image ; absent tant que la vidéo n'est pas relevée.
  */
 export type Curve = [t: number, m: number][];
 export type Value =
@@ -71,7 +71,7 @@ export const JOBS: Job[] = [
     },
   },
   {
-    id: "magasinier", video: "U8JaKm47DkI", d0: 0, customers: ["DaQuan Jeffries"], score: ["Hornets", 67, "Spurs", 57], quarter: 3, clock: "9:54", date: "2025-02-07",
+    id: "magasinier", video: "U8JaKm47DkI", d0: 115, customers: ["DaQuan Jeffries"], score: ["Hornets", 67, "Spurs", 57], quarter: 3, clock: "9:54", date: "2025-02-07",
     rest: { n: "kRest", t: "kRest", v: len(0), m: { key: "si" } },
     facts: [
       { n: "gLift", v: len(0), m: { key: "si" }, star: true },
