@@ -32,9 +32,8 @@ html:is(:lang(zh), :lang(ja)) {
 }
 
 @layer base {
-  html { color-scheme: dark; background: var(--color-bg); scroll-padding-top: 144px; --barres: 65px; -webkit-text-size-adjust: 100%; }
-  /* Hauteur prise par la barre du match et le menu : le menu est en bas de l'écran sous 1024 px */
-  @media (min-width: 64rem) { html { --barres: 114px; } }
+  html { color-scheme: dark; background: var(--color-bg); scroll-padding-top: 88px; --barres: 65px; -webkit-text-size-adjust: 100%; }
+  /* Hauteur prise par la barre du match et le menu : sous 1024 px, le menu est en bas de l'écran */
   @media (max-width: 63.99rem) { html { --barres: 122px; } body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); } }
   body { margin: 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); background: linear-gradient(#ffffff08 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0 / 56px 56px, var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); overflow-x: clip; }
   h1, h2, h3 { font-family: var(--font-disp); text-transform: uppercase; line-height: 1.05; text-wrap: balance; }

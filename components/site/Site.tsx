@@ -12,7 +12,6 @@ import { About } from "./About";
 import { type Dash, DashContext, type Drawer, type Shell, ShellContext } from "./context";
 import { Footer } from "./Footer";
 import { useI18n } from "./i18n";
-import { Nav } from "./Nav";
 import { TicketBar } from "./TicketBar";
 import { EASE, Tip, Title } from "./ui";
 import { VideoDrawer } from "./VideoDrawer";
@@ -29,7 +28,6 @@ export function Site({ summary, config, children }: { summary: Summary; config: 
   return (
     <MotionConfig reducedMotion="user">
       <TicketBar d={s.ticket} api={api} save={save} onAbout={() => setAbout(true)} />
-      <Nav />
       <main>
         <ShellContext value={shell}>
           {!isPage(page) ? children : (
