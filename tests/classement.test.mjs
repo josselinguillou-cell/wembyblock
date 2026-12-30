@@ -33,3 +33,13 @@ test("session et retour", () => {
   assert.equal(c.retourSur("/essai/jeu.html"), "/essai/jeu.html");
   for (const r of ["https://exemple.fr", "//exemple.fr/essai/jeu.html", "/essai/../fr", null]) assert.equal(c.retourSur(r), "/essai/classement.html");
 });
+
+test("base trouvée malgré un préfixe choisi dans Vercel", () => {
+  const { KV_REST_API_URL: u, KV_REST_API_TOKEN: t } = process.env;
+  Object.assign(process.env, { GOOGLE_CLIENT_ID: "i", GOOGLE_CLIENT_SECRET: "s" });
+  delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN;
+  process.env.SCORES_KV_REST_API_READ_ONLY_TOKEN = "lecture";
+  assert.equal(c.ouvert(), false);
+  Object.assign(process.env, { SCORES_KV_REST_API_URL: u, SCORES_KV_REST_API_TOKEN: t });
+  assert.equal(c.ouvert(), true);
+});
