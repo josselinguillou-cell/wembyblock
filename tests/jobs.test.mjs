@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { at, jobImage, JOBS, SOON } from "../lib/jobs.ts";
+import { at, jobImage, JOBS } from "../lib/jobs.ts";
 import { segmentAt } from "../lib/jobPlayer.ts";
 
 const M = JSON.parse(await readFile(new URL("../messages/fr.json", import.meta.url), "utf8")).jobs;
 
 test("chaque job a son dessin, son nom et ses textes", () => {
-  for (const id of [...JOBS.map((j) => j.id), ...SOON]) { assert.ok(existsSync(new URL(`../public${jobImage(id)}`, import.meta.url)), id); assert.ok(M[id].name, id); }
+  for (const id of JOBS.map((j) => j.id)) { assert.ok(existsSync(new URL(`../public${jobImage(id)}`, import.meta.url)), id); assert.ok(M[id].name, id); }
   for (const j of JOBS) {
     assert.ok(M[j.id].line);
     for (const f of [j.rest, ...j.facts, ...(j.track ? [j.track.before] : [])]) {

@@ -3,7 +3,7 @@ import { Play } from "lucide-react";
 import Link from "next/link";
 import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type I18n, type Key, LOCALE } from "@/lib/i18n";
-import { at, type Fact, type Job, jobImage, JOBS, type JobId, type Margin, SOON, type Tracking, type Value } from "@/lib/jobs";
+import { at, type Fact, type Job, jobImage, JOBS, type JobId, type Margin, type Tracking, type Value } from "@/lib/jobs";
 import { JobPlayer, type Mode, segmentAt, type Status, YT, type Stop } from "@/lib/jobPlayer";
 import { watchUrl } from "@/lib/videoSources";
 import { useDash } from "./context";
@@ -20,7 +20,7 @@ const margin = (i: I18n, m: Margin) => ("pm" in m ? `± ${show(i, m.pm)}` : i.tr
 const label = (i: I18n, f: Fact) => { const key = `f.${f.n}.n`; return i.tr(k(["toBasket", "result"].includes(f.n) ? f.n : key)); };
 const value = (i: I18n, f: Fact) => (f.pre ? i.tr(k(f.pre), { v: show(i, f.v) }) : show(i, f.v));
 
-/** Les sept personnages ; ceux qui n'ont pas encore leur contre restent grisés */
+/** Les sept personnages */
 function Cards({ job, pick }: { job: JobId; pick: (id: JobId) => void }) {
   const { tr } = useI18n(), row = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -35,18 +35,12 @@ function Cards({ job, pick }: { job: JobId; pick: (id: JobId) => void }) {
           <Drawing id={j.id} /><span className={name}>{tr(k(`${j.id}.name`))}</span>
         </button>
       ))}
-      {SOON.map((id) => (
-        <div key={id} className={`${card} bg-line text-mut`}>
-          <Drawing id={id} dim /><span className={name}>{tr(k(`${id}.name`))}</span>
-          <span className="absolute right-2 bottom-14 rounded-md bg-bg px-2 py-1 text-xs font-medium text-ink">{tr("jobs.soon")}</span>
-        </div>
-      ))}
     </div>
   );
 }
 // Dessins vectoriels du site : rien à optimiser côté serveur.
 // eslint-disable-next-line @next/next/no-img-element
-const Drawing = ({ id, dim, className = "" }: { id: string; dim?: boolean; className?: string }) => <img src={jobImage(id)} alt="" width={200} height={250} loading="lazy" decoding="async" className={`block aspect-4/5 w-full ${dim ? "opacity-70" : ""} ${className}`} />;
+const Drawing = ({ id, className = "" }: { id: string; className?: string }) => <img src={jobImage(id)} alt="" width={200} height={250} loading="lazy" decoding="async" className={`block aspect-4/5 w-full ${className}`} />;
 
 const Big = ({ n, v, m, t }: { n: string; v: ReactNode; m: string; t?: string }) => (
   <section className="card flex min-h-52 flex-col justify-center p-5 sm:p-6">
@@ -170,7 +164,7 @@ export function JobsTab() {
 
 /** Encart de l'accueil : les personnages, puis la page */
 export function JobsBanner() {
-  const { tr, lang } = useI18n(), all = useMemo(() => [...JOBS.map((j) => j.id), ...SOON], []);
+  const { tr, lang } = useI18n(), all = useMemo(() => JOBS.map((j) => j.id), []);
   return (
     <section aria-label={tr("jobs.title")} className="wrap pb-14 sm:pb-20">
       <div className="card grid items-center overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">

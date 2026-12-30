@@ -535,7 +535,6 @@
     "sub": "Elige un trabajo. Los oficios son en broma, las cifras son reales.",
     "teaser": "Portero de discoteca, cajero, repartidor… Cada trabajo tiene su tapón, con el vídeo y las cifras reales.",
     "open": "Ver sus trabajos",
-    "soon": "Próximamente",
     "pick": "Elegir un trabajo",
     "customer": "{n, plural, one {Cliente del día} other {Clientes del día}}: {names}",
     "about": "aprox. {v}",
@@ -561,11 +560,14 @@
     "catch": "Captura",
     "shot": "Tiro",
     "basket": "Canasta",
+    "peak": "Cima",
+    "crowd": "Público",
     "floor": "Balón al suelo",
     "chart": "Altura del balón y de los pies de Wembanyama durante la jugada",
     "note": "Medidas tomadas fotograma a fotograma en este vídeo y ajustadas a las líneas de la pista. Posiciones con un margen de {d}, tiempos con un margen de {t}.",
     "noteDallas": "Los segundos entre tapones salen del acta del partido (3:51, 3:44 y 3:38).",
     "noteShot": "En lo más alto del triple, el balón se pierde entre el público: esa parte de su curva está calculada.",
+    "noteFly": "Durante 0,4 segundos el balón desaparece detrás del tablero: esa parte de su curva está calculada.",
     "u": {
       "s": "{n} s",
       "sec": "{n, plural, one {# segundo} other {# segundos}}"
@@ -578,7 +580,8 @@
       "score": "{who}, {score}",
       "line": "{p} puntos, {r} rebotes",
       "lossPts": "Derrota, pese a {p} puntos",
-      "inPlay": "En 13 segundos de juego"
+      "inPlay": "En 13 segundos de juego",
+      "lossBlk": "Derrota, pese a {n} tapones"
     },
     "result": "Resultado",
     "toBasket": "Del tapón a la canasta",
@@ -603,7 +606,8 @@
       "line": "«Recogido aquí, entregado enfrente.»"
     },
     "astronaute": {
-      "name": "El Astronauta"
+      "name": "El Astronauta",
+      "line": "«Un pequeño tapón para el hombre, un gran vuelo para el balón.»"
     },
     "menuisier": {
       "name": "El Carpintero",
@@ -763,6 +767,31 @@
       "mBefore": {
         "n": "De Curry a Butler",
         "t": "Wembanyama defiende a Curry, que pasa a Butler. Este es el tiempo entre el pase y el tapón."
+      },
+      "aRest": {
+        "t": "Taponado cerca del aro, el balón despega y aterriza entre el público."
+      },
+      "aHeight": {
+        "t": "Mano derecha, a la altura del aro, ante un tiro de media vuelta de Holmgren."
+      },
+      "aSpeed": {
+        "n": "Velocidad del balón",
+        "t": "En el despegue, justo después de la mano de Wembanyama."
+      },
+      "aLift": {
+        "t": "Un salto, 0,6 segundos en el aire."
+      },
+      "aTop": {
+        "n": "Cima del vuelo",
+        "t": "El balón sigue subiendo 0,4 segundos después del tapón."
+      },
+      "aFly": {
+        "n": "Longitud del vuelo",
+        "t": "1,1 segundos en el aire, por encima de la línea de fondo, hasta una persona sentada a pie de pista."
+      },
+      "aBefore": {
+        "n": "Entre sus dos tapones a Holmgren",
+        "t": "Ya lo había taponado en la posesión anterior de los Thunder."
       }
     }
   }

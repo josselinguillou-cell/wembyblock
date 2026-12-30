@@ -9,12 +9,12 @@ export type Value =
   | { k: "n"; v: number }
   | { k: "txt"; v: string };
 /** Marge ou source affichée sous un chiffre : écart de mesure, ou clé de `jobs.m` */
-export type Margin = { pm: Value } | { key: "sheet" | "clock" | "si" | "span" | "score" | "line" | "lossPts" | "inPlay"; vars?: Record<string, string | number> };
+export type Margin = { pm: Value } | { key: "sheet" | "clock" | "si" | "span" | "score" | "line" | "lossPts" | "lossBlk" | "inPlay"; vars?: Record<string, string | number> };
 export interface Fact { n: string; t?: string; v: Value; m: Margin; star?: true; pre?: "about" | "under"; at?: number; live?: (t: number) => number | null }
-export interface Mark { at: number; key?: "attack" | "jump" | "hand" | "block" | "catch" | "shot" | "basket" | "floor"; name?: string; anchor?: "start" | "end"; wide?: true }
-export interface Tracking { segs: [number, number][]; ball: Curve[]; feet: Curve[]; axis: [t: number, label: string, wide?: true][]; marks: Mark[]; top: number; before: Fact; blocks: number[]; gap?: Curve; rival?: string; note?: "noteDallas" | "noteShot" }
+export interface Mark { at: number; key?: "attack" | "jump" | "hand" | "block" | "catch" | "shot" | "basket" | "peak" | "crowd" | "floor"; name?: string; anchor?: "start" | "end"; wide?: true }
+export interface Tracking { segs: [number, number][]; ball: Curve[]; feet: Curve[]; axis: [t: number, label: string, wide?: true][]; marks: Mark[]; top: number; before: Fact; blocks: number[]; gap?: Curve; rival?: string; note?: "noteDallas" | "noteShot" | "noteFly" }
 export interface Job { id: JobId; video: string; d0: number; customers: string[]; score: [string, number, string, number]; quarter: number; clock: string; date: string; start?: number; /** Secondes de plus à vitesse réelle avant le ralenti */ tail?: number; rest: Fact; facts: Fact[]; track?: Tracking }
-export type JobId = "videur" | "caissier" | "magasinier" | "depanneur" | "livreur" | "menuisier";
+export type JobId = "videur" | "caissier" | "magasinier" | "depanneur" | "livreur" | "menuisier" | "astronaute";
 
 const len = (v: number, d = 2): Value => ({ k: "len", v, d }), sec = (v: number, d = 0): Value => ({ k: "s", v, d }), txt = (v: string): Value => ({ k: "txt", v }), n = (v: number): Value => ({ k: "n", v });
 const pm = (v: Value): Margin => ({ pm: v }), sheet: Margin = { key: "sheet" }, CM15 = pm(len(0.15)), S05 = pm(sec(0.05, 2));
@@ -156,7 +156,25 @@ export const JOBS: Job[] = [
       marks: [{ at: 3.04, key: "jump", anchor: "end" }, { at: 3.24, key: "block", anchor: "start" }, { at: 3.7, key: "catch" }],
     },
   },
+  {
+    id: "astronaute", video: "WYhUADtburY", d0: 40, customers: ["Chet Holmgren"], score: ["Thunder", 46, "Spurs", 33], quarter: 2, clock: "6:41", date: "2026-10-20", start: 39, tail: 8.3,
+    rest: { n: "aFly", t: "aRest", v: len(6.5, 1), m: pm(len(0.5)), pre: "about" },
+    facts: [
+      { at: 2.01, n: "gHeight", t: "aHeight", v: len(3.1), m: CM15, pre: "about" },
+      { at: 2.1, n: "aSpeed", t: "aSpeed", v: { k: "kmh", v: 27 }, m: pm({ k: "kmh", v: 3 }), pre: "about" },
+      { at: 2.2, n: "gLift", t: "aLift", v: len(0.4), m: CM15, pre: "about" },
+      { at: 2.4, n: "aTop", t: "aTop", v: len(3.7), m: CM15, pre: "about" },
+      { at: 3.13, n: "aFly", t: "aFly", v: len(6.5, 1), m: pm(len(0.5)), pre: "about", star: true },
+      { at: 3.3, n: "result", v: txt("104-116"), m: { key: "lossBlk", vars: { n: 6 } } },
+    ],
+    track: {
+      segs: [[1.3, 3.5]], top: 4.2, blocks: [2.01], note: "noteFly",
+      before: { n: "aBefore", t: "aBefore", v: sec(23), m: { key: "span", vars: { a: "7:04", b: "6:41" } } },
+      ball: [[[1.3, 0.92], [1.35, 1.26], [1.4, 1.55], [1.45, 1.78], [1.5, 1.94], [1.55, 2.08], [1.6, 2.28], [1.65, 2.38], [1.7, 2.48], [1.75, 2.57], [1.8, 2.66], [1.87, 2.77], [1.93, 2.91], [1.97, 3.01], [2, 3.08], [2.05, 3.13], [2.1, 3.24], [2.15, 3.37], [2.2, 3.48], [2.25, 3.57], [2.3, 3.63], [2.35, 3.67], [2.4, 3.68], [2.45, 3.66], [2.5, 3.62], [2.55, 3.56], [2.6, 3.48], [2.65, 3.37], [2.7, 3.23], [2.75, 3.07], [2.8, 2.89], [2.85, 2.69], [2.9, 2.46], [2.95, 2.21], [3, 1.94], [3.05, 1.64], [3.1, 1.32], [3.13, 1.12], [3.2, 0.72], [3.25, 0.54], [3.3, 0.55], [3.5, 0.55]]],
+      feet: [[[1.3, 0], [1.87, 0], [1.91, 0.1], [1.95, 0.19], [1.99, 0.26], [2.03, 0.31], [2.07, 0.35], [2.11, 0.38], [2.15, 0.385], [2.19, 0.38], [2.23, 0.35], [2.27, 0.31], [2.31, 0.26], [2.35, 0.19], [2.39, 0.1], [2.43, 0], [3.5, 0]]],
+      axis: [[2, "0:42"], [3, "0:43"]],
+      marks: [{ at: 2.01, key: "block", anchor: "end" }, { at: 2.4, key: "peak", anchor: "start" }, { at: 3.13, key: "crowd" }],
+    },
+  },
 ];
-/** Métiers dont le contre n'est pas encore choisi */
-export const SOON = ["astronaute"] as const;
 export const jobImage = (id: string) => `/images/jobs/${id}.svg`;
