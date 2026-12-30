@@ -21,15 +21,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const images = [{ url: `/${lang}/og.png`, width: 1200, height: 630, alt: ogAlt, type: "image/png" }];
   return {
     metadataBase: new URL(site.url),
-    title: { default: title, template: `%s | ${site.domain}` },
+    title: { default: title, template: `%s | ${site.searchName}` },
     description,
-    applicationName: site.name,
+    applicationName: site.searchName,
     keywords: keywords.split(", "),
     icons,
     manifest: `/${lang}/manifest.webmanifest`,
     alternates: { canonical: `/${lang}`, languages: languages() },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
-    openGraph: { type: "website", locale: og(lang), alternateLocale: LANGS.filter((l) => l !== lang).map(og), siteName: site.domain, title, description, url: `/${lang}`, images },
+    openGraph: { type: "website", locale: og(lang), alternateLocale: LANGS.filter((l) => l !== lang).map(og), siteName: site.searchName, title, description, url: `/${lang}`, images },
     twitter: { card: "summary_large_image", title, description, images },
   };
 }
@@ -42,7 +42,7 @@ export default async function RootLayout({ children, params }: Props & { childre
   return (
     <html lang={TAG[lang]}>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: site.domain, url: site.url, description: MESSAGES[lang].meta.description, inLanguage: TAG[lang] }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.searchName, alternateName: [site.name, site.domain], url: site.url, description: MESSAGES[lang].meta.description, inLanguage: TAG[lang] }) }} />
         <I18nProvider lang={lang} messages={MESSAGES[lang]}>{children}</I18nProvider>
       </body>
     </html>

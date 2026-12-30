@@ -6,6 +6,8 @@ export const site = {
   name: "WEMBY // NO-FLY ZONE",
   /** Signature affichée dans le pied de page, les mentions légales et les images partagées */
   domain: "wembyblock.com",
+  /** Nom donné à Google et aux réseaux sociaux ; le nom affiché sur le site reste `name` */
+  searchName: "Wemby Block",
   /** Adresse publique. NEXT_PUBLIC_SITE_URL la remplace si besoin. */
   url: (process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://wembyblock.com")).replace(/\/$/, ""),
 
