@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { playersFacts, radarFacts, replayFacts, statsFacts } from "@/lib/facts";
+import type { playersFacts, radarFacts, replayFacts, reviewFacts, statsFacts } from "@/lib/facts";
 import type { Key } from "@/lib/i18n";
 import { jobImage, JOBS } from "@/lib/jobs";
 import { useI18n } from "./i18n";
@@ -61,6 +61,34 @@ export function RadarFacts({ f }: { f: NonNullable<ReturnType<typeof radarFacts>
     <Box title={tr("facts.radarTitle")}>
       <Lead>{tr("facts.radar", { home, away, date: longDay(f.date), n: f.minutes })}</Lead>
       <ol className={LIST}>{f.top.map((p) => <Row key={p.name} a={p.name} c={pct(p.pct)} />)}</ol>
+    </Box>
+  );
+}
+
+/** Prévision gardée avant le dernier match, face aux contres réels */
+export function RadarReview({ f }: { f: NonNullable<ReturnType<typeof reviewFacts>> }) {
+  const { tr, num, pct, longDay } = useI18n(), teams = ["San Antonio Spurs", f.team], [home, away] = f.home ? teams : teams.toReversed();
+  return (
+    <Box title={tr("review.title")}>
+      <p className="mt-2 text-sm text-mut">{tr("review.game", { home, away, date: longDay(f.date) })}</p>
+      <div className="card mt-4 max-w-3xl p-4 sm:p-5">
+        <div className="grid grid-cols-2 gap-4">
+          <p><span className="big block text-5xl text-mut">{num(f.expected, 1)}</span><span className="text-sm">{tr("review.expected")}</span></p>
+          <p><span className="big block text-5xl text-teal">{num(f.blocks)}</span><span className="text-sm">{tr("review.real")}</span></p>
+        </div>
+        <p className="mt-4 border-t border-line pt-4 font-medium">{tr("review.verdict", { hit: f.hit, top: f.top })}</p>
+        <table className="mt-3 w-full text-sm">
+          <thead><tr className="text-left text-mut"><th scope="col" className="py-2 font-medium">{tr("common.player")}</th><th scope="col" className="w-[34%] py-2 font-medium">{tr("review.radar")}</th><th scope="col" className="w-20 py-2 text-right font-medium">{tr("review.blocks")}</th></tr></thead>
+          <tbody>{f.rows.map((r) => (
+            <tr key={r.name} className="border-t border-line">
+              <th scope="row" className={`py-2.5 pr-3 text-left font-medium ${r.n ? "" : "text-mut"}`}>{r.name}</th>
+              <td className="py-2.5"><span className="flex items-center gap-2"><span className="num w-11 shrink-0">{r.pct == null ? "–" : pct(r.pct)}</span><span aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded bg-line"><i className={`block h-full rounded ${r.n ? "bg-teal" : "bg-dim"}`} style={{ width: `${r.pct ?? 0}%` }} /></span></span></td>
+              <td className="py-2.5 text-right">{r.n ? <b className="num inline-grid size-7 place-items-center rounded-full bg-teal text-bg">{num(r.n)}</b> : <span className="num inline-grid size-7 place-items-center text-mut">0</span>}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p className="note mt-3 max-w-3xl">{tr("review.note", { n: f.minutes })}</p>
     </Box>
   );
 }

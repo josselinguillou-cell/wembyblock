@@ -835,5 +835,15 @@
     "livreur": "Stack the parcels into a tower, despite the wind.",
     "astronaute": "Travel from planet to planet all the way to the moon.",
     "menuisier": "Bounce the ball onto the nails to build the furniture."
+  },
+  "review": {
+    "title": "The Radar against the last game",
+    "game": "{away} at {home}, {date}",
+    "expected": "expected blocks",
+    "real": "actual blocks",
+    "verdict": "{hit, plural, one {# player blocked} other {# players blocked}}. {top} of {hit} were in our Radar’s top 5.",
+    "radar": "Radar",
+    "blocks": "Actual blocks",
+    "note": "Forecast saved before the game, for {n} minutes played. A percentage is not a promise: at 40%, a player avoids a block more often than not."
   }
 }

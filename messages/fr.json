@@ -835,5 +835,15 @@
     "livreur": "Empilez les colis en une tour, malgré le vent.",
     "astronaute": "Allez de planète en planète jusqu’à la lune.",
     "menuisier": "Renvoyez le ballon sur les clous pour monter les meubles."
+  },
+  "review": {
+    "title": "Le Radar face au dernier match",
+    "game": "{away} – {home}, {date}",
+    "expected": "contres attendus",
+    "real": "contres réels",
+    "verdict": "{hit, plural, one {# joueur contré} other {# joueurs contrés}}. {top} sur {hit} dans le top 5 de notre Radar.",
+    "radar": "Radar",
+    "blocks": "Contres réels",
+    "note": "Prévision gardée avant le match, pour {n} minutes de jeu. Un pourcentage n’est pas une promesse : à 40 %, un joueur échappe au contre plus souvent qu’il n’est contré."
   }
 }

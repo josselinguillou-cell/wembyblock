@@ -5,6 +5,7 @@
 // Offre GOAT : en plus, victime et position de chaque contre de la saison.
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { createClient, TierError } from "./lib/bdl.mjs";
+import { archiveForecasts } from "./archive-radar.mjs";
 import { build, buildSchedule, check, countedGames, minutes, stringify } from "./lib/build.mjs";
 import { key } from "./lib/names.mjs";
 
@@ -27,6 +28,7 @@ async function save(data) {
   const tmp = new URL("wemby_data.json.tmp", FILE);
   await writeFile(tmp, stringify(data));
   await rename(tmp, FILE);
+  await archiveForecasts(data, now);
 }
 
 console.log(`Saison ${season}-${String(season + 1).slice(2)}`);

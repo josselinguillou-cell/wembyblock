@@ -1,7 +1,7 @@
-import { calculateBlockProbability } from "./calculateBlockProbability";
+import { type Archive, forecast, START_MINUTES, usDate } from "./forecast";
+import { key } from "./format";
 import { playoffBlocks, run } from "./playoffs";
-import { projectMinutes } from "./projectMinutes";
-import { health, ranking, summarize, upcoming } from "./stats";
+import { ranking, summarize, upcoming } from "./stats";
 import type { WembyData } from "./types";
 import { faced } from "./untouchables";
 
@@ -25,12 +25,19 @@ export const playersFacts = (d: WembyData) => {
 
 export const replayFacts = (d: WembyData, n = 20) => ({ total: d.clips.length, last: d.clips.slice(-n).reverse().map((c) => ({ name: c.victimName, team: c.opponent, date: c.date, quarter: c.quarter, clock: c.clock })) });
 
-/** Prochain match, avec les réglages de départ du Radar : 32 minutes, sans faute précoce ni forfait ajouté à la main */
-export const radarFacts = (d: WembyData, minutes = 32, now = Date.now()) => {
+/** Prochain match, avec les réglages de départ du Radar */
+export const radarFacts = (d: WembyData, now = Date.now()) => {
   const g = upcoming(d.schedule, null, now)[0];
-  if (!g) return null;
-  const l = d.leagueProfiles.filter((p) => p.team === g[1]), m = projectMinutes(l.map((p) => ({ ...p, absent: health(p.blessure, g[0]) === "out" })), d.teamGames[g[1]] ?? 1, d.model.minutes);
-  const top = l.map((p) => ({ name: p.name, min: m.get(p.id) ?? 0, p })).filter((x) => x.min).map((x) => ({ name: x.name, pct: Math.round(calculateBlockProbability(minutes, { ...x.p, projectedMinutes: x.min }, false, d.model).probability) })).sort((a, b) => b.pct - a.pct).slice(0, 8);
-  // Date du match aux États-Unis, la même pour le serveur et pour le visiteur
-  return { opponent: d.teams[g[1]], home: !!g[2], date: new Date(g[0]).toLocaleDateString("en-CA", { timeZone: "America/New_York" }), minutes, top };
+  return g ? { opponent: d.teams[g[1]], home: !!g[2], date: usDate(g[0]), minutes: START_MINUTES, top: forecast(d, g).slice(0, 8).map((p) => ({ name: p.name, pct: p.pct })) } : null;
+};
+
+/** Dernier match joué dont la prévision a été gardée avant le coup d'envoi (scripts/archive-radar.mjs), face aux contres réels */
+export const reviewFacts = (d: WembyData, kept: Archive) => {
+  const at = d.games.findLastIndex((g) => kept[g[0]]?.opponent === g[1]);
+  if (at < 0) return null;
+  const [date, team, blocks] = d.games[at], { players, minutes } = kept[date], real = new Map<string, { name: string; n: number }>();
+  for (const b of d.blocks) if (b[0] === at) { const name = d.victims[b[6]].nom, k = key(name); real.set(k, { name, n: (real.get(k)?.n ?? 0) + 1 }); }
+  const known = new Set(players.map((p) => key(p[0]))), rows = players.map(([name, pct]) => ({ name, pct: pct as number | null, n: real.get(key(name))?.n ?? 0 }));
+  for (const [k, r] of real) if (!known.has(k)) rows.push({ ...r, pct: null });
+  return { date, team: d.teams[team], home: !!kept[date].home, blocks, minutes, expected: players.reduce((s, p) => s + p[2], 0), hit: rows.filter((r) => r.n).length, top: rows.slice(0, 5).filter((r) => r.n).length, rows: rows.filter((r, i) => i < 8 || r.n) };
 };

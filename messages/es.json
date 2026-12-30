@@ -835,5 +835,15 @@
     "livreur": "Apila los paquetes en una torre, a pesar del viento.",
     "astronaute": "Viaja de planeta en planeta hasta la luna.",
     "menuisier": "Devuelve el balón sobre los clavos para montar los muebles."
+  },
+  "review": {
+    "title": "El Radar frente al último partido",
+    "game": "{away} – {home}, {date}",
+    "expected": "tapones esperados",
+    "real": "tapones reales",
+    "verdict": "{hit, plural, one {# jugador taponado} other {# jugadores taponados}}, {top} de ellos entre los 5 primeros de nuestro Radar.",
+    "radar": "Radar",
+    "blocks": "Tapones reales",
+    "note": "Previsión guardada antes del partido, para {n} minutos de juego. Un porcentaje no es una promesa: con un 40 %, un jugador se libra del tapón más veces de las que lo recibe."
   }
 }

@@ -835,5 +835,15 @@
     "livreur": "Empilhe os pacotes em uma torre, apesar do vento.",
     "astronaute": "Viaje de planeta em planeta até a lua.",
     "menuisier": "Rebata a bola nos pregos para montar os móveis."
+  },
+  "review": {
+    "title": "O Radar diante do último jogo",
+    "game": "{away} – {home}, {date}",
+    "expected": "tocos esperados",
+    "real": "tocos reais",
+    "verdict": "{hit, plural, one {# jogador levou toco} other {# jogadores levaram toco}}, {top} deles entre os 5 primeiros do nosso Radar.",
+    "radar": "Radar",
+    "blocks": "Tocos reais",
+    "note": "Previsão guardada antes do jogo, para {n} minutos em quadra. Uma porcentagem não é uma promessa: com 40%, um jogador escapa do toco mais vezes do que leva."
   }
 }
