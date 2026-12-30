@@ -1,10 +1,10 @@
 import { isLang } from "./i18n.ts";
 
 /** Pages du site, dans l'ordre du menu. L'adresse est la même dans toutes les langues : /fr/stats, /en/stats… */
-export const PAGES = ["stats", "players", "court", "radar", "jobs"] as const;
+export const PAGES = ["stats", "players", "videos", "radar", "jobs"] as const;
 export type PageId = (typeof PAGES)[number];
 /** Partie de l'adresse qui suit la langue : "" (accueil), "stats", "legal"… */
 export const pageOf = (pathname: string) => { const [, lang, ...rest] = pathname.split("/"); return isLang(lang) ? rest.join("/") : ""; };
 export const isPage = (x: string): x is PageId => PAGES.includes(x as PageId);
 /** Anciennes adresses : les vues étaient des onglets de l'accueil. */
-export const OLD_TABS: Record<string, string> = { saisons: "stats", joueurs: "players", intouchables: "players#untouchables", radar: "radar", terrain: "court", jobs: "jobs" };
+export const OLD_TABS: Record<string, string> = { saisons: "stats", joueurs: "players", intouchables: "players#untouchables", radar: "radar", terrain: "videos", jobs: "jobs" };

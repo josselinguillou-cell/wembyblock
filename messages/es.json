@@ -66,7 +66,7 @@
     "label": "Menú principal",
     "stats": "Datos",
     "players": "Jugadores",
-    "court": "Pista",
+    "videos": "Vídeos",
     "radar": "Radar",
     "jobs": "Trabajos"
   },
@@ -79,8 +79,8 @@
       "title": "Jugadores taponados por Wembanyama",
       "desc": "Todos los jugadores taponados por Victor Wembanyama, sus duelos de gigantes y los intocables, nunca taponados."
     },
-    "court": {
-      "title": "Mapa y vídeos de los tapones de Wembanyama",
+    "videos": {
+      "title": "Vídeos de los tapones de Wembanyama",
       "desc": "Cada tapón de Victor Wembanyama sobre la pista, con su vídeo cuando existe."
     },
     "radar": {
@@ -96,7 +96,7 @@
     "title": "Explorar los tapones",
     "stats": "Temporada a temporada, sus récords y su carrera frente a las leyendas.",
     "players": "A quién ha taponado y quién se le resiste todavía.",
-    "court": "Cada tapón en su sitio de la pista, con su vídeo.",
+    "videos": "Los tapones en vídeo, cada uno en su sitio de la pista.",
     "radar": "¿Quién se llevará un tapón en el próximo partido? Ajusta sus minutos y mira."
   },
   "site": {

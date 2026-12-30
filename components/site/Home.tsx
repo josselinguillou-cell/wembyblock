@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, ChartColumn, Crosshair, Map, Users } from "lucide-react";
+import { ArrowRight, ChartColumn, CirclePlay, Crosshair, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -10,7 +10,7 @@ import { Highlights } from "./Highlights";
 import { useI18n } from "./i18n";
 import { JobsBanner } from "./JobsTab";
 
-const DOORS = [["stats", ChartColumn], ["players", Users], ["court", Map], ["radar", Crosshair]] as const;
+const DOORS = [["stats", ChartColumn], ["players", Users], ["videos", CirclePlay], ["radar", Crosshair]] as const;
 
 export function Home() {
   const { s, config, ready, onMilestone } = useShell(), { lang } = useI18n(), router = useRouter();

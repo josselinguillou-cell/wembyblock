@@ -66,7 +66,7 @@
     "label": "Menu principal",
     "stats": "Stats",
     "players": "Joueurs",
-    "court": "Terrain",
+    "videos": "Vidéos",
     "radar": "Radar",
     "jobs": "Jobs"
   },
@@ -79,8 +79,8 @@
       "title": "Joueurs contrés par Wembanyama",
       "desc": "Tous les joueurs contrés par Victor Wembanyama, ses duels de géants et les intouchables, jamais contrés."
     },
-    "court": {
-      "title": "Carte et vidéos des contres de Wembanyama",
+    "videos": {
+      "title": "Vidéos des contres de Wembanyama",
       "desc": "Chaque contre de Victor Wembanyama placé sur le terrain, avec sa vidéo quand elle existe."
     },
     "radar": {
@@ -96,7 +96,7 @@
     "title": "Explorer les contres",
     "stats": "Saison par saison, ses records et sa course face aux légendes.",
     "players": "Qui s’est fait contrer, et qui lui résiste encore.",
-    "court": "Chaque contre à sa place sur le terrain, avec sa vidéo.",
+    "videos": "Les contres en vidéo, chacun à sa place sur le terrain.",
     "radar": "Qui sera contré au prochain match ? Réglez ses minutes et voyez."
   },
   "site": {
