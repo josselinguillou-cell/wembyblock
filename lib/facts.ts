@@ -17,7 +17,7 @@ export const statsFacts = (d: WembyData) => {
 export const playersFacts = (d: WembyData) => {
   const all = ranking(d, "all");
   return {
-    n: all.length, date: d.meta.victimesAu, top: all.slice(0, 40).map((x) => ({ name: x.v.nom, team: x.v.equipe, n: x.n })),
+    n: all.length, date: d.meta.victimesAu, top: all.slice(0, 40).map((x) => ({ name: x.v.nom, team: x.v.equipe ?? "", n: x.n })),
     // Contré en playoffs : il garde sa place dans les Intouchables (saison régulière), mais pas dans une liste « jamais contrés ».
     never: d.untouchables.map(faced).filter((u) => u.cats.includes("elite") && !playoffBlocks(u.nom)).sort((a, b) => b.min - a.min).map((u) => ({ name: u.nom, team: u.equipe ?? "", min: Math.round(u.min) })),
   };

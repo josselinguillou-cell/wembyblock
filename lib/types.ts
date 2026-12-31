@@ -32,7 +32,7 @@ export interface Clip {
 export interface Milestone { n: number; date: string; opponent: string; victimName: string | null; clip: number | null; youtubeId: string | null; startTime: number | null }
 /** season : nom affiché partout, ex. "2026-27" ; annee : année de début, utilisée comme clé */
 export interface Season { season: string; annee: number; matchs: number; contres: number; pts: number; reb: number; ast: number; int: number; fg: number; tp: number }
-export interface Victim { id: number; nom: string; poste: "G" | "F" | "C"; equipe: string; conf: string; total: number; c2026: number }
+export interface Victim { id: number; nom: string; poste: "G" | "F" | "C"; equipe: string | null; conf: string; total: number; c2026: number }
 export interface Untouchable { nom: string; poste: string; equipe: string | null; statut: "S" | "J" | "A"; matchs: number; minutes: number; tirs: number; raquette: number; m26?: number; /** Saison en cours, à part des totaux ci-dessus ; estime : au prorata du temps de jeu */ saison?: { matchs: number; minutes: number; tirs: number; estime?: boolean } }
 interface DuelTotals { matchs: number; victoires: number; wemby: number[]; rival: number[]; contresSubis?: number }
 export interface Rival { nom: string; base: DuelTotals & { jusquA: number }; saison: (DuelTotals & { annee: number }) | null }

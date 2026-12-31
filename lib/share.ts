@@ -65,7 +65,7 @@ export async function draw(card: Card, { lang, tr, num, pct, day, pos }: I18n): 
   } else {
     const v = d.victims[card.id], r = victimRows(d)[card.id]; name = `${tr("share.filePlayer")}-${key(v.nom)}`;
     text(v.nom.toUpperCase(), M, 170, 104, { w: 700, max: 760 });
-    text(`${pos(v.poste)} · ${d.teams[v.equipe] ?? v.equipe}`, M, 224, 31, small);
+    text(`${pos(v.poste)} · ${v.equipe ? (d.teams[v.equipe] ?? v.equipe) : tr("unt.noTeamLow")}`, M, 224, 31, small);
     const w = text(String(v.total), M, 480, 260, { w: 700, c: C.teal }), x = M + w + 34;
     text(tr("share.suffered", { n: v.total }), x, 422, 64, { w: 600, max: R - x }); text(tr("share.facing"), x, 470, 31, { ...small, max: R - x });
     const most = Math.max(...d.seasons.map((s) => r.bySeason[s.annee] ?? 0)), step = W / d.seasons.length;

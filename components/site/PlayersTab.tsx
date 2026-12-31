@@ -36,7 +36,7 @@ function PlayersTab({ view }: { view: "all" | "duels" }) {
 function All() {
   const { lang, tr, pos: posOf } = useI18n(), { d, season, open } = useDash(), [q, setQ] = useState(""), [pos, setPos] = useState(""), [limit, setLimit] = useState(20), dq = useDeferredValue(q);
   const all = useMemo(() => ranking(d, season), [d, season]);
-  const list = useMemo(() => all.filter((x) => (!pos || x.v.poste === pos) && (!dq.trim() || bare(`${x.v.nom} ${x.v.equipe} ${d.teams[x.v.equipe]}`).includes(bare(dq.trim())))), [all, pos, dq, d]);
+  const list = useMemo(() => all.filter((x) => (!pos || x.v.poste === pos) && (!dq.trim() || bare(`${x.v.nom} ${x.v.equipe ? `${x.v.equipe} ${d.teams[x.v.equipe]}` : ""}`).includes(bare(dq.trim())))), [all, pos, dq, d]);
   const podium = !dq.trim() && !pos ? list.slice(0, 3) : [], rest = list.slice(podium.length, limit), go = (id: number) => open(clipsOf(d, id, season), 0, id);
   return (
     <>
@@ -49,7 +49,7 @@ function All() {
         <ol className="grid gap-4 md:grid-cols-3">
           {podium.map((x) => (
             <li key={x.v.id}><Tilt className="h-full p-5">
-              <div className="flex items-center gap-4"><Portrait name={x.v.nom} size={92} cut /><div className="min-w-0"><h3 className="truncate text-2xl font-medium">{x.v.nom}</h3><p className="text-sm text-mut">{posOf(x.v.poste)} · {x.v.equipe}</p></div><span className="num ml-auto self-start text-sm text-mut">{x.rank}</span></div>
+              <div className="flex items-center gap-4"><Portrait name={x.v.nom} size={92} cut /><div className="min-w-0"><h3 className="truncate text-2xl font-medium">{x.v.nom}</h3><p className="text-sm text-mut">{posOf(x.v.poste)} · {x.v.equipe ?? tr("unt.noTeamLow")}</p></div><span className="num ml-auto self-start text-sm text-mut">{x.rank}</span></div>
               <p className="mt-4 flex items-baseline gap-3"><span className="big text-7xl">{x.n}</span><span className="text-mut">{tr("players.suffered", { n: x.n })}</span></p>
               <div className="mt-5 flex flex-wrap gap-2"><Action className="btn-on" onClick={() => go(x.v.id)}>{tr("players.detail")}</Action><ShareButton card={() => ({ type: "player", d, id: x.v.id })} /></div>
             </Tilt>            </li>
@@ -63,7 +63,7 @@ function All() {
             <li key={x.v.id} className="flex items-center pr-1 transition-colors duration-200 hover:bg-line/40">
               <button className="grid min-w-0 flex-1 grid-cols-[2.2rem_auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 pl-3 text-left sm:grid-cols-[2.5rem_auto_minmax(0,1fr)_minmax(0,1fr)_auto_auto]" onClick={() => go(x.v.id)} data-tip={`${x.v.nom}\n${d.seasons.filter((s) => x.r.bySeason[s.annee]).map((s) => `${sn(s.annee)}${lang === "fr" ? " :" : ":"} ${x.r.bySeason[s.annee]}`).join("\n")}`}>
                 <span className="num text-right text-sm text-mut">{x.rank}</span><Portrait name={x.v.nom} size={42} />
-                <span className="min-w-0"><span className="block truncate text-[15px] font-medium">{x.v.nom}</span><span className="block text-[13px] text-mut">{posOf(x.v.poste)} · {x.v.equipe}</span></span>
+                <span className="min-w-0"><span className="block truncate text-[15px] font-medium">{x.v.nom}</span><span className="block text-[13px] text-mut">{posOf(x.v.poste)} · {x.v.equipe ?? tr("unt.noTeamLow")}</span></span>
                 <Bar pct={(x.n / all[0].n) * 100} className="max-sm:hidden" /><span className="num w-8 text-right text-lg font-medium">{x.n}</span><ChevronRight size={18} aria-hidden="true" className="text-mut max-sm:hidden" />
               </button>
               <ShareButton compact={x.v.nom} card={() => ({ type: "player", d, id: x.v.id })} />
