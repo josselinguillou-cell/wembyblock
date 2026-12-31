@@ -1,4 +1,4 @@
-# Contres de Victor Wembanyama en 2026-27, relevés les 28 et 30 décembre 2026 dans le déroulé des matchs publié par
+# Contres de Victor Wembanyama en 2026-27, relevés du 28 au 31 décembre 2026 dans le déroulé des matchs publié par
 # Plain Text Sports, CBS Sports et ESPN, avec les deux corrections officielles lues sur Basketball-Reference :
 #   7 nov., POR : contre ajouté sur Toumani Camara (2e QT, 3:15) ; 9 nov., PHX : contre retiré sur Ryan Dunn (2e QT, 10:06).
 # Match : date adversaire
@@ -149,3 +149,8 @@
   2 9:10 | Zach Edey | 2 | 6
   3 9:56 | Cameron Boozer | 2 | 3
   4 9:43 | Cameron Boozer | 2 | 5
+2026-12-31 CHA
+  2 0:07 | Naz Reid | 2 | 2
+  3 11:46 | Dennis Schröder | 2 | panier
+  3 6:14 | Brandon Miller | 2 | 14
+  4 2:37 | Grayson Allen | 2 | panier
