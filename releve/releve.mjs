@@ -7,9 +7,9 @@ const call = async (path, params) => {
   return x;
 };
 const etat = async (ids) => { const res = {}; for (let i = 0; i < ids.length; i += 50) for (const v of (await call("videos", { part: "snippet,contentDetails,status", id: ids.slice(i, i + 50).join(",") })).items) res[v.id] = { title: v.snippet.title, channel: v.snippet.channelTitle, channelId: v.snippet.channelId, description: v.snippet.description.slice(0, 500), published: v.snippet.publishedAt, duration: v.contentDetails.duration, restriction: v.contentDetails.regionRestriction, embeddable: v.status.embeddable, privacy: v.status.privacyStatus }; return res; };
-const IDS = "7H6baTwnxgs msceMVj4tk0 hEBElMLwRbA J-O2uBRkNOg pDAuaFQbNV4 wp6o7vTs5W8 QOty5YgB8E8 BW4PuENfNBs U--ZLybfqs8 CYKnJt55cyo YOYWOZtERHM JfYgQOgrv4g 2OK2DWyt4jM 0FdDpqw0IuY pcF5us9lMMM uD_raaNHaUA 51mUSN2CNio R-LddN0nIxc KwmOJQFihN0 UWWTb8Ny_Jk cN3js1Vayog 0vP_VsUZCzA 6h8x51bSjUc NjK-cMvcoeU khiSIv4xmvU s8bVNhEfJU0".split(" ");
+const IDS = ["BQPi0WDlDb8", "9q8Ktalpbj8", "BeUYzSNFKes", "MwE98ICWpzM"];
 out.videos = await etat(IDS);
-for (const cid of new Set(Object.values(out.videos).filter((v) => v.channel !== "NBA Europe").map((v) => v.channelId))) {
+for (const cid of new Set(Object.values(out.videos).filter((v) => v.channel !== "Phoenix Suns" && v.channel !== "Portland Trail Blazers").map((v) => v.channelId))) {
   const c = { list: [], total: 0 }; out.chaines[cid] = c;
   try {
     const ch = (await call("channels", { part: "snippet,statistics,contentDetails", id: cid })).items[0];
