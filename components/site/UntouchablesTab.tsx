@@ -43,11 +43,11 @@ export function UntouchablesTab() {
   const reset = <T,>(f: (v: T) => void) => (v: T) => { f(v); setLimit(PAGE); };
   return (
     <div className="grid gap-5">
-      <Title sub={tr("unt.sub", { all: met + blocked, n: blocked })}>{rich("unt.title", { n: alive }, { n: (t) => <span className="text-accent">{t}</span> })}</Title>
+      <Title sub={tr("unt.sub", { all: met + blocked, n: blocked })}>{rich("unt.title", { n: alive }, { n: (t) => <span className="text-teal">{t}</span> })}</Title>
       <div role="group" aria-label={tr("unt.categories")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {CATEGORIES.map((c) => { const on = c === cat, gold = c === "elite"; return (
-          <button key={c} aria-pressed={on} onClick={() => reset(setCat)(c)} className={`card flex flex-col p-4 text-left transition-colors duration-200 ${on ? (gold ? "border-gold! bg-gold/10!" : "border-accent! bg-accent/10!") : "hover:bg-line/40"}`}>
-            <span className={`big text-4xl sm:text-5xl ${gold ? "text-gold" : on ? "text-accent" : ""}`}>{num(pool.filter((u) => u.cats.includes(c)).length)}</span>
+          <button key={c} aria-pressed={on} onClick={() => reset(setCat)(c)} className={`card flex flex-col p-4 text-left transition-colors duration-200 ${on ? (gold ? "border-gold! bg-gold/10!" : "border-teal! bg-teal/10!") : "hover:bg-line/40"}`}>
+            <span className={`big text-4xl sm:text-5xl ${gold ? "text-gold" : on ? "text-teal" : ""}`}>{num(pool.filter((u) => u.cats.includes(c)).length)}</span>
             <span className="mt-2 text-[15px] leading-snug font-medium">{tr(`unt.${c}`)}</span><span className="mt-1 text-[13px] leading-snug text-mut">{tr(`unt.${c}Rule`)}</span>
           </button>); })}
       </div>

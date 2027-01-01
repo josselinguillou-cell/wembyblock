@@ -5,7 +5,6 @@ import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState
 import { type I18n, type Key, LOCALE } from "@/lib/i18n";
 import { at, type Fact, type Job, jobImage, JOBS, type JobId, type Margin, type Tracking, type Value } from "@/lib/jobs";
 import { JobPlayer, segmentAt, type Status, type Stop, type View, YT } from "@/lib/jobPlayer";
-import { accentOf } from "@/lib/pages";
 import { site } from "@/lib/site";
 import { watchUrl } from "@/lib/videoSources";
 import { useDash } from "./context";
@@ -33,7 +32,7 @@ function Cards({ job, pick }: { job: JobId; pick: (id: JobId) => void }) {
   return (
     <div ref={row} role="group" aria-label={tr("jobs.pick")} className="relative -mx-4 mt-3 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pt-3 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
       {JOBS.map((j) => (
-        <button key={j.id} aria-pressed={j.id === job} onClick={() => pick(j.id)} className={`${card} bg-[#e8eef0] text-bg transition-transform duration-200 hover:-translate-y-2 ${j.id === job ? "-translate-y-2 ring-3 ring-accent" : ""}`}>
+        <button key={j.id} aria-pressed={j.id === job} onClick={() => pick(j.id)} className={`${card} bg-[#e8eef0] text-bg transition-transform duration-200 hover:-translate-y-2 ${j.id === job ? "-translate-y-2 ring-3 ring-teal" : ""}`}>
           <Drawing id={j.id} /><span className={name}>{tr(k(`${j.id}.name`))}</span>
         </button>
       ))}
@@ -46,7 +45,7 @@ const Drawing = ({ id, className = "" }: { id: string; className?: string }) => 
 
 const Big = ({ n, v, m, t }: { n: string; v: ReactNode; m: string; t?: string }) => (
   <section className="card flex min-h-52 flex-col justify-center p-5 sm:p-6">
-    <h4 className="text-sm font-medium text-accent">{n}</h4>
+    <h4 className="text-sm font-medium text-teal">{n}</h4>
     <p className="big mt-2 text-5xl sm:text-6xl">{v}</p>
     <p className="mt-2 text-[13px] text-mut">{m}</p>
     {t && <p className="mt-3 leading-relaxed">{t}</p>}
@@ -134,7 +133,7 @@ function Analysis({ job }: { job: Job }) {
         {job.facts.map((x, n) => {
           const later = quiet && n > cur, hide = later || (n === cur && live != null) ? "invisible" : "";
           const body = <><span className="text-[13px] leading-snug text-mut">{label(i, x)}</span><b className={`big mt-1.5 text-2xl ${hide}`}>{value(i, x)}</b><span className={`mt-1.5 text-xs text-mut ${hide}`}>{margin(i, x.m)}</span></>;
-          const look = `card flex h-full w-full flex-col items-start p-3.5 text-left transition-opacity duration-200 ${n === cur ? "border-accent!" : x.star ? "border-gold/50!" : ""} ${later ? "opacity-40" : ""}`;
+          const look = `card flex h-full w-full flex-col items-start p-3.5 text-left transition-opacity duration-200 ${n === cur ? "border-teal!" : x.star ? "border-gold/50!" : ""} ${later ? "opacity-40" : ""}`;
           return <li key={x.n}>{track && config.iframe ? <button className={look} onClick={() => player.current?.fact(n)}>{body}</button> : <div className={look}>{body}</div>}</li>;
         })}
       </ul>
@@ -153,7 +152,7 @@ export function JobsTab() {
       <Title sub={tr("jobs.sub")}>{tr("jobs.title")}</Title>
       <Cards job={id} pick={setJob} />
       <header className="pane mt-6 p-5 sm:p-7">
-        <p className="text-sm font-medium text-accent">{tr("jobs.customer", { n: job.customers.length, names: job.customers.join(", ") })}</p>
+        <p className="text-sm font-medium text-teal">{tr("jobs.customer", { n: job.customers.length, names: job.customers.join(", ") })}</p>
         <h3 className="mt-2 text-4xl font-semibold sm:text-5xl">{tr(k(`${id}.name`))}</h3>
         <p className="mt-2 text-lg sm:text-xl">{tr(k(`${id}.line`))}</p>
         <p className="mt-2 text-sm text-mut">{[`${a} ${num(x)}, ${b} ${num(y)}`, quarter(job.quarter), job.clock, longDay(job.date).replace(/ /g, "\u00a0")].join(" · ")}</p>
@@ -168,8 +167,8 @@ export function JobsTab() {
 export function JobsBanner() {
   const { tr, lang } = useI18n(), all = useMemo(() => JOBS.map((j) => j.id), []);
   return (
-    <section aria-label={tr("jobs.title")} className="wrap pb-14 sm:pb-20" style={accentOf("jobs")}>
-      <div className="card coiffe grid items-center overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+    <section aria-label={tr("jobs.title")} className="wrap pb-14 sm:pb-20">
+      <div className="card grid items-center overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
         <div className="p-6 sm:p-8">
           <h2 className="text-3xl font-semibold sm:text-4xl">{tr("jobs.title")}</h2>
           <p className="mt-3 max-w-md leading-relaxed text-mut">{tr("jobs.teaser")}</p>

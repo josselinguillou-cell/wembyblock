@@ -23,7 +23,7 @@ export function Streams({ all, now, refused = [], lost, onPick }: { all: VideoSo
         // La région en cours montre la vidéo lue ; les autres, leur première vidéo encore lisible, celle du contre d'abord.
         const own = all.filter((x) => x.region === r), s = now?.region === r ? now : own.find((x) => !refused.includes(x.youtubeId)) ?? own[0], on = !!s && s.region === now?.region, no = !!s && refused.includes(s.youtubeId);
         return <button key={r} disabled={!s} aria-pressed={on} title={s ? [s.channel, no && tr("clip.refused")].filter(Boolean).join(" · ") : tr("clip.noStream")} onClick={() => { if (s && (!on || lost)) onPick(s); }}
-          className={`min-h-8 min-w-9 rounded-md border px-1.5 font-medium uppercase transition-colors duration-200 disabled:cursor-default disabled:border-transparent disabled:opacity-40 ${on ? "border-accent text-ink" : "border-line enabled:hover:border-dim enabled:hover:text-ink"} ${no ? "line-through" : ""}`}>{r}</button>;
+          className={`min-h-8 min-w-9 rounded-md border px-1.5 font-medium uppercase transition-colors duration-200 disabled:cursor-default disabled:border-transparent disabled:opacity-40 ${on ? "border-teal text-ink" : "border-line enabled:hover:border-dim enabled:hover:text-ink"} ${no ? "line-through" : ""}`}>{r}</button>;
       })}
       {now?.channel && <span className="ml-1.5 truncate">{now.channel}</span>}
     </div>
@@ -88,7 +88,7 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
         ) : (
           <>
             <iframe key={`${now.youtubeId}-${run}`} ref={frame} title={title} src={src!} className="size-full" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={bilibili ? () => setState("play") : undefined} />
-            {state === "wait" && <div className="absolute inset-0 grid place-items-center bg-bg" role="status" aria-label={tr("site.loading")}><span className="alerte size-3 rounded-full bg-accent" /></div>}
+            {state === "wait" && <div className="absolute inset-0 grid place-items-center bg-bg" role="status" aria-label={tr("site.loading")}><span className="alerte size-3 rounded-full bg-teal" /></div>}
           </>
         )}
       </div>

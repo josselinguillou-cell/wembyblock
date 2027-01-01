@@ -19,7 +19,7 @@ export function CourtTab() {
   return (
     <div className="grid gap-5">
       <Title sub={known ? tr("court.sub", { s: season === "all" ? tr("common.span", span(d)) : sn(season) }) : undefined}>{known ? tr("common.blocks", { n: list.length }) : tr("court.missing", { s: sn(season as number) })}</Title>
-      <p className="note flex items-start gap-2"><CirclePlay size={17} aria-hidden="true" className="mt-[3px] shrink-0 text-accent" />{tr("court.progress")}</p>
+      <p className="note flex items-start gap-2"><CirclePlay size={17} aria-hidden="true" className="mt-[3px] shrink-0 text-teal" />{tr("court.progress")}</p>
       <div className="flex flex-wrap gap-2.5"><SeasonPicker /><Chip on={three} onClick={() => setThree(!three)}>{tr("court.threes")}</Chip><Chip on={clutch} onClick={() => setClutch(!clutch)}>{tr("court.clutch")}</Chip><Chip on={video} onClick={() => setVideo(!video)}>{tr("court.withVideo")}</Chip><div className="w-full sm:w-60"><Select label={tr("court.opponent")} value={opp} onChange={setOpp} options={[["", tr("court.allOpponents")], ...teams]} /></div></div>
       <div className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
         <CourtChart list={list} playing={playing} setPlaying={setPlaying} />

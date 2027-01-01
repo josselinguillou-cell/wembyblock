@@ -8,8 +8,6 @@ import { useI18n } from "./i18n";
 import { Bar, EASE, KV, SeasonPicker, Segmented } from "./ui";
 
 const STATS = ["blk", "reb", "pts", "fg", "tp", "stl"] as const;
-/** Défense en sarcelle, rebond en rose, attaque en orange */
-const COLOR = { blk: "#00B2A9", stl: "#00B2A9", reb: "#EF426F", pts: "#FF8200", fg: "#FF8200", tp: "#FF8200" };
 
 export function Profile() {
   const { tr, num, pct, ord, quarterShort } = useI18n(), { d, season } = useDash(), [rate, setRate] = useState<"n" | "r">("n");
@@ -28,7 +26,7 @@ export function Profile() {
         <div className="card p-5">
           <h3 className="text-2xl font-medium">{tr("profile.title")}</h3>
           <p className="note mt-1 mb-5">{own ? tr("profile.noRank", { s: own.season }) : tr("profile.note", { s: sn(y) })}</p>
-          <div className="grid gap-4">{mean ? <KV rows={STATS.map((k) => [tr(`profile.${k}`), k === "fg" || k === "tp" ? pct(mean[k], 1) : num(mean[k], k === "blk" ? 2 : 1)])} /> : STATS.map((k) => { const p = P[k]; return <div key={k}><div className="mb-1.5 flex items-baseline justify-between gap-3 text-[15px]"><span>{tr(`profile.${k}`)}</span><span className="num"><span className="font-medium">{k === "fg" || k === "tp" ? pct(p[0], 1) : num(p[0], 1)}</span><span className="ml-3 text-[13px] text-mut">{ord(p[1])} / {p[3]}</span></span></div><Bar pct={p[2]} color={COLOR[k]} /></div>; })}</div>
+          <div className="grid gap-4">{mean ? <KV rows={STATS.map((k) => [tr(`profile.${k}`), k === "fg" || k === "tp" ? pct(mean[k], 1) : num(mean[k], k === "blk" ? 2 : 1)])} /> : STATS.map((k) => { const p = P[k]; return <div key={k}><div className="mb-1.5 flex items-baseline justify-between gap-3 text-[15px]"><span>{tr(`profile.${k}`)}</span><span className="num"><span className="font-medium">{k === "fg" || k === "tp" ? pct(p[0], 1) : num(p[0], 1)}</span><span className="ml-3 text-[13px] text-mut">{ord(p[1])} / {p[3]}</span></span></div><Bar pct={p[2]} color={k === "blk" ? "#00B2A9" : "#7F8C99"} /></div>; })}</div>
         </div>
         <div className="card flex flex-col p-5">
           <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-2xl font-medium">{tr("profile.quarters")}</h3><Segmented label={tr("profile.measure")} value={per36 ? "r" : "n"} onChange={setRate} options={can ? [["n", tr("profile.total")], ["r", tr("profile.per36")]] : [["n", tr("profile.total")]]} /></div>

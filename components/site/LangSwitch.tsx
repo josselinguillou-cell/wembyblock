@@ -22,7 +22,7 @@ export function LangSwitch() {
       <nav aria-label={tr("lang.label")} hidden={!open} className="card absolute top-13 right-0 z-10 w-48 p-1.5 text-sm shadow-xl">
         {LANGS.map((l) => (
           <a key={l} href={routed ? `/${l}${page}` : `#${l}`} hrefLang={TAG[l]} lang={TAG[l]} aria-current={l === lang ? "true" : undefined} onClick={(e) => pick(e, l)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-line">
-            <span className={`w-6 font-sans text-xs font-medium ${l === lang ? "text-accent" : "text-mut"}`}>{l.toUpperCase()}</span>{LANG_NAME[l]}{l === lang && <Check size={16} aria-hidden="true" className="ml-auto text-accent" />}
+            <span className={`w-6 font-sans text-xs font-medium ${l === lang ? "text-teal" : "text-mut"}`}>{l.toUpperCase()}</span>{LANG_NAME[l]}{l === lang && <Check size={16} aria-hidden="true" className="ml-auto text-teal" />}
           </a>
         ))}
       </nav>

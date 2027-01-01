@@ -27,7 +27,7 @@ export function TicketBar({ d, api, save, onAbout }: { d: Ticket; api: NextGame 
   const bar = (ticket: ReactNode, hanging?: ReactNode) => (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-bg/95 lg:backdrop-blur-sm">
       <div className="wrap flex h-16 items-center gap-2 sm:gap-3">
-        <Link href={`/${lang}`} onClick={() => { if (location.pathname === `/${lang}`) scrollTo({ top: 0, behavior: "smooth" }); }} className="shrink-0 font-disp text-xl font-semibold whitespace-nowrap uppercase max-sm:py-2 max-sm:text-[15px] max-sm:leading-[1.15]">Wemby <span className="barres-obliques">{"//"}</span> <br className="sm:hidden" />No-fly zone</Link>
+        <Link href={`/${lang}`} onClick={() => { if (location.pathname === `/${lang}`) scrollTo({ top: 0, behavior: "smooth" }); }} className="shrink-0 font-disp text-xl font-semibold whitespace-nowrap uppercase max-sm:py-2 max-sm:text-[15px] max-sm:leading-[1.15]">Wemby <span className="text-teal">{"//"}</span> <br className="sm:hidden" />No-fly zone</Link>
         <Nav />
         <i aria-hidden="true" className="mr-auto" />
         {ticket}

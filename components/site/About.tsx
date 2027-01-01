@@ -28,7 +28,7 @@ export function About({ d, legal, onClose }: { d: WembyData | null; legal: strin
           <Part title={tr("about.mTitle")}>
             <p>{b(auto ? "about.dataAuto" : "about.dataManual")} {tr("about.data2")}</p>
             <p>{b("about.sim")}</p>
-            <ul className="list-disc space-y-1.5 pl-5 marker:text-accent">
+            <ul className="list-disc space-y-1.5 pl-5 marker:text-teal">
               <li>{b("about.f1")}</li>
               <li>{m ? b("about.f2x", { d: near, near: pct(m.tauxProche * 100, 1), far: pct(m.tauxLoin * 100, 1) }) : b("about.f2", { d: near })}</li>
               <li>{m ? b("about.f3x", { m: m.fatigueSeuil, p: pct(m.fatigueParMinute * 100, 1) }) : b("about.f3")}</li>

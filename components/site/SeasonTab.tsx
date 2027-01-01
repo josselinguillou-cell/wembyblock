@@ -50,7 +50,7 @@ function Seasons() {
     <>
       <SeasonPicker />
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <div className="card grid gap-7 p-5">{chart(tr("season.total"), (s) => s.contres, 0, 170, "#00B2A9")}{chart(tr("season.average"), (s) => s.contres / s.matchs, 2, 84, "#EF426F")}</div>
+        <div className="card grid gap-7 p-5">{chart(tr("season.total"), (s) => s.contres, 0, 170, "#00B2A9")}{chart(tr("season.average"), (s) => s.contres / s.matchs, 2, 84, "#C4CED4")}</div>
         <div className="card p-5">
           <h3 className="text-2xl font-medium">{season === "all" ? tr("season.whole") : tr("season.one", { s: sn(season) })}</h3>
           <p className="note mt-1 mb-4">{season === last ? tr("season.ongoing", { date: day(g.at(-1)![0]) }) : tr("season.regular")}</p>
@@ -78,7 +78,7 @@ function Recap() {
           <tbody>{d.seasons.map((s) => (
             <tr key={s.annee} className={`border-t border-line ${season === s.annee ? "bg-teal/10" : ""}`}>
               <th scope="row" className="px-2 sm:px-3 py-2.5 text-left font-normal"><span className="num mr-2">{s.season}</span>{s.annee === d.meta.saison && <Live />}</th>
-              {[num(s.matchs), num(s.contres), num(s.contres / s.matchs, 2), num(s.pts, 1), num(s.reb, 1), num(s.ast, 1), pct(s.fg, 1)].map((v, i) => <td key={i} className={`num px-2 sm:px-3 text-right ${i === 1 ? "font-medium text-teal" : i === 2 ? "font-medium text-rose" : ""}`}>{v}</td>)}
+              {[num(s.matchs), num(s.contres), num(s.contres / s.matchs, 2), num(s.pts, 1), num(s.reb, 1), num(s.ast, 1), pct(s.fg, 1)].map((v, i) => <td key={i} className={`num px-2 sm:px-3 text-right ${i === 1 ? "font-medium text-teal" : ""}`}>{v}</td>)}
             </tr>
           ))}</tbody>
         </table>

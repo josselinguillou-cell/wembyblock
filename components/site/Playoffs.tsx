@@ -42,7 +42,7 @@ export function Playoffs() {
         <div className="card grid content-start gap-7 p-5">
           {chart(tr("playoffs.total"), (s) => s.n, 0, 170, "#00B2A9")}
           <div>
-            {chart(tr("season.average"), (s) => s.n / s.games, 2, 84, "#EF426F")}
+            {chart(tr("season.average"), (s) => s.n / s.games, 2, 84, "#C4CED4")}
             <div className="mt-2 grid grid-cols-4 gap-3 text-center text-xs leading-snug text-mut sm:text-[13px]">
               {rounds.map((s) => <span key={s.round} className="flex flex-col gap-1 [overflow-wrap:anywhere]"><span className="text-balance">{tr(round(s.round))}</span><span className="num mt-auto text-ink">{s.opponent} <span className={s.won > s.lost ? "text-teal" : "text-mut"}>{s.won}-{s.lost}</span></span></span>)}
             </div>
@@ -55,7 +55,7 @@ export function Playoffs() {
             [tr("season.blocks"), num(run.blocks)], [tr("season.games"), run.games], [tr("season.avg"), num(run.avg("blk"), 2)],
             [tr("season.best"), <span key="b" className="text-orange">{tr("season.bestValue", { n: run.best, teams: best })}<span className="block font-sans text-xs [word-spacing:0]">{tr("playoffs.record")}</span></span>],
             [tr("season.five"), games.filter((g) => g.blk >= 5).length], [tr("season.zero"), games.filter((g) => !g.blk).length], [tr("season.victims"), run.victims.length],
-            [tr("season.most"), <span key="v" className="font-sans [word-spacing:0]">{first.name} ({first.n})</span>], [tr("season.fourth"), pct((run.fourth / run.blocks) * 100)], [tr("playoffs.three"), run.threes],
+            [tr("season.most"), <span key="v" className="font-sans [word-spacing:0]">{first.name} ({first.n})</span>], [tr("season.fourth"), pct((run.fourth / run.blocks) * 100)], [tr("playoffs.three"), <span key="t" className="text-rose">{run.threes}</span>],
           ]} />
         </div>
       </div>
@@ -93,7 +93,7 @@ function Compare() {
           <tbody>{rows.map(([name, v], k) => (
             <tr key={name} className={`border-t border-line ${k ? "bg-teal/10" : ""}`}>
               <th scope="row" className="px-2 py-2.5 text-left font-normal sm:px-3">{name}</th>
-              {v.map((x, i) => <td key={i} className={`num px-2 text-right sm:px-3 ${i === 1 ? "font-medium text-teal" : i === 2 ? "font-medium text-rose" : ""}`}>{x}</td>)}
+              {v.map((x, i) => <td key={i} className={`num px-2 text-right sm:px-3 ${i === 1 ? "font-medium text-teal" : ""}`}>{x}</td>)}
             </tr>
           ))}</tbody>
         </table>
