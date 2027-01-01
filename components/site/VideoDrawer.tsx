@@ -43,7 +43,7 @@ export function VideoDrawer({ list, at, victim, onClose }: Drawer & { onClose: (
                 <div className="mt-4 overflow-hidden rounded-lg border border-line bg-bg"><svg viewBox="-252 -54 504 240" className="block w-full" aria-hidden="true"><path d={COURT} fill="none" stroke="#3B4555" strokeWidth="2" /><circle r="7.5" fill="none" stroke="#FF8200" strokeWidth="2.4" />{c.x != null && typeof e === "number" && <circle cx={c.x} cy={Math.min(c.y!, 176)} r="11" fill={tone(d, e)} stroke="#fff" strokeWidth="2" />}</svg></div>
                 {!only && <p className="note mt-3">{tr("clip.noVideo")}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {only && <ExtLink href={watchUrl(only.youtubeId, only.start ?? 0)} main>{tr(only.start != null ? "clip.openClip" : "clip.openRecap", { site: siteOf(only.youtubeId) })}</ExtLink>}
+                  {only && <ExtLink href={watchUrl(only.youtubeId, only.start ?? only.skip ?? 0)} main>{tr(only.start != null ? "clip.openClip" : "clip.openRecap", { site: siteOf(only.youtubeId) })}</ExtLink>}
                   <ExtLink href={searchUrl} main={!only}>{tr("clip.search")}</ExtLink>
                 </div>
               </>

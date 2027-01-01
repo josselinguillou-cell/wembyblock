@@ -1,3 +1,4 @@
+import { recapSkip } from "./recapSkips.ts";
 import type { Clip, WembyData } from "./types";
 
 /** Flux, dans l'ordre du sélecteur : les langues du site, et `us` pour la chaîne NBA américaine, bloquée hors des pays de READABLE.us. */
@@ -20,7 +21,7 @@ export const watchUrl = (id: string, start = 0) => (isBilibili(id) ? `https://ww
 export const siteOf = (id: string) => (isBilibili(id) ? "Bilibili" : "YouTube");
 
 /** region null : NBA Europe, dernier recours hors du sélecteur */
-export interface VideoSource { region: Region | null; /** Vidéo propre à ce contre, lue avant celles du match */ custom?: true; /** YouTube, ou Bilibili pour zh */ youtubeId: string; channel: string; /** Contre moins 5 s ; null si l'instant n'est pas repéré */ start: number | null }
+export interface VideoSource { region: Region | null; /** Vidéo propre à ce contre, lue avant celles du match */ custom?: true; /** YouTube, ou Bilibili pour zh */ youtubeId: string; channel: string; /** Contre moins 5 s ; null si l'instant n'est pas repéré */ start: number | null; /** Publicité à passer au début du résumé, quand l'instant du contre n'est pas repéré */ skip?: number }
 
 const ORDER: Record<Region, Region[]> = {
   fr: ["fr", "us", "en", "es", "pt", "ja", "zh"],
@@ -70,7 +71,7 @@ export function sourcesOf(d: Pick<WembyData, "videos" | "overrides">, c: Playabl
   });
   const europe = found.find((s) => s.source === "europe");
   if (europe) list.push({ region: null, youtubeId: europe.youtubeId, channel: europe.channel, start: europe.starts?.[id] ?? null });
-  return list.filter((s) => /^[\w-]{11}$/.test(s.youtubeId) || (s.region === "zh" && isBilibili(s.youtubeId)));
+  return list.filter((s) => /^[\w-]{11}$/.test(s.youtubeId) || (s.region === "zh" && isBilibili(s.youtubeId))).map((s) => { const skip = s.custom || s.start != null ? 0 : recapSkip(s.youtubeId); return skip ? { ...s, skip } : s; });
 }
 
 /** Sources dans l'ordre du visiteur, chaque vidéo une seule fois : d'abord les vidéos dédiées au contre, puis celles du match. Dans chaque groupe, les flux absents de `order`, le plus souvent bloqués dans ce pays, passent en dernier. `first` : flux choisi à la main. */

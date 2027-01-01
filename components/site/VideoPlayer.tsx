@@ -38,7 +38,7 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
   const { lang, tr } = useI18n(), frame = useRef<HTMLIFrameElement>(null), failed = useRef(new Set<string>()), [refused, setRefused] = useState<string[]>([]);
   const [now, setNow] = useState<VideoSource | null>(sources[0] ?? null), [run, setRun] = useState(0), [state, setState] = useState<"wait" | "play" | "silent">("wait");
   const start = useCallback((s: VideoSource | null) => { setNow(s); setState("wait"); setRun((r) => r + 1); }, []);
-  const timed = now?.start != null, at = now?.start ?? 0;
+  const timed = now?.start != null, at = now?.start ?? now?.skip ?? 0;
 
   useEffect(() => {
     if (!now) return;

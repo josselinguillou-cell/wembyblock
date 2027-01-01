@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { recapSkip } from "../lib/recapSkips.ts";
 import { playlist, regionOrder, sourcesOf } from "../lib/videoSources.ts";
 import { applyEdits, checkOverrides, stringifyOverrides, syncOverrides } from "../scripts/lib/videoOverrides.mjs";
 
@@ -115,4 +116,14 @@ test("palier non détaillé : ligne provisoire, puis report sur le vrai contre",
   assert.deepEqual(syncOverrides(data, edited), edited);
   const detailed = { ...data, clips: [{ gameId: "002", eventId: 5, date: "2026-11-29", opponent: "BOS", quarter: 2, clock: "3:10", victimName: "X", youtubeId: null, startTime: null }], milestones: [{ ...data.milestones[0], clip: 0 }] };
   assert.deepEqual(syncOverrides(detailed, edited)[key].blocks.map((b) => [b.id, b.startTimes.en]), [["002-5", 37]]);
+});
+
+test("résumé CCB : la publicité du début est passée, jamais le départ d'un contre", () => {
+  const ccb = "TWBd_jJBUyk", clip = { date: "2026-12-25", opponent: "NYK", gameId: "1", eventId: 2 }, per = (o = {}) => ({ fr: null, us: null, en: null, es: null, pt: null, zh: null, ja: null, ...o });
+  const see = (start, customSources) => sourcesOf({ overrides: { "2026-12-25-NYK": { sources: per({ en: ccb, us: "a".repeat(11) }), blocks: [{ id: "1-2", quarter: 1, clock: "1:00", victimName: null, defaultStartTime: null, startTimes: per({ en: start }), customSources }] } } }, clip).map((s) => [s.region, s.start, s.skip]);
+  assert.equal(recapSkip(ccb), 5, "2026-27");
+  assert.equal(recapSkip("5KvCsruGAdc"), 9, "saisons précédentes");
+  assert.deepEqual(see(null), [["us", null, undefined], ["en", null, 5]]);
+  assert.deepEqual(see(4), [["us", null, undefined], ["en", 4, undefined]]);
+  assert.deepEqual(see(null, { en: ccb }), [["us", null, undefined], ["en", null, undefined]]);
 });
