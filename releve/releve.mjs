@@ -11,7 +11,7 @@ const etat = async (ids) => { const res = {}; for (let i = 0; i < ids.length; i 
 const site = JSON.parse(readFileSync("public/data/video_overrides.json")), ids = new Set();
 for (const g of Object.values(site)) if (g.sources) for (const s of [g.sources, ...g.blocks.map((b) => b.customSources ?? {})]) for (const v of Object.values(s)) if (v && !v.startsWith("BV")) ids.add(v);
 
-for (const handle of ["spurs", "FreeDawkins", "TheGametimeHighlights", "THECCBnetwork"]) {
+for (const handle of ["PrimeVideoSportFR", "espndeportes"]) {
   const c = { list: [] }; out.chaines[handle] = c;
   try {
     const ch = (await call("channels", { part: "snippet,statistics,contentDetails", forHandle: handle })).items?.[0];
