@@ -65,6 +65,8 @@ html:is(:lang(zh), :lang(ja)) {
   .btn:hover { border-color: var(--color-mut); }
   .btn-on { background: var(--color-teal); border-color: var(--color-teal); color: #04201e; font-weight: 600; box-shadow: 0 0 25px rgb(0 178 169 / 0.35), inset 0 1px 0 #ffffff55; }
   .btn-on:hover { filter: brightness(1.1); box-shadow: 0 0 38px rgb(0 178 169 / 0.55), inset 0 1px 0 #ffffff55; border-color: var(--color-teal); }
+  .btn-orange, .btn-orange:hover { background: var(--color-orange); border-color: var(--color-orange); color: #241200; box-shadow: 0 0 25px rgb(255 130 0 / 0.35), inset 0 1px 0 #ffffff55; }
+  .btn-orange:hover { box-shadow: 0 0 38px rgb(255 130 0 / 0.55), inset 0 1px 0 #ffffff55; }
   /* Filet aux couleurs Fiesta, sous les titres de page */
   .filet { display: block; width: 54px; height: 2px; background: linear-gradient(90deg, var(--color-teal) 33.33%, var(--color-rose) 33.33% 66.66%, var(--color-orange) 66.66%); }
   .field { height: 46px; width: 100%; padding: 0 14px; background: var(--color-card); border: 1px solid var(--color-line); border-radius: 10px; font-size: 16px; }
