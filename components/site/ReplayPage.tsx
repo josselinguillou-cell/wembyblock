@@ -21,7 +21,7 @@ export function ReplayPage({ facts }: { facts: ReactNode }) {
   return (
     <>
       <div role="group" aria-label={tr("replay.label")} className="mb-6 flex gap-7 border-b border-line">
-        {VIEWS.map((v) => <button key={v} aria-pressed={v === view} onClick={() => show(v)} className={`-mb-px min-h-12 border-b-[3px] pb-2 font-disp text-2xl font-semibold uppercase transition-colors duration-200 sm:text-3xl ${v === view ? "border-teal text-ink" : "border-transparent text-mut hover:text-ink"}`}>{tr(`replay.${v}`)}</button>)}
+        {VIEWS.map((v) => <button key={v} aria-pressed={v === view} onClick={() => show(v)} className={`-mb-px min-h-12 border-b-[3px] pb-2 font-disp text-2xl font-semibold uppercase transition-colors duration-200 sm:text-3xl ${v === view ? "border-accent text-ink" : "border-transparent text-mut hover:text-ink"}`}>{tr(`replay.${v}`)}</button>)}
       </div>
       <Live page="replay">{view === "contres" ? <CourtTab /> : <GamesTab />}</Live>
       <div hidden={view !== "contres"}>{facts}</div>

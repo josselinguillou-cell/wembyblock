@@ -3,7 +3,7 @@ import { ArrowRight, ChartColumn, CirclePlay, Crosshair, Users } from "lucide-re
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { OLD_TABS } from "@/lib/pages";
+import { accentOf, OLD_TABS } from "@/lib/pages";
 import { useShell } from "./context";
 import { Hero } from "./Hero";
 import { Highlights } from "./Highlights";
@@ -34,9 +34,9 @@ function Doors() {
       <h2 id="portes" className="text-2xl font-semibold sm:text-3xl">{tr("doors.title")}</h2>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         {DOORS.map(([id, Icon]) => (
-          <li key={id}>
-            <Link href={`/${lang}/${id}`} className="card group flex h-full items-start gap-4 p-5 transition-colors duration-200 hover:border-teal! lg:flex-col lg:p-6">
-              <Icon size={26} aria-hidden="true" className="shrink-0 text-teal" />
+          <li key={id} style={accentOf(id)}>
+            <Link href={`/${lang}/${id}`} className="card coiffe group flex h-full items-start gap-4 p-5 transition-colors duration-200 hover:border-accent! lg:flex-col lg:p-6">
+              <Icon size={26} aria-hidden="true" className="shrink-0 text-accent" />
               <span className="flex h-full flex-1 flex-col">
                 <span className="flex items-center gap-2 font-disp text-2xl leading-none font-semibold uppercase">{tr(`nav.${id}`)}<ArrowRight size={18} aria-hidden="true" className="ml-auto text-mut transition-transform duration-200 group-hover:translate-x-1 group-hover:text-ink lg:ml-0" /></span>
                 <span className="mt-2 text-[15px] leading-relaxed text-mut">{tr(`doors.${id}`)}</span>

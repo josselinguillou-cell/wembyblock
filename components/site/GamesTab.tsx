@@ -38,12 +38,12 @@ export function GamesTab() {
               const k = keyOf(g), b = boxes[k], team = nickname(d.teams[g[1]]), seen = filmed.has(k);
               return (
                 <li key={k}>
-                  <button aria-current={k === picked || undefined} onClick={() => pick(k)} className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors duration-200 lg:grid-cols-[7.5rem_minmax(0,1.3fr)_8rem_minmax(0,1.6fr)_7rem] ${k === picked ? "bg-teal/12" : "hover:bg-line/40"}`}>
+                  <button aria-current={k === picked || undefined} onClick={() => pick(k)} className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors duration-200 lg:grid-cols-[7.5rem_minmax(0,1.3fr)_8rem_minmax(0,1.6fr)_7rem] ${k === picked ? "bg-accent/12" : "hover:bg-line/40"}`}>
                     <span className="text-sm text-mut max-lg:order-3">{day(g[0])}</span>
                     <span className="font-semibold max-lg:order-1">{b ? tr(b.home ? "replay.vs" : "replay.at", { team }) : tr("common.against", { team })}</span>
                     <span className="big text-xl whitespace-nowrap max-lg:order-2 max-lg:text-right">{b && <><span className={`mr-2 ${won(b) ? "text-teal" : "text-rose"}`}>{tr(won(b) ? "replay.winShort" : "replay.lossShort")}</span>{b.score.join("-")}</>}</span>
                     <span className="flex flex-wrap items-baseline gap-x-3.5 text-sm text-mut max-lg:order-5 max-lg:col-span-2">{b && ([["ptsShort", b.wemby.pts], ["rebShort", b.wemby.reb]] as const).map(([l, n]) => <span key={l}><b className="big mr-1 text-xl text-ink">{n}</b>{tr(`replay.${l}`)}</span>)}<span><b className="big mr-1 text-xl text-ink">{g[2]}</b><span className="lowercase">{tr("replay.blk", { n: g[2] })}</span></span></span>
-                    <span className={`flex items-center justify-end gap-1.5 text-sm max-lg:order-4 ${seen ? "text-teal" : "text-mut"}`}>{seen && <Play size={12} fill="currentColor" aria-hidden="true" />}{tr(seen ? "replay.video" : "replay.statsOnly")}</span>
+                    <span className={`flex items-center justify-end gap-1.5 text-sm max-lg:order-4 ${seen ? "text-accent" : "text-mut"}`}>{seen && <Play size={12} fill="currentColor" aria-hidden="true" />}{tr(seen ? "replay.video" : "replay.statsOnly")}</span>
                   </button>
                 </li>
               );
@@ -78,7 +78,7 @@ function Game({ game, box: b }: { game: GameRow; box?: BoxScore }) {
           {w ? (
             <>
               <p className="mt-3 flex items-baseline gap-3"><span className="big text-8xl">{num(w.pts)}</span><span className="text-lg">{tr("replay.points", { n: w.pts })}<span className="block text-sm text-mut">{tr("replay.inMinutes", { n: w.min })}</span></span></p>
-              <dl className="mt-4 grid grid-cols-4 gap-2">{(["blk", "reb", "ast", "stl"] as const).map((k) => <div key={k} className="flex flex-col-reverse justify-end"><dt className="text-[13px] leading-tight wrap-break-word text-mut">{tr(`replay.${k}`, { n: w[k] })}</dt><dd className={`big text-4xl ${k === "blk" ? "text-teal" : ""}`}>{num(w[k])}</dd></div>)}</dl>
+              <dl className="mt-4 grid grid-cols-4 gap-2">{(["blk", "reb", "ast", "stl"] as const).map((k) => <div key={k} className="flex flex-col-reverse justify-end"><dt className="text-[13px] leading-tight wrap-break-word text-mut">{tr(`replay.${k}`, { n: w[k] })}</dt><dd className={`big text-4xl ${k === "blk" ? "text-accent" : ""}`}>{num(w[k])}</dd></div>)}</dl>
               <dl className="mt-4">{([["fg", w.fg.join("/")], ["tp", w.tp.join("/")], ["ft", w.ft.join("/")], ["pm", sign(w.pm)]] as const).map(([l, v]) => <div key={l} className="flex justify-between gap-4 border-t border-line py-2 text-[15px]"><dt className="text-mut">{tr(`replay.${l}`)}</dt><dd className="num">{v}</dd></div>)}</dl>
             </>
           ) : <p className="note mt-3">{tr("replay.noStats")}</p>}
@@ -103,7 +103,7 @@ function Game({ game, box: b }: { game: GameRow; box?: BoxScore }) {
             <h2 className="text-2xl font-medium">{tr("replay.best")}</h2>
             <table className="mt-3 w-full text-[15px]">
               <thead className="text-[13px] text-mut"><tr><th scope="col" className="pb-1.5 text-left font-medium">{tr("common.player")}</th>{[tr("common.points"), tr("common.rebounds"), tr("replay.ast", { n: 2 })].map((h) => <th key={h} scope="col" className="pb-1.5 pl-2 text-right font-medium">{h}</th>)}</tr></thead>
-              <tbody>{b.best.map(([name, ...v]) => <tr key={name} className={`border-t border-line ${name === "Victor Wembanyama" ? "font-semibold text-teal" : "font-normal"}`}><th scope="row" className="py-2 text-left" style={{ fontWeight: "inherit" }}>{name}</th>{v.map((n, i) => <td key={i} className="num py-2 text-right">{n}</td>)}</tr>)}</tbody>
+              <tbody>{b.best.map(([name, ...v]) => <tr key={name} className={`border-t border-line ${name === "Victor Wembanyama" ? "font-semibold text-accent" : "font-normal"}`}><th scope="row" className="py-2 text-left" style={{ fontWeight: "inherit" }}>{name}</th>{v.map((n, i) => <td key={i} className="num py-2 text-right">{n}</td>)}</tr>)}</tbody>
             </table>
             <div className="mt-5 overflow-x-auto"><table className="w-full text-[15px]">
               <thead className="text-[13px] text-mut"><tr><th scope="col" className="pb-1.5 text-left font-medium">{tr("replay.periods")}</th>{b.periods[0].map((_, i) => <th key={i} scope="col" className="pb-1.5 pl-2 text-right font-medium">{i < 4 ? tr("replay.period", { n: i + 1 }) : tr("common.overtimeShort")}</th>)}<th scope="col" className="pb-1.5 pl-2 text-right font-medium">{tr("replay.total")}</th></tr></thead>

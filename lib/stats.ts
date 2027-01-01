@@ -98,7 +98,7 @@ export function clipAt(d: WembyData, e: Entry): Partial<Clip> & { date: string; 
 }
 /** Libellé du bouton d'un contre, selon les vidéos connues */
 export const clipLabel = (d: WembyData, i: number): Key => { const v = sourcesOf(d, d.clips[i]); return !v.length ? "clip.card" : v.some((s) => s.start != null) ? "clip.clip" : "clip.recap"; };
-export const tone = (d: WembyData, i: number) => (d.blocks[i][5] === 3 ? "#EF426F" : d.blocks[i][5] === 2 ? "#C4CED4" : "#00B2A9");
+export const tone = (d: WembyData, i: number) => (d.blocks[i][5] === 3 ? "#EF426F" : d.blocks[i][5] === 2 ? "#FF8200" : "#00B2A9");
 
 /* Prochain match et statuts médicaux */
 export const GAME_MS = 2.6 * 36e5;

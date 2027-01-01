@@ -2,9 +2,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-export interface Shot { x: number; y: number; three: boolean }
+export interface Shot { x: number; y: number; three: boolean; color?: string }
 const EVERY_MS = 650, FLY = 0.75;
-export const TEAL = "#00B2A9", ROSE = "#EF426F";
 
 /**
  * Un tir contré : l'arc part vers le panier, se brise en éclats et s'arrête dans une onde de choc.
@@ -49,7 +48,7 @@ export function LiveShots({ shots }: { shots: Shot[] }) {
   return (
     <g ref={box} pointerEvents="none" fill="none" aria-hidden="true">
       {/* Sarcelle éclairci : reste lisible par-dessus les points de la raquette. */}
-      {!still && live.map((s) => <Impact key={s.id} shot={s} color={s.three ? ROSE : "#4DF0E6"} />)}
+      {!still && live.map((s) => <Impact key={s.id} shot={s} color={!s.color || s.color === "#00B2A9" ? "#4DF0E6" : s.color} />)}
     </g>
   );
 }

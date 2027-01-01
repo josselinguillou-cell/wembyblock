@@ -7,10 +7,10 @@ import { metres } from "@/lib/format";
 import { tone } from "@/lib/stats";
 import { useDash } from "./context";
 import { useI18n } from "./i18n";
-import { Impact, LiveShots, ROSE, TEAL } from "./LiveShots";
+import { Impact, LiveShots } from "./LiveShots";
 import { Action, Bar, Segmented } from "./ui";
 
-const COLORS = ["#00B2A9", "#00B2A9", "#C4CED4", "#EF426F"];
+const COLORS = ["#00B2A9", "#00B2A9", "#FF8200", "#EF426F"];
 /** Pour chaque vitesse : durée relative d'une animation, et nombre d'animations menées de front */
 const SPEEDS = { 1: { pace: 1, together: 2 }, 3: { pace: 0.6, together: 4 }, 10: { pace: 0.35, together: 7 } } as const;
 type Speed = keyof typeof SPEEDS;
@@ -59,7 +59,7 @@ export function CourtChart({ list, playing, setPlaying }: { list: number[]; play
   // Tracé du plus récent au plus ancien, les 3 points par-dessus.
   const shown = useMemo(() => (steps ? order.slice(0, begun ? at : 0).filter((i) => d.clips[i].x != null) : [...placed]).reverse().sort((a, b) => +(d.clips[a].shotType === "3PT") - +(d.clips[b].shotType === "3PT")), [d, order, placed, steps, at, begun]);
   const hex = useMemo(() => (mode === "hex" ? hexbins(shown.map((i) => [d.clips[i].x!, d.clips[i].y!])) : []), [d, mode, shown]), most = Math.max(1, ...hex.map((h) => h.n));
-  const shots = useMemo(() => placed.map((i) => ({ x: d.clips[i].x!, y: d.clips[i].y!, three: d.clips[i].shotType === "3PT" })), [d, placed]);
+  const shots = useMemo(() => placed.map((i) => ({ x: d.clips[i].x!, y: d.clips[i].y!, three: d.clips[i].shotType === "3PT", color: tone(d, i) })), [d, placed]);
   const zones = useMemo(() => { const z = [0, 0, 0, 0]; for (const i of shown) z[d.blocks[i][5]!]++; return z; }, [d, shown]);
   const lost = total - placed.length, guess = placed.filter((i) => d.clips[i].estimated).length;
   const show = useCallback((i: number) => { setPlaying(false); open(list, list.indexOf(i)); }, [list, open, setPlaying]);
@@ -89,7 +89,7 @@ export function CourtChart({ list, playing, setPlaying }: { list: number[]; play
           <circle r="7.5" fill="none" stroke="#FF8200" strokeWidth="2.4" opacity=".35" />
           {mode === "pts" ? shown.map((i) => <Dot key={i} i={i} land={fresh.has(i) ? 0.75 * pace : null} onOpen={show} />)
             : hex.map((h) => <path key={`${h.x},${h.y}`} d={HEX} transform={`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)})`} fill={ramp(most > 1 ? Math.log(h.n) / Math.log(most) : 1)} data-tip={`${tr("common.blocks", { n: h.n })}\n${tr("court.share", { p: pct((h.n / shown.length) * 100, 1) })}`} />)}
-          {steps ? !still && <g pointerEvents="none" fill="none" aria-hidden="true">{[...fresh].map((i) => { const c = d.clips[i], three = c.shotType === "3PT"; return <Impact key={i} shot={{ x: c.x!, y: c.y!, three }} pace={pace} color={three ? ROSE : TEAL} shards />; })}</g> : <LiveShots shots={shots} />}
+          {steps ? !still && <g pointerEvents="none" fill="none" aria-hidden="true">{[...fresh].map((i) => { const c = d.clips[i], three = c.shotType === "3PT"; return <Impact key={i} shot={{ x: c.x!, y: c.y!, three }} pace={pace} color={tone(d, i)} shards />; })}</g> : <LiveShots shots={shots} />}
         </g>
         <g pointerEvents="none" fill="none" strokeLinejoin="round"><path d={`M${foot.join(" ")}L${foot[0]} ${neck[1] + 12}L${neck.join(" ")}`} stroke="#5C6B7D" strokeWidth="3" /><path d={`M${board.map((p) => p.join(" ")).join("L")}Z`} fill="#F8FAFC" fillOpacity=".14" stroke="#F8FAFC" strokeWidth="1.8" /><ellipse cx={rim[0]} cy={rim[1]} rx="7" ry="4" stroke="#FF8200" strokeWidth="2.6" /></g>
       </svg>
@@ -115,7 +115,7 @@ export function CourtChart({ list, playing, setPlaying }: { list: number[]; play
       )}
 
       <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">{([0, 1, 2, 3] as const).map((i) => { const share = shown.length ? (zones[i] / shown.length) * 100 : 0; return <div key={i}><p className="text-[13px] text-mut">{tr(`zones.${i}`)}</p><p className="num mb-1.5 text-lg font-medium">{pct(share)}</p><Bar pct={share} color={COLORS[i]} /></div>; })}</div>
-      {guess > 0 && <p className="note mt-4 flex gap-2"><i className="mt-1 size-2.5 shrink-0 rounded-full border-[1.5px] border-teal bg-teal/30" aria-hidden="true" />{tr("court.estimatedNote", { blocks: tr("common.blocks", { n: guess }) })}</p>}
+      {guess > 0 && <p className="note mt-4 flex gap-2"><i className="mt-1 size-2.5 shrink-0 rounded-full border-[1.5px] border-mut bg-mut/30" aria-hidden="true" />{tr("court.estimatedNote", { blocks: tr("common.blocks", { n: guess }) })}</p>}
       {lost > 0 && <p className="note mt-4">{tr("court.lost", { blocks: tr("common.blocks", { n: lost }) })}</p>}
     </div>
   );

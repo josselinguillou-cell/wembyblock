@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useNextSpursGame } from "@/hooks/useNextSpursGame";
 import { useWembyData } from "@/hooks/useWembyData";
-import { isPage, pageOf } from "@/lib/pages";
+import { accentOf, isPage, pageOf } from "@/lib/pages";
 import { useSave } from "@/lib/save";
 import { type SeasonFilter, summarize } from "@/lib/stats";
 import type { Milestone, SiteConfig, Summary } from "@/lib/types";
@@ -27,6 +27,7 @@ export function Site({ summary, config, children }: { summary: Summary; config: 
   const legal = config.legal && `/${lang}${config.legal}`;
   return (
     <MotionConfig reducedMotion="user">
+      <div className="contents" style={accentOf(page)}>
       <TicketBar d={s.ticket} api={api} save={save} onAbout={() => setAbout(true)} />
       <main>
         <ShellContext value={shell}>
@@ -37,6 +38,7 @@ export function Site({ summary, config, children }: { summary: Summary; config: 
       {dash && <DashContext value={dash}><AnimatePresence>{drawer && <VideoDrawer {...drawer} onClose={() => setDrawer(null)} />}</AnimatePresence></DashContext>}
       <AnimatePresence>{about && <About d={d} legal={legal} onClose={() => setAbout(false)} />}</AnimatePresence>
       <Tip />
+      </div>
     </MotionConfig>
   );
 }

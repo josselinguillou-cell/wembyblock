@@ -13,11 +13,11 @@ export function Footer({ d, legal, onAbout }: { d: WembyData | null; legal: stri
   const { lang, tr, rich, local, longDay, dist } = useI18n(), src = (k: Key) => rich(k, {}, LINKS);
   return (
     <footer className="mt-12 bg-bg/95">
-      <div aria-hidden="true" className="flex h-[3px]"><i className="flex-1 bg-teal" /><i className="flex-1 bg-rose" /><i className="flex-1 bg-orange" /></div>
+      <i aria-hidden="true" className="raies" />
       <div className="wrap grid gap-8 py-10 text-[13px] leading-relaxed text-mut md:grid-cols-[1.1fr_1.6fr] md:gap-14">
         <div>
-          <p className="font-disp text-xl font-medium text-ink uppercase">Wemby <span className="text-teal">{"//"}</span> No-fly zone</p>
-          <p className="mt-1 text-sm font-medium text-teal">{site.domain}</p>
+          <p className="font-disp text-xl font-medium text-ink uppercase">Wemby <span className="barres-obliques">{"//"}</span> No-fly zone</p>
+          <p className="mt-1 text-sm font-medium text-accent">{site.domain}</p>
           <p className="mt-2 max-w-xs">{tr("common.fan")}</p>
           <button className="btn mt-4 text-ink" onClick={onAbout}><Info size={17} aria-hidden="true" />{tr("common.about")}</button>
         </div>

@@ -46,11 +46,11 @@ function All() {
         <SeasonPicker />
       </div>
       {podium.length > 0 && (
-        <ol className="grid gap-4 md:grid-cols-3">
+        <ol className="fiesta grid gap-4 md:grid-cols-3">
           {podium.map((x) => (
-            <li key={x.v.id}><Tilt className="h-full p-5">
+            <li key={x.v.id}><Tilt className="coiffe h-full p-5">
               <div className="flex items-center gap-4"><Portrait name={x.v.nom} size={92} cut /><div className="min-w-0"><h3 className="truncate text-2xl font-medium">{x.v.nom}</h3><p className="text-sm text-mut">{posOf(x.v.poste)} · {x.v.equipe ?? tr("unt.noTeamLow")}</p></div><span className="num ml-auto self-start text-sm text-mut">{x.rank}</span></div>
-              <p className="mt-4 flex items-baseline gap-3"><span className="big text-7xl">{x.n}</span><span className="text-mut">{tr("players.suffered", { n: x.n })}</span></p>
+              <p className="mt-4 flex items-baseline gap-3"><span className="big text-7xl text-accent">{x.n}</span><span className="text-mut">{tr("players.suffered", { n: x.n })}</span></p>
               <div className="mt-5 flex flex-wrap gap-2"><Action className="btn-on" onClick={() => go(x.v.id)}>{tr("players.detail")}</Action><ShareButton card={() => ({ type: "player", d, id: x.v.id })} /></div>
             </Tilt>            </li>
           ))}

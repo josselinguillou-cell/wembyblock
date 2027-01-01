@@ -7,7 +7,7 @@ import { jobImage, JOBS } from "@/lib/jobs";
 import { useI18n } from "./i18n";
 
 /** Résumé écrit dans le HTML de chaque page (lib/facts.ts), visible sous la vue interactive */
-const Box = ({ title, children }: { title: string; children: ReactNode }) => <section className="pane mt-12 px-4 py-6 sm:p-7"><h2 className="text-2xl font-semibold sm:text-3xl">{title}</h2>{children}</section>;
+const Box = ({ title, children }: { title: string; children: ReactNode }) => <section className="pane mt-12 px-4 py-6 sm:p-7"><i aria-hidden="true" className="raies mb-4 w-16" /><h2 className="text-2xl font-semibold sm:text-3xl">{title}</h2>{children}</section>;
 const Lead = ({ children }: { children: ReactNode }) => <p className="mt-3 max-w-3xl leading-relaxed">{children}</p>;
 const Row = ({ a, b, c }: { a: ReactNode; b?: ReactNode; c: ReactNode }) => <li className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-sm"><span className="min-w-0"><b className="font-medium">{a}</b>{b && <span className="text-mut"> · {b}</span>}</span><span className="num shrink-0">{c}</span></li>;
 const LIST = "mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3";
@@ -74,7 +74,7 @@ export function RadarReview({ f }: { f: NonNullable<ReturnType<typeof reviewFact
       <div className="card mt-4 max-w-3xl p-4 sm:p-5">
         <div className="grid grid-cols-2 gap-4">
           <p><span className="big block text-5xl text-mut">{num(f.expected, 1)}</span><span className="text-sm">{tr("review.expected")}</span></p>
-          <p><span className="big block text-5xl text-teal">{num(f.blocks)}</span><span className="text-sm">{tr("review.real")}</span></p>
+          <p><span className="big block text-5xl text-orange">{num(f.blocks)}</span><span className="text-sm">{tr("review.real")}</span></p>
         </div>
         <p className="mt-4 border-t border-line pt-4 font-medium">{tr("review.verdict", { hit: f.hit, top: f.top })}</p>
         <table className="mt-3 w-full text-sm">
@@ -83,7 +83,7 @@ export function RadarReview({ f }: { f: NonNullable<ReturnType<typeof reviewFact
             <tr key={r.name} className="border-t border-line">
               <th scope="row" className={`py-2.5 pr-3 text-left font-medium ${r.n ? "" : "text-mut"}`}>{r.name}</th>
               <td className="py-2.5"><span className="flex items-center gap-2"><span className="num w-11 shrink-0">{r.pct == null ? "–" : pct(r.pct)}</span><span aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded bg-line"><i className={`block h-full rounded ${r.n ? "bg-teal" : "bg-dim"}`} style={{ width: `${r.pct ?? 0}%` }} /></span></span></td>
-              <td className="py-2.5 text-right">{r.n ? <b className="num inline-grid size-7 place-items-center rounded-full bg-teal text-bg">{num(r.n)}</b> : <span className="num inline-grid size-7 place-items-center text-mut">0</span>}</td>
+              <td className="py-2.5 text-right">{r.n ? <b className="num inline-grid size-7 place-items-center rounded-full bg-orange text-bg">{num(r.n)}</b> : <span className="num inline-grid size-7 place-items-center text-mut">0</span>}</td>
             </tr>
           ))}</tbody>
         </table>
@@ -97,9 +97,9 @@ export function RadarReview({ f }: { f: NonNullable<ReturnType<typeof reviewFact
 export function JobsList({ rules }: { rules?: boolean }) {
   const { tr, num, quarter, longDay } = useI18n();
   return (
-    <ul className="mt-5 grid gap-4 md:grid-cols-2">
+    <ul className="fiesta mt-5 grid gap-4 md:grid-cols-2">
       {JOBS.map((j) => { const [a, x, b, y] = j.score; return (
-        <li key={j.id} className="card flex items-center gap-4 overflow-hidden pr-5">
+        <li key={j.id} className="card coiffe flex items-center gap-4 overflow-hidden pr-5">
           {/* Dessin vectoriel du site : rien à optimiser côté serveur. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={jobImage(j.id)} alt="" width={200} height={250} loading="lazy" decoding="async" className="h-full min-h-40 w-28 shrink-0 self-stretch object-cover sm:w-32" />

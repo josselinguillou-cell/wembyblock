@@ -17,7 +17,7 @@ export function Segmented<T extends string | number>({ value, onChange, options,
     <div role="group" aria-label={label} className={`card flex max-w-full gap-0.5 overflow-x-auto p-1 [scrollbar-width:none] ${full ? "w-full" : "w-fit"}`}>
       {options.map(([v, l]) => (
         <button key={v} aria-pressed={v === value} onClick={() => onChange(v)} className={`relative min-h-10 flex-auto shrink-0 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors duration-200 max-sm:px-2 max-sm:text-[13px] ${v === value ? "text-bg" : "text-mut hover:text-ink"}`}>
-          {v === value && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-ink" transition={{ duration: 0.25, ease: EASE }} />}
+          {v === value && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-accent" transition={{ duration: 0.25, ease: EASE }} />}
           <span className="relative">{l}</span>
         </button>
       ))}
@@ -31,7 +31,7 @@ export function SeasonPicker() {
 }
 
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
-  return <button aria-pressed={on} onClick={onClick} className={`btn ${on ? "border-ink! bg-ink text-bg" : "bg-card text-mut hover:text-ink"}`}>{children}</button>;
+  return <button aria-pressed={on} onClick={onClick} className={`btn ${on ? "border-accent! bg-accent text-bg" : "bg-card text-mut hover:text-ink"}`}>{children}</button>;
 }
 
 export function Select({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: [string, string][]; label: string }) {
@@ -39,7 +39,7 @@ export function Select({ value, onChange, options, label }: { value: string; onC
 }
 
 /** Jauge horizontale ; largeur en pourcentage */
-export function Bar({ pct, color = "var(--color-teal)", className = "" }: { pct: number; color?: string; className?: string }) {
+export function Bar({ pct, color = "var(--accent)", className = "" }: { pct: number; color?: string; className?: string }) {
   return (
     <span className={`block h-2 overflow-hidden rounded bg-line ${className}`}>
       <motion.span className="block h-full origin-left rounded" style={{ background: color, width: "100%" }} initial={{ scaleX: 0 }} animate={{ scaleX: Math.min(1, pct / 100) }} transition={{ duration: 0.3, ease: EASE }} />
@@ -59,7 +59,7 @@ export function Face({ name, model, size, cut }: { name: string; model: string; 
   // Image déjà en cache : l'événement « load » a pu passer avant l'hydratation.
   useEffect(() => { const i = img.current; if (i?.complete) set(i.naturalWidth ? "ok" : "ko"); }, [url]);
   return (
-    <span aria-hidden="true" className={`relative grid shrink-0 place-items-center overflow-hidden font-disp font-medium text-mut ${cut ? "rounded-xl" : "rounded-full border border-line border-t-white/25"} bg-[radial-gradient(circle_at_50%_25%,#1d4a4d,#0d1016_75%)]`} style={{ width: size, height: size, fontSize: size * 0.36 }}>
+    <span aria-hidden="true" className={`relative grid shrink-0 place-items-center overflow-hidden font-disp font-medium text-mut ${cut ? "rounded-xl" : "rounded-full border border-line border-t-white/25"} bg-[radial-gradient(circle_at_50%_25%,color-mix(in_srgb,var(--accent)_38%,#0d1016),#0d1016_75%)]`} style={{ width: size, height: size, fontSize: size * 0.36 }}>
       {state !== "ok" && initials(name)}
       {/* Images servies par la NBA ou par l’éditeur du site : pas d’optimisation côté serveur. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -107,7 +107,7 @@ export function ShareButton({ card, compact }: { card: () => Card; compact?: str
   };
   return (
     <button className={compact ? "btn w-11 shrink-0 border-transparent px-0 text-mut hover:text-ink" : "btn"} onClick={(e) => { e.stopPropagation(); go(); }} aria-label={compact ? tr("share.buttonFor", { name: compact }) : undefined}>
-      <Share2 size={17} aria-hidden="true" className={compact && state === "done" ? "text-teal" : ""} />
+      <Share2 size={17} aria-hidden="true" className={compact && state === "done" ? "text-accent" : ""} />
       {compact ? <span className="sr-only" role="status">{state && tr(`share.${state}`)}</span> : <span role="status">{tr(state ? `share.${state}` : "share.button")}</span>}
     </button>
   );
@@ -165,7 +165,7 @@ export function Tip() {
 
 /** Titre de la page */
 export const Title = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => (
-  <header><h1 className="text-3xl font-semibold sm:text-4xl">{children}</h1>{sub && <p className="note mt-2">{sub}</p>}</header>
+  <header><h1 className="text-3xl font-semibold sm:text-4xl">{children}</h1><span aria-hidden="true" className="ruban mt-3" />{sub && <p className="note mt-3">{sub}</p>}</header>
 );
 export const KV = ({ rows }: { rows: [string, ReactNode][] }) => (
   <dl>{rows.map(([a, b]) => <div key={a} className="flex justify-between gap-4 border-t border-line py-2.5 text-[15px]"><dt className="text-mut">{a}</dt><dd className="num text-right">{b}</dd></div>)}</dl>

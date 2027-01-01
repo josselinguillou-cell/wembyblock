@@ -42,7 +42,7 @@ export function Playoffs() {
         <div className="card grid content-start gap-7 p-5">
           {chart(tr("playoffs.total"), (s) => s.n, 0, 170, "#00B2A9")}
           <div>
-            {chart(tr("season.average"), (s) => s.n / s.games, 2, 84, "#C4CED4")}
+            {chart(tr("season.average"), (s) => s.n / s.games, 2, 84, "#EF426F")}
             <div className="mt-2 grid grid-cols-4 gap-3 text-center text-xs leading-snug text-mut sm:text-[13px]">
               {rounds.map((s) => <span key={s.round} className="flex flex-col gap-1 [overflow-wrap:anywhere]"><span className="text-balance">{tr(round(s.round))}</span><span className="num mt-auto text-ink">{s.opponent} <span className={s.won > s.lost ? "text-teal" : "text-mut"}>{s.won}-{s.lost}</span></span></span>)}
             </div>
@@ -93,7 +93,7 @@ function Compare() {
           <tbody>{rows.map(([name, v], k) => (
             <tr key={name} className={`border-t border-line ${k ? "bg-teal/10" : ""}`}>
               <th scope="row" className="px-2 py-2.5 text-left font-normal sm:px-3">{name}</th>
-              {v.map((x, i) => <td key={i} className={`num px-2 text-right sm:px-3 ${i === 1 ? "font-medium text-teal" : ""}`}>{x}</td>)}
+              {v.map((x, i) => <td key={i} className={`num px-2 text-right sm:px-3 ${i === 1 ? "font-medium text-teal" : i === 2 ? "font-medium text-rose" : ""}`}>{x}</td>)}
             </tr>
           ))}</tbody>
         </table>
