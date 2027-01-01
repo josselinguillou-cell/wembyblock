@@ -1,8 +1,8 @@
 // Détection des vidéos d'un match. YouTube : API Data v3 si une clé est fournie, sinon lecture des pages publiques.
 // Bilibili : recherche publique, limitée au compte officiel de la NBA. Un refus d'un service est signalé, jamais contourné.
-import { aboutSpurs, BILIBILI_NBA, namedTeams, SEARCHES, usDate } from "./videoSearch.mjs";
+import { aboutSpurs, AUTO, BILIBILI_NBA, namedTeams, SEARCHES, usDate } from "./videoSearch.mjs";
 
-const LEAD = 5, DAY = 864e5, WINDOW_DAYS = 4, LONGEST = 2700;
+const LEAD = 5, DAY = 864e5, WINDOW_DAYS = 4, LONGEST = 2700, SHORT_RECAP = 240, CLEAR_RECAP = 540;
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; video-finder)", "Accept-Language": "en-US,en" };
 
 /** Erreur dont le texte peut être montré */
@@ -20,16 +20,18 @@ export function ageRange(text) {
   return [n * unit * 0.95, (n + 1) * unit];
 }
 
-const RECAP = /full game highlights|résumé|resumen|melhores momentos|highlights|ハイライト|集锦/;
+const RECAP = /full game highlights|game recap|résumé|resumen|melhores momentos|ロングハイライト|全场/;
+/** Résumé complet du match, et non les seules actions d'un joueur : annoncé par le titre (4 minutes au moins), sinon reconnu à sa longueur (9 minutes au moins). */
+const isRecap = (title, duration, teams) => (RECAP.test(title) || (title.includes("集锦") && title.includes("马刺") && teams.length > 0) ? duration == null || duration >= SHORT_RECAP : duration >= CLEAR_RECAP);
 /**
  * Note d'une vidéo pour ce match, ou null si elle ne lui correspond pas. L'adversaire est attendu dans le titre, à défaut dans la description.
  * `partial` : description pas encore connue en entier.
  */
 export function score(v, team, date, partial = false) {
   const title = v.title.normalize("NFKC").toLowerCase(), named = namedTeams(v.title), inTitle = named.includes(team);
-  if (v.duration != null && (v.duration < (v.shortest ?? 90) || v.duration > LONGEST)) return null;
+  if (v.duration > LONGEST) return null;
   if (v.published && (v.published < Date.parse(date) || v.published > Date.parse(date) + (WINDOW_DAYS + 1) * DAY)) return null;
-  if (!aboutSpurs(v.title)) return null;
+  if (!aboutSpurs(v.title) || !isRecap(title, v.duration, named)) return null;
   if (!inTitle && (named.length || (!partial && !namedTeams(v.description ?? "").includes(team)))) return null;
   return (inTitle ? 4 : 0) + (RECAP.test(title) ? 3 : 0) + (title.includes("full game highlights") && title.includes(usDate(date).toLowerCase()) ? 4 : 0)
     - (title.startsWith("extended") ? 1 : 0) - (named.length > 1 ? 2 : 0) - (/preview|previa|prévia|直接対決/.test(title) ? 6 : 0) + ((v.duration ?? 0) >= 240 ? 1 : 0);
@@ -69,7 +71,7 @@ async function get(url, headers, service) {
 }
 
 /** Pays demandé à YouTube : une chaîne peut réserver ses vidéos au sien. */
-const COUNTRY = { fr: "FR", en: "US", es: "ES", pt: "BR", ja: "JP" };
+const COUNTRY = { fr: "FR", us: "US", es: "ES", pt: "BR", ja: "JP" };
 
 async function youtubeApi(region, team, date, key) {
   const call = async (path, params) => {
@@ -152,7 +154,7 @@ async function bilibili(team, date) {
   const r = await get(`https://api.bilibili.com/x/web-interface/search/type?${new URLSearchParams({ search_type: "video", keyword: SEARCHES.zh.words(team, date), pubtime_begin_s: String(from / 1000), pubtime_end_s: String((from + (WINDOW_DAYS + 1) * DAY) / 1000) })}`, HEADERS, "Bilibili");
   const x = r.ok ? await r.json().catch(() => null) : null;
   if (x?.code !== 0) throw new Shown(refused);
-  const list = (x.data?.result ?? []).filter((v) => v.mid === BILIBILI_NBA && /^BV[0-9A-Za-z]{10}$/.test(v.bvid)).map((v) => ({ id: v.bvid, title: decode(v.title), channel: v.author, description: v.description ?? "", published: v.pubdate * 1000, duration: clockSeconds(v.duration), shortest: 45 }));
+  const list = (x.data?.result ?? []).filter((v) => v.mid === BILIBILI_NBA && /^BV[0-9A-Za-z]{10}$/.test(v.bvid)).map((v) => ({ id: v.bvid, title: decode(v.title), channel: v.author, description: v.description ?? "", published: v.pubdate * 1000, duration: clockSeconds(v.duration) }));
   return rank(list, team, date)[0] ?? null;
 }
 
@@ -161,11 +163,11 @@ async function bilibili(team, date) {
  * @param {{ team: string, date: string, blocks?: { id: string, victimName: string | null }[], regions?: import("../../lib/videoSources").Region[], key?: string }} match
  * @returns {Promise<Record<string, import("../../lib/adminVideos").Found>>}
  */
-export async function findVideos({ team, date, blocks = [], regions = ["fr", "en", "es", "pt", "zh", "ja"], key }) {
+export async function findVideos({ team, date, blocks = [], regions = AUTO, key }) {
   const one = async (region) => {
     try {
       const v = await (region === "zh" ? bilibili(team, date) : key ? youtubeApi(region, team, date, key) : youtubePages(region, team, date));
-      return v?.id ? { id: v.id, title: v.title, channel: v.channel, starts: blockStarts(v.description, blocks) } : { id: null, reason: `Rien trouvé sur ${SEARCHES[region].name} pour ce match.${region === "fr" && !key ? " Sans YOUTUBE_API_KEY, le serveur, hors de France, ne voit pas toutes ses vidéos." : ""}`, detail: v?.detail };
+      return v?.id ? { id: v.id, title: v.title, channel: v.channel, starts: blockStarts(v.description, blocks) } : { id: null, reason: `Aucun résumé complet trouvé sur ${SEARCHES[region].name} pour ce match.${region === "fr" && !key ? " Sans YOUTUBE_API_KEY, le serveur, hors de France, ne voit pas toutes ses vidéos." : ""}`, detail: v?.detail };
     } catch (e) {
       if (!(e instanceof Shown)) console.error("auto-find", region, e);
       return { id: null, failed: true, reason: e instanceof Shown ? e.message : "Réponse inattendue du service." };

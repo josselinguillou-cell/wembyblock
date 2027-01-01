@@ -1,7 +1,7 @@
 import type { Clip, WembyData } from "./types";
 
-/** Flux régionaux, dans l'ordre du sélecteur. Ce sont aussi les langues du site. */
-export const REGIONS = ["fr", "en", "es", "pt", "zh", "ja"] as const;
+/** Flux, dans l'ordre du sélecteur : les langues du site, et `us` pour la chaîne NBA américaine, bloquée hors des pays de READABLE.us. */
+export const REGIONS = ["fr", "us", "en", "es", "pt", "zh", "ja"] as const;
 export type Region = (typeof REGIONS)[number];
 type PerRegion<T> = Record<Region, T | null>;
 
@@ -12,7 +12,7 @@ export type VideoOverrides = Record<string, { sources: PerRegion<string>; blocks
 
 /** Chaînes trouvées par le robot Python, rangées dans `videos` */
 export type VideoSourceName = "us_global" | "europe" | "fr" | "es" | "br" | "jp" | "asia";
-const FOUND: Record<Region, VideoSourceName> = { fr: "fr", en: "us_global", es: "es", pt: "br", zh: "asia", ja: "jp" };
+const FOUND: Partial<Record<Region, VideoSourceName>> = { fr: "fr", us: "us_global", es: "es", pt: "br", zh: "asia", ja: "jp" };
 
 /** Identifiant Bilibili (BV…), accepté pour le flux zh seulement ; les autres identifiants viennent de YouTube. */
 export const isBilibili = (id: string) => /^BV[0-9A-Za-z]{10}$/.test(id);
@@ -23,12 +23,13 @@ export const siteOf = (id: string) => (isBilibili(id) ? "Bilibili" : "YouTube");
 export interface VideoSource { region: Region | null; /** Vidéo propre à ce contre, lue avant celles du match */ custom?: true; /** YouTube, ou Bilibili pour zh */ youtubeId: string; channel: string; /** Contre moins 5 s ; null si l'instant n'est pas repéré */ start: number | null }
 
 const ORDER: Record<Region, Region[]> = {
-  fr: ["fr", "en", "es", "pt", "ja", "zh"],
-  en: ["en", "fr", "es", "pt", "ja", "zh"],
-  es: ["es", "en", "pt", "fr", "ja", "zh"],
-  pt: ["pt", "en", "es", "fr", "ja", "zh"],
-  zh: ["zh", "en", "ja", "fr", "es", "pt"],
-  ja: ["ja", "en", "zh", "fr", "es", "pt"],
+  fr: ["fr", "us", "en", "es", "pt", "ja", "zh"],
+  us: ["us", "en", "fr", "es", "pt", "ja", "zh"],
+  en: ["us", "en", "fr", "es", "pt", "ja", "zh"],
+  es: ["es", "us", "en", "pt", "fr", "ja", "zh"],
+  pt: ["pt", "us", "en", "es", "fr", "ja", "zh"],
+  zh: ["zh", "us", "en", "ja", "fr", "es", "pt"],
+  ja: ["ja", "us", "en", "zh", "fr", "es", "pt"],
 };
 const COUNTRIES: Partial<Record<Region, string>> = {
   fr: "FR BE CH",
@@ -38,11 +39,17 @@ const COUNTRIES: Partial<Record<Region, string>> = {
   ja: "JP",
 };
 
-/** Ordre des flux selon le pays. La langue départage le Canada et décide seule quand le pays est inconnu. */
+/** Pays où la NBA autorise les vidéos de deux chaînes, relevés le 1er janvier 2027 par l'API YouTube : NBA pour `us`, NBA Extra pour `fr`. */
+const READABLE: Partial<Record<Region, string>> = {
+  us: "AR AU BR CA CL CO DO GU ID IN JM JP MN MX MY NZ PE PH PR SG TH US VE VN",
+  fr: "BL FR GF GP MF MQ NC PF PM RE TF WF YT",
+};
+
+/** Ordre des flux selon le pays, sans ceux qui y sont bloqués : `playlist` les garde en tout dernier. La langue départage le Canada et décide seule quand le pays est inconnu. */
 export function regionOrder(country: string | null | undefined, language: Region): Region[] {
   if (!country) return ORDER[language];
-  if (country === "CA") return ORDER[language === "fr" ? "fr" : "en"];
-  return ORDER[REGIONS.find((r) => COUNTRIES[r]?.split(" ").includes(country)) ?? "en"];
+  const order = ORDER[country === "CA" ? (language === "fr" ? "fr" : "en") : REGIONS.find((r) => COUNTRIES[r]?.split(" ").includes(country)) ?? "en"];
+  return order.filter((r) => READABLE[r]?.split(" ").includes(country) ?? true);
 }
 
 type Playable = Pick<Partial<Clip>, "youtubeId" | "startTime" | "gameId" | "eventId" | "quarter" | "clock"> & { date: string; opponent: string; n?: number };
@@ -57,7 +64,7 @@ export function sourcesOf(d: Pick<WembyData, "videos" | "overrides">, c: Playabl
       // Le départ d'une région vaut pour sa vidéo dédiée : dans la vidéo du match, l'instant est alors inconnu.
       return [...(own ? [{ region, custom: true as const, youtubeId: own, channel: channel(own), start }] : []), ...(v && v !== own ? [{ region, youtubeId: v, channel: channel(v), start: own ? null : start }] : [])];
     }
-    if (region === "en" && c.youtubeId) return [{ region, youtubeId: c.youtubeId, channel: channel(c.youtubeId), start: c.startTime ?? null }];
+    if (region === "us" && c.youtubeId) return [{ region, youtubeId: c.youtubeId, channel: channel(c.youtubeId), start: c.startTime ?? null }];
     const s = found.find((x) => x.source === FOUND[region]);
     return s ? [{ region, youtubeId: s.youtubeId, channel: s.channel, start: s.starts?.[id] ?? null }] : [];
   });
@@ -66,8 +73,8 @@ export function sourcesOf(d: Pick<WembyData, "videos" | "overrides">, c: Playabl
   return list.filter((s) => /^[\w-]{11}$/.test(s.youtubeId) || (s.region === "zh" && isBilibili(s.youtubeId)));
 }
 
-/** Sources dans l'ordre du visiteur, chaque vidéo une seule fois : d'abord les vidéos dédiées au contre, puis celles du match. `first` : flux choisi à la main. */
+/** Sources dans l'ordre du visiteur, chaque vidéo une seule fois : d'abord les vidéos dédiées au contre, puis celles du match. Dans chaque groupe, les flux absents de `order`, le plus souvent bloqués dans ce pays, passent en dernier. `first` : flux choisi à la main. */
 export function playlist(all: VideoSource[], order: Region[], first: Region | null = null): VideoSource[] {
-  const ranked = [first, ...order, null].flatMap((o, i) => (o || i ? all.filter((s) => s.region === o) : [])), list = [...ranked.filter((s) => s.custom), ...ranked.filter((s) => !s.custom)];
+  const blocked = REGIONS.filter((r) => !order.includes(r)), ranked = [first, ...order, null, ...blocked].flatMap((o, i) => (o || i ? all.filter((s) => s.region === o) : [])), list = [...ranked.filter((s) => s.custom), ...ranked.filter((s) => !s.custom)];
   return list.filter((s, i) => list.findIndex((x) => x.youtubeId === s.youtubeId) === i);
 }

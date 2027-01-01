@@ -8,7 +8,7 @@ import { applyEdits, stringifyOverrides } from "@/scripts/lib/videoOverrides.mjs
 import { Login } from "./Login";
 import { SourceField } from "./SourceField";
 
-const NAMES = { fr: "France", en: "États-Unis, monde", es: "Espagne, Amérique latine", pt: "Brésil, Portugal", zh: "Chine, Taïwan", ja: "Japon" };
+const NAMES = { fr: "France", us: "Chaîne NBA américaine, bloquée en Europe", en: "Anglais, lisible en Europe", es: "Espagne, Amérique latine", pt: "Brésil, Portugal", zh: "Chine, Taïwan", ja: "Japon" };
 const LEAD = 5;
 const FILTERS = [["all", "Tous"], ["todo", "À compléter"], ["done", "Avec vidéo"]] as const;
 const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -90,14 +90,14 @@ export function Editor() {
       const r = await fetch("/api/admin/auto-find-videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date, opponent: key.slice(11) }) });
       if (r.status === 401) setExpired(true);
       else {
-        const x: { videos: Record<Region, Found>; error?: string } = await r.json();
+        const x: { videos: Partial<Record<Region, Found>>; error?: string } = await r.json();
         if (!r.ok) throw new Error(x.error);
         const { filled, times } = fillDraft(before, x.videos);
         // Le brouillon est relu au moment d'écrire : une saisie faite pendant la recherche est gardée.
         setDrafts((all) => ({ ...all, [key]: fillDraft(all[key] ?? draftOf(data.overrides[key]), x.videos).draft }));
         setReport({ key, lines: [
           `${filled.length ? `Champs remplis : ${filled.join(", ").toUpperCase()}. Vérifiez les aperçus, puis publiez.` : "Aucun champ rempli."}${times ? ` ${times} départ${times > 1 ? "s" : ""} calé${times > 1 ? "s" : ""} d'après les chapitres.` : ""}`,
-          ...REGIONS.flatMap((k) => { const f = x.videos[k]; return !f.id ? (before.sources[k].trim() && !f.failed ? [] : [`${k.toUpperCase()} : ${f.reason}`]) : before.sources[k].trim() && videoId(before.sources[k], k) !== f.id ? [`${k.toUpperCase()} : votre vidéo est gardée. Autre proposition : ${f.title}. Videz le champ et relancez pour la prendre.`] : []; }),
+          ...REGIONS.flatMap((k) => { const f = x.videos[k]; return !f ? [] : !f.id ? (before.sources[k].trim() && !f.failed ? [] : [`${k.toUpperCase()} : ${f.reason}`]) : before.sources[k].trim() && videoId(before.sources[k], k) !== f.id ? [`${k.toUpperCase()} : votre vidéo est gardée. Autre proposition : ${f.title}. Videz le champ et relancez pour la prendre.`] : []; }),
         ] });
       }
     } catch (e) {

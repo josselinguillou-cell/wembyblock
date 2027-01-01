@@ -1,8 +1,8 @@
 // public/data/video_overrides.json : vidéo de chaque match et départ de chaque contre, par région.
 /** Seule clé qui n'est pas un match : date du dernier test de publication */
 export const TESTED = "lastTestedAt";
-export const REGIONS = ["fr", "en", "es", "pt", "zh", "ja"];
-const FOUND = { fr: "fr", en: "us_global", es: "es", pt: "br", zh: "asia", ja: "jp" };
+export const REGIONS = ["fr", "us", "en", "es", "pt", "zh", "ja"];
+const FOUND = { fr: "fr", us: "us_global", es: "es", pt: "br", zh: "asia", ja: "jp" };
 const perRegion = (f) => Object.fromEntries(REGIONS.map((r) => [r, f(r) ?? null]));
 
 const timed = (b) => b.defaultStartTime != null || Object.values(b.startTimes ?? {}).some((t) => t != null);
@@ -29,14 +29,14 @@ export function syncOverrides(data, old = {}) {
     const key = `${date}-${opponent}`, before = old[key]; // même sans contre : l'onglet Highlights montre la vidéo du match
     const found = data.videos?.[date]?.videoSources ?? [], robot = (r) => found.find((s) => s.source === FOUND[r]);
     const list = [...(clips.get(key) ?? [])].sort((a, b) => a.quarter - b.quarter || b.clock.padStart(5, "0").localeCompare(a.clock.padStart(5, "0")));
-    const sources = perRegion((r) => before?.sources?.[r] ?? robot(r)?.youtubeId ?? (r === "en" ? list.find((c) => c.youtubeId)?.youtubeId : null));
+    const sources = perRegion((r) => before?.sources?.[r] ?? robot(r)?.youtubeId ?? (r === "us" ? list.find((c) => c.youtubeId)?.youtubeId : null));
     // Palier dont le contre n'est pas encore détaillé : une ligne provisoire, dont le calage passe ensuite au vrai contre.
     const paliers = (data.milestones ?? []).filter((m) => m.date === date && m.opponent === opponent), provisional = (m) => `palier-${m.n}`;
     const blocks = list.map((c) => {
       const id = idOf(c), palier = paliers.find((m) => m.clip != null && data.clips[m.clip] === c);
       const was = before?.blocks?.find((b) => (b.id === id || b.id === moment(c)) && edited(b)) ?? (palier && before?.blocks?.find((b) => b.id === provisional(palier)));
       // Un départ trouvé par le robot ne vaut que pour la vidéo où il a été repéré.
-      const start = (r) => (was?.customSources?.[r] ? null : r === "en" && c.startTime != null && c.youtubeId === sources.en ? c.startTime : robot(r)?.youtubeId === sources[r] ? robot(r)?.starts?.[id] : null);
+      const start = (r) => (was?.customSources?.[r] ? null : r === "us" && c.startTime != null && c.youtubeId === sources.us ? c.startTime : robot(r)?.youtubeId === sources[r] ? robot(r)?.starts?.[id] : null);
       return { id, quarter: c.quarter, clock: c.clock, victimName: c.victimName, defaultStartTime: was?.defaultStartTime ?? null, startTimes: perRegion((r) => was?.startTimes?.[r] ?? start(r)), ...customField(was?.customSources) };
     });
     for (const m of paliers) if (m.clip == null) blocks.push(before?.blocks?.find((b) => b.id === provisional(m)) ?? { id: provisional(m), quarter: null, clock: null, victimName: null, defaultStartTime: null, startTimes: perRegion(() => null) });
@@ -55,11 +55,11 @@ export function applyEdits(overrides, edits) {
     if (key === TESTED || !Object.hasOwn(out, key)) continue;
     const blocks = out[key].blocks.map((b) => {
       const { customSources, ...rest } = b, t = Object.hasOwn(edit.times ?? {}, b.id) ? edit.times[b.id] : null;
-      // Sans saisie pour ce contre (page ouverte avant l'ajout de ce champ), ses vidéos dédiées sont gardées.
-      const own = Object.hasOwn(edit.custom ?? {}, b.id) ? edit.custom[b.id] : customSources;
-      return { ...rest, ...(t ? { defaultStartTime: t.default ?? null, startTimes: perRegion((r) => t[r]) } : {}), ...customField(own) };
+      // Sans saisie pour ce contre ou pour une région (page ouverte avant leur ajout), ce qui est enregistré est gardé.
+      const own = Object.hasOwn(edit.custom ?? {}, b.id) ? { ...customSources, ...edit.custom[b.id] } : customSources;
+      return { ...rest, ...(t ? { defaultStartTime: t.default ?? null, startTimes: perRegion((r) => (r in t ? t[r] : b.startTimes[r])) } : {}), ...customField(own) };
     });
-    out[key] = { ...out[key], sources: perRegion((r) => edit.sources?.[r]), blocks };
+    out[key] = { ...out[key], sources: perRegion((r) => (r in (edit.sources ?? {}) ? edit.sources[r] : out[key].sources[r])), blocks };
   }
   return out;
 }

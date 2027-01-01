@@ -14,11 +14,12 @@ test("recherche de la vidéo d'un match, par région", () => {
   const words = (region, team, date = "2026-12-25") => { const u = new URL(videoSearch(region, team, date).url); return [u.origin + u.pathname, u.searchParams.get(region === "zh" ? "keyword" : "query")]; };
   const channel = (id) => `https://www.youtube.com/channel/${id}/search`, knicks = "New York Knicks";
   assert.deepEqual(words("fr", knicks), [channel("UCcMGbm0EYWh1SZZ8MsM75tw"), "Résumé Spurs Knicks"]);
-  assert.deepEqual(words("en", knicks), [channel("UCWJ2lWNubArHWmf3FIHbfcQ"), "Spurs Knicks Full Game Highlights December 25, 2026"]);
+  assert.deepEqual(words("us", knicks), [channel("UCWJ2lWNubArHWmf3FIHbfcQ"), "Spurs Knicks Full Game Highlights December 25, 2026"]);
   assert.deepEqual(words("es", knicks), [channel("UCaAliIxQQlrKfrkYucaScYw"), "Spurs Knicks"]);
   assert.deepEqual(words("pt", knicks), [channel("UCsiCOcr5SZAWlJMfcw9P__w"), "Spurs Knicks"]);
   assert.deepEqual(words("ja", knicks), [channel("UCPVpbXIiIDwDKVvu68-Vb-A"), "スパーズ ニックス"]);
   assert.deepEqual(words("zh", knicks), ["https://search.bilibili.com/video", "NBA官方 马刺 尼克斯 文班亚马 集锦"]);
+  assert.equal(new URL(videoSearch("en", knicks, "2026-12-25").url).href, "https://www.youtube.com/results?search_query=Spurs+Knicks+highlights+December+25%2C+2026");
   assert.equal(words("fr", "Portland Trail Blazers")[1], "Résumé Spurs Blazers");
   assert.equal(words("fr", "Philadelphia 76ers")[1], "Résumé Spurs Sixers");
   const { teams } = JSON.parse(readFileSync(new URL("../public/data/wemby_data.json", import.meta.url), "utf8"));
@@ -30,7 +31,7 @@ test("temps saisi", () => {
 });
 
 test("saisie d'un match", () => {
-  const per = (x) => ({ fr: null, en: null, es: null, pt: null, zh: null, ja: null, ...x });
+  const per = (x) => ({ fr: null, us: null, en: null, es: null, pt: null, zh: null, ja: null, ...x });
   const game = { sources: per({ en: "jVzL9SO-Q7Q" }), blocks: [{ id: "1-2", quarter: 1, clock: "1:00", victimName: "X", defaultStartTime: null, startTimes: per({ en: 0 }) }] }, d = draftOf(game);
   assert.equal(changed(game, d), false);
   d.times["1-2"].en = "1:23"; d.sources.fr = "https://youtu.be/jVzL9SO-Q7Q";
@@ -42,7 +43,7 @@ test("saisie d'un match", () => {
 });
 
 test("saisie d'une vidéo dédiée à un contre", () => {
-  const per = (x) => ({ fr: null, en: null, es: null, pt: null, zh: null, ja: null, ...x }), main = "jVzL9SO-Q7Q", own = "sY4YGMW77oA";
+  const per = (x) => ({ fr: null, us: null, en: null, es: null, pt: null, zh: null, ja: null, ...x }), main = "jVzL9SO-Q7Q", own = "sY4YGMW77oA";
   const block = { id: "1-2", quarter: 1, clock: "1:00", victimName: "X", defaultStartTime: null, startTimes: per() }, game = { sources: per({ en: main }), blocks: [block] }, d = draftOf(game);
   assert.deepEqual([changed(game, d), isCustom(d, "1-2"), videoOf(d, "1-2", "en"), videoOf(d, "1-2", "zh")], [false, false, main, null]);
   d.custom["1-2"].en = `https://youtu.be/${own}?t=3`; d.custom["1-2"].zh = "https://www.bilibili.com/video/BV1GVSjzGERi/";

@@ -16,7 +16,7 @@ export interface Found { id: string | null; title?: string; channel?: string; st
 /** Adresse de recherche de la vidéo d'un match pour une région, à ouvrir à la main */
 export function videoSearch(region: Region, team: string, date: string): { label: string; url: string } {
   const { name, channel, words } = SEARCHES[region], q = words(team, date);
-  return { label: name, url: channel ? `https://www.youtube.com/channel/${channel}/search?${new URLSearchParams({ query: q })}` : `https://search.bilibili.com/video?${new URLSearchParams({ keyword: q })}` };
+  return { label: name, url: region === "zh" ? `https://search.bilibili.com/video?${new URLSearchParams({ keyword: q })}` : channel ? `https://www.youtube.com/channel/${channel}/search?${new URLSearchParams({ query: q })}` : `https://www.youtube.com/results?${new URLSearchParams({ search_query: q })}` };
 }
 
 const ID = /^[\w-]{11}$/;

@@ -6,6 +6,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { findVideos } from "./lib/autoFind.mjs";
+import { AUTO } from "./lib/videoSearch.mjs";
 import { checkOverrides, fillGame, recentGames, REGIONS, stringifyOverrides, syncOverrides } from "./lib/videoOverrides.mjs";
 
 const { values } = parseArgs({ options: { jours: { type: "string", default: "4" }, essai: { type: "boolean", default: false } } });
@@ -16,7 +17,7 @@ let next = syncOverrides(data, await read("video_overrides.json"));
 const games = recentGames(data, next, new Date(), Number(values.jours) || 4);
 if (!games.length) console.log("Aucun match des Spurs ces derniers jours.");
 for (const { id, date, opponent } of games) {
-  const game = next[id] ?? { sources: Object.fromEntries(REGIONS.map((r) => [r, null])), blocks: [] }, regions = REGIONS.filter((r) => values.essai || !game.sources[r]);
+  const game = next[id] ?? { sources: Object.fromEntries(REGIONS.map((r) => [r, null])), blocks: [] }, regions = AUTO.filter((r) => values.essai || !game.sources[r]);
   if (!regions.length) { console.log(`${id} : déjà complet`); continue; }
   const found = await findVideos({ team: data.teams[opponent], date, blocks: game.blocks, regions, key });
   next = { ...next, [id]: fillGame(game, found) };

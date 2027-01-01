@@ -29,12 +29,17 @@ export const BILIBILI_NBA = 1744580599;
  */
 export const SEARCHES = {
   fr: { name: "NBA Extra", channel: "UCcMGbm0EYWh1SZZ8MsM75tw", words: (t) => `Résumé Spurs ${short(t)}` },
-  en: { name: "NBA", channel: "UCWJ2lWNubArHWmf3FIHbfcQ", words: (t, d) => `Spurs ${t === "Philadelphia 76ers" ? "76ers" : short(t)} Full Game Highlights ${usDate(d)}` },
+  us: { name: "NBA", channel: "UCWJ2lWNubArHWmf3FIHbfcQ", words: (t, d) => `Spurs ${t === "Philadelphia 76ers" ? "76ers" : short(t)} Full Game Highlights ${usDate(d)}` },
+  // Aucune chaîne fixe en anglais pour l'Europe : recherche à la main seulement.
+  en: { name: "YouTube", words: (t, d) => `Spurs ${short(t)} highlights ${usDate(d)}` },
   es: { name: "NBA en Español", channel: "UCaAliIxQQlrKfrkYucaScYw", words: (t) => `Spurs ${short(t)}` },
   pt: { name: "NBA Brasil", channel: "UCsiCOcr5SZAWlJMfcw9P__w", words: (t) => `Spurs ${short(t)}` },
   zh: { name: "Bilibili", words: (t) => `NBA官方 马刺 ${LOCAL[t]?.zh ?? short(t)} 文班亚马 集锦` },
   ja: { name: "NBA Japan", channel: "UCPVpbXIiIDwDKVvu68-Vb-A", words: (t) => `スパーズ ${LOCAL[t]?.ja ?? short(t)}` },
 };
+
+/** Flux cherchés automatiquement, par /admin-videos et chaque matin */
+export const AUTO = ["fr", "us", "es", "pt", "zh", "ja"];
 
 const norm = (text) => text.normalize("NFKC").toLowerCase();
 /** Adversaires des Spurs cités dans un texte, en alphabet latin, en japonais ou en chinois simplifié */

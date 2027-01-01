@@ -6,7 +6,7 @@ import { ageRange, blockStarts, chaptersOf, findVideos, rank } from "../scripts/
 import { checkOverrides, fillGame, recentGames, syncOverrides } from "../scripts/lib/videoOverrides.mjs";
 
 const team = "New York Knicks", date = "2026-12-25", at = Date.parse("2026-12-26T02:00:00Z"), id = (c) => c.repeat(11), BV = "BV1gA2WzHE6T";
-const per = (x = {}) => ({ fr: null, en: null, es: null, pt: null, zh: null, ja: null, ...x });
+const per = (x = {}) => ({ fr: null, us: null, en: null, es: null, pt: null, zh: null, ja: null, ...x });
 const v = (title, x = {}) => ({ id: title, title, description: "", published: at, duration: 600, ...x });
 const best = (...list) => rank(list, team, date)[0]?.title;
 
@@ -18,7 +18,7 @@ test("choix de la vidéo du bon match", () => {
   assert.equal(best(v("统治攻防！文班亚马爆砍41分13篮板带领马刺复仇尼克斯")), "统治攻防！文班亚马爆砍41分13篮板带领马刺复仇尼克斯");
   for (const [why, wrong] of Object.entries({
     "autre adversaire": v("SPURS at NETS | FULL GAME HIGHLIGHTS"), "autre match des Knicks": v("Résumé : KNICKS @ HEAT"), "soirée entière": v("NBA Recap of the Night", { description: "0:00 Spurs - Knicks" }),
-    "adversaire absent": v("Wembanyama domina otra vez"), "trop tard": v(full, { published: at + 9 * 864e5 }), "avant le match": v(full, { published: at - 3 * 864e5 }), "format court": v(full, { duration: 40 }), "match entier": v(full, { duration: 5500 }),
+    "adversaire absent": v("Wembanyama domina otra vez"), "trop tard": v(full, { published: at + 9 * 864e5 }), "avant le match": v(full, { published: at - 3 * 864e5 }), "trop court": v(full, { duration: 130 }), "actions de Wembanyama": v("ビクター・ウェンバンヤマが圧巻のダブルダブル！", { description: "スパーズはニックスと対戦", duration: 308 }), "ses actions": v("WEMBANYAMA face aux Knicks : 41 points | Ses HIGHLIGHTS !", { duration: 186 }), "actions, en chinois": v("统治攻防！文班亚马爆砍41分带领马刺复仇尼克斯", { duration: 107 }), "match entier": v(full, { duration: 5500 }),
   })) assert.equal(best(wrong), undefined, why);
 });
 
@@ -46,15 +46,15 @@ async function online(answer, run) {
   try { return [await run(), calls]; } finally { globalThis.fetch = real; }
 }
 const bili = (list) => Response.json({ code: 0, data: { result: list } });
-const NBA = { mid: 1744580599, author: "NBA", bvid: BV, title: '统治攻防！<em class="keyword">文班亚马</em>爆砍41分带领马刺复仇尼克斯', description: "", pubdate: at / 1000, duration: "1:47" };
+const NBA = { mid: 1744580599, author: "NBA", bvid: BV, title: '统治攻防！<em class="keyword">文班亚马</em>爆砍41分带领马刺复仇尼克斯', description: "", pubdate: at / 1000, duration: "10:47" };
 
 test("API YouTube et Bilibili", async () => {
   const [found, calls] = await online((u) => {
     if (u.hostname === "api.bilibili.com") return bili([{ ...NBA, mid: 1, bvid: "BV1aaaaaaaaa" }, NBA]);
     if (u.pathname.endsWith("/search")) return Response.json({ items: [{ id: { videoId: id("x") } }, { id: { videoId: id("e") } }] });
     return Response.json({ items: [["x", "SPURS at NETS | FULL GAME HIGHLIGHTS"], ["e", "SPURS at KNICKS | FULL GAME HIGHLIGHTS | December 25, 2026"]].map(([c, title]) => ({ id: id(c), snippet: { title, channelTitle: "NBA", description: "1:00 Wemby blocks Towns", publishedAt: new Date(at).toISOString() }, contentDetails: { duration: "PT17M9S" } })) });
-  }, () => findVideos({ team, date, blocks: [{ id: "a", victimName: "Karl-Anthony Towns" }], regions: ["en", "zh"], key: "cle" }));
-  assert.deepEqual([found.en.id, found.en.starts, found.zh.id, found.zh.title], [id("e"), { a: 55 }, BV, "统治攻防！文班亚马爆砍41分带领马刺复仇尼克斯"]);
+  }, () => findVideos({ team, date, blocks: [{ id: "a", victimName: "Karl-Anthony Towns" }], regions: ["us", "zh"], key: "cle" }));
+  assert.deepEqual([found.us.id, found.us.starts, found.zh.id, found.zh.title], [id("e"), { a: 55 }, BV, "统治攻防！文班亚马爆砍41分带领马刺复仇尼克斯"]);
   assert.ok(calls.every(([u]) => !u.href.includes("cle")), "la clé ne doit pas figurer dans l'adresse");
   assert.equal(calls.find(([u]) => u.pathname.endsWith("/search"))[0].searchParams.get("channelId"), "UCWJ2lWNubArHWmf3FIHbfcQ");
   assert.equal(calls.find(([u]) => u.pathname.endsWith("/search"))[0].searchParams.get("regionCode"), "US");
@@ -78,8 +78,8 @@ test("sans clé : pages publiques de YouTube", async () => {
 test("un refus est signalé sans arrêter les autres régions", async () => {
   const [found] = await online((u) => (u.hostname === "api.bilibili.com" ? new Response("<html>412</html>", { status: 412 }) : u.pathname.endsWith("/search") ? Response.json({ error: { errors: [{ reason: "quotaExceeded" }] } }, { status: 403 }) : null), () => findVideos({ team, date, regions: ["fr", "zh"], key: "cle" }));
   assert.match(found.fr.reason, /Quota/); assert.match(found.zh.reason, /Bilibili refuse/); assert.ok(found.fr.failed && found.zh.failed);
-  const [page] = await online(() => new Response("<html>consentement</html>"), () => findVideos({ team, date, regions: ["en"] }));
-  assert.match(page.en.reason, /YOUTUBE_API_KEY/);
+  const [page] = await online(() => new Response("<html>consentement</html>"), () => findVideos({ team, date, regions: ["us"] }));
+  assert.match(page.us.reason, /YOUTUBE_API_KEY/);
 });
 
 test("Bilibili : identifiant, adresse et flux zh seulement", () => {

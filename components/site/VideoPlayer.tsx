@@ -13,7 +13,7 @@ export const ExtLink = ({ href, main, children }: { href: string; main?: boolean
   <a className={`btn ${main ? "btn-on" : ""}`} href={href} target="_blank" rel="noopener noreferrer">{children}<ExternalLink size={15} aria-hidden="true" /></a>
 );
 
-/** Sélecteur « Flux » : les six régions */
+/** Sélecteur « Flux » : tous les flux */
 export function Streams({ all, now, refused = [], lost, onPick }: { all: VideoSource[]; now: VideoSource | null; refused?: string[]; lost?: boolean; onPick: (s: VideoSource) => void }) {
   const { tr } = useI18n();
   return (
@@ -32,7 +32,7 @@ export function Streams({ all, now, refused = [], lost, onPick }: { all: VideoSo
 
 /**
  * Lecteur YouTube (Bilibili pour zh) avec bascule : à la moindre erreur (100 : retirée, 101 et 150 : pays ou intégration refusés…),
- * la source suivante démarre et l'écran d'erreur de YouTube reste caché. Le sélecteur « Flux » montre les six régions.
+ * la source suivante démarre et l'écran d'erreur de YouTube reste caché. Le sélecteur « Flux » montre tous les flux.
  */
 export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaUrl, onPick, recap }: { /** Résumé d'un match : aucun contre à repérer */ recap?: boolean; sources: VideoSource[]; all: VideoSource[]; onPick: (r: Region) => void; title: string; short: boolean; onEnd: () => void; searchUrl: string; nbaUrl: string | null }) {
   const { lang, tr } = useI18n(), frame = useRef<HTMLIFrameElement>(null), failed = useRef(new Set<string>()), [refused, setRefused] = useState<string[]>([]);
