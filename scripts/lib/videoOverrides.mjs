@@ -25,9 +25,8 @@ const skipped = (key, game, data) => !!data.meta && !game.blocks?.length && !pen
 /** Ajoute les matchs et les contres manquants, et remplit les cases vides avec ce que le robot a trouvé. Une valeur déjà saisie n'est jamais changée. */
 export function syncOverrides(data, old = {}) {
   const clips = Map.groupBy(data.clips, (c) => `${c.date}-${c.opponent}`), out = {};
-  for (const [date, opponent, blocked] of data.games) {
-    const key = `${date}-${opponent}`, before = old[key];
-    if (!blocked && !before) continue;
+  for (const [date, opponent] of data.games) {
+    const key = `${date}-${opponent}`, before = old[key]; // même sans contre : l'onglet Highlights montre la vidéo du match
     const found = data.videos?.[date]?.videoSources ?? [], robot = (r) => found.find((s) => s.source === FOUND[r]);
     const list = [...(clips.get(key) ?? [])].sort((a, b) => a.quarter - b.quarter || b.clock.padStart(5, "0").localeCompare(a.clock.padStart(5, "0")));
     const sources = perRegion((r) => before?.sources?.[r] ?? robot(r)?.youtubeId ?? (r === "en" ? list.find((c) => c.youtubeId)?.youtubeId : null));
@@ -100,7 +99,6 @@ export function recentGames(data, overrides, now, days) {
   const usDay = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/New_York" }), from = usDay(now.getTime() - days * 864e5);
   const played = (data.schedule ?? []).filter((g) => Date.parse(g[0]) + 2.5 * 36e5 < now.getTime()).map((g) => `${usDay(g[0])}-${g[1]}`);
   const excluded = new Set((data.meta?.exclusions ?? []).map((x) => `${x.date}-${x.equipes.find((t) => t !== "SAS")}`));
-  // Un match importé où Wembanyama n'a rien contré n'a pas de fiche : il n'est pas ajouté.
   const imported = new Set(data.games.map((g) => `${g[0]}-${g[1]}`)), last = data.meta?.dernierMatch ?? "";
   const ids = new Set([...Object.keys(overrides).filter((k) => k !== TESTED), ...played.filter((k) => !imported.has(k) && k.slice(0, 10) > last)]);
   return [...ids].filter((k) => k.slice(0, 10) >= from && !excluded.has(k)).sort().reverse().map((id) => ({ id, date: id.slice(0, 10), opponent: id.slice(11) }));

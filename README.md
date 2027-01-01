@@ -28,6 +28,7 @@ npm run dev                    # http://localhost:3000
 | `npm run data:update` | Reconstruit `wemby_data.json` |
 | `npm run check:data` | Contrôle la cohérence du fichier |
 | `npm run videos:sync` | Complète `video_overrides.json` |
+| `npm run boxscores` | Ajoute les feuilles de match manquantes à `box_scores.json` |
 | `npm run check:site` | Liste ce qui reste à compléter |
 | `npm run test:python` | Tests du robot Python, sans réseau |
 | `npm test` | Tests du script, sans clé ni réseau |
@@ -119,6 +120,8 @@ npm run check:data
 **Contres 2026-27, en attendant le robot.** `scripts/releve_2026-27.txt` liste les 120 contres jusqu'au 31 décembre 2026 (joueur, quart-temps, chrono, type de tir, distance), relevés dans le déroulé des matchs de Plain Text Sports et CBS Sports. `python scripts/import_releve.py scripts/releve_2026-27.txt` les importe. Ces sources ne donnent pas les coordonnées : l'angle, et la distance quand elle n'est pas publiée, sont estimés d'après de vrais contres du même type. `estimated` le signale dans `clips`, et le site l'affiche. Le premier passage complet du robot remplace tout par les positions de la NBA.
 
 Après le robot, lancez `npm run videos:sync` pour reporter ses trouvailles dans `video_overrides.json`. Si un chapitre d'une vidéo nomme un contre de Wembanyama, le départ est calé seul, 5 secondes avant ; sinon, calez-le à la main comme expliqué plus haut.
+
+**Onglet Highlights de Replay.** La vidéo est celle du match dans `video_overrides.json` ; un match sans contre y figure aussi. Score, statistiques de Wembanyama et des équipes viennent de `public/data/box_scores.json`. Après chaque match ajouté à `wemby_data.json`, `npm run boxscores` lit la feuille de match publique d'ESPN ; `-- --tout` relit tous les matchs. Un match dont les contres ou les points ne concordent pas est refusé et signalé. Sans feuille, le site affiche la vidéo et annonce les statistiques.
 
 ### Avant la mise en ligne
 
