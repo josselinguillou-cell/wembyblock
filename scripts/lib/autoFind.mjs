@@ -31,6 +31,7 @@ export function score(v, team, date, partial = false) {
   const title = v.title.normalize("NFKC").toLowerCase(), named = namedTeams(v.title), inTitle = named.includes(team);
   if (v.duration > LONGEST) return null;
   if (v.published && (v.published < Date.parse(date) || v.published > Date.parse(date) + (WINDOW_DAYS + 1) * DAY)) return null;
+  if (/resultados resumen/.test(title)) return null; // tous les matchs de la soirée (NBA en Español)
   if (!aboutSpurs(v.title) || !isRecap(title, v.duration, named)) return null;
   if (!inTitle && (named.length || (!partial && !namedTeams(v.description ?? "").includes(team)))) return null;
   return (inTitle ? 4 : 0) + (RECAP.test(title) ? 3 : 0) + (title.includes("full game highlights") && title.includes(usDate(date).toLowerCase()) ? 4 : 0)

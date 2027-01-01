@@ -18,7 +18,7 @@ test("choix de la vidéo du bon match", () => {
   assert.equal(best(v("统治攻防！文班亚马爆砍41分13篮板带领马刺复仇尼克斯")), "统治攻防！文班亚马爆砍41分13篮板带领马刺复仇尼克斯");
   for (const [why, wrong] of Object.entries({
     "autre adversaire": v("SPURS at NETS | FULL GAME HIGHLIGHTS"), "autre match des Knicks": v("Résumé : KNICKS @ HEAT"), "soirée entière": v("NBA Recap of the Night", { description: "0:00 Spurs - Knicks" }),
-    "adversaire absent": v("Wembanyama domina otra vez"), "trop tard": v(full, { published: at + 9 * 864e5 }), "avant le match": v(full, { published: at - 3 * 864e5 }), "trop court": v(full, { duration: 130 }), "actions de Wembanyama": v("ビクター・ウェンバンヤマが圧巻のダブルダブル！", { description: "スパーズはニックスと対戦", duration: 308 }), "ses actions": v("WEMBANYAMA face aux Knicks : 41 points | Ses HIGHLIGHTS !", { duration: 186 }), "actions, en chinois": v("统治攻防！文班亚马爆砍41分带领马刺复仇尼克斯", { duration: 107 }), "match entier": v(full, { duration: 5500 }),
+    "adversaire absent": v("Wembanyama domina otra vez"), "trop tard": v(full, { published: at + 9 * 864e5 }), "avant le match": v(full, { published: at - 3 * 864e5 }), "soirée entière, en espagnol": v("Wembanyama y Brunson brillaron | Resultados Resumen NBA (25/dic/2026)", { description: "Spurs vs Knicks" }), "trop court": v(full, { duration: 130 }), "actions de Wembanyama": v("ビクター・ウェンバンヤマが圧巻のダブルダブル！", { description: "スパーズはニックスと対戦", duration: 308 }), "ses actions": v("WEMBANYAMA face aux Knicks : 41 points | Ses HIGHLIGHTS !", { duration: 186 }), "actions, en chinois": v("统治攻防！文班亚马爆砍41分带领马刺复仇尼克斯", { duration: 107 }), "match entier": v(full, { duration: 5500 }),
   })) assert.equal(best(wrong), undefined, why);
 });
 
