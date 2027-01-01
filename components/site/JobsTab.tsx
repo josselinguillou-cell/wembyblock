@@ -156,7 +156,7 @@ export function JobsTab() {
         <h3 className="mt-2 text-4xl font-semibold sm:text-5xl">{tr(k(`${id}.name`))}</h3>
         <p className="mt-2 text-lg sm:text-xl">{tr(k(`${id}.line`))}</p>
         <p className="mt-2 text-sm text-mut">{[`${a} ${num(x)}, ${b} ${num(y)}`, quarter(job.quarter), job.clock, longDay(job.date).replace(/ /g, "\u00a0")].join(" · ")}</p>
-        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><a className="btn btn-on max-sm:w-full" href={`/jeux/${id}.html`}><Gamepad2 size={18} aria-hidden="true" />{tr("jobs.play")}</a>{site.ranking && <a className="btn max-sm:w-full" href={`/jeux/classement.html#${id}`}><Trophy size={17} aria-hidden="true" />{tr("jobs.ranking")}</a>}{i.lang !== "fr" && <span className="text-sm text-mut">{tr("jobs.playLang")}</span>}</p>
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><a className="btn btn-on btn-orange max-sm:w-full" href={`/jeux/${id}.html`}><Gamepad2 size={18} aria-hidden="true" />{tr("jobs.play")}</a>{site.ranking && <a className="btn max-sm:w-full" href={`/jeux/classement.html#${id}`}><Trophy size={17} aria-hidden="true" />{tr("jobs.ranking")}</a>}{i.lang !== "fr" && <span className="text-sm text-mut">{tr("jobs.playLang")}</span>}</p>
       </header>
       <Analysis key={id} job={job} />
     </>
