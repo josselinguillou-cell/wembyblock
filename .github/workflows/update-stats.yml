@@ -24,6 +24,9 @@ jobs:
           # 50 pour l'offre ALL-STAR (60 maximum), 300 pour l'offre GOAT (600 maximum)
           BDL_REQUESTS_PER_MINUTE: ${{ vars.BDL_REQUESTS_PER_MINUTE || '50' }}
       - run: node scripts/sync-video-overrides.mjs
+      - name: Feuilles de match de l'onglet Highlights
+        run: node scripts/update-box-scores.mjs
+        continue-on-error: true # un match sans feuille est signalé sur le site ; il sera repris le lendemain
       - run: node scripts/check-data.mjs
       - name: Enregistrer les fichiers
         run: |

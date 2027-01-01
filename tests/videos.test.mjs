@@ -72,7 +72,8 @@ test("synchronisation : rien de saisi n'est perdu", () => {
   const clip = (eventId, clock) => ({ gameId: "001", eventId, date: "2026-01-13", opponent: "OKC", quarter: 1, clock, victimName: "X", youtubeId: id("a"), startTime: eventId === 7 ? 30 : null });
   const data = { games: [["2026-01-13", "OKC", 2, 2025], ["2026-01-15", "HOU", 0, 2025]], clips: [clip(9, "9:58"), clip(7, "10:02")], videos: { "2026-01-13": { videoSources: [{ source: "us_global", youtubeId: id("a"), starts: { "001-7": 30 } }, { source: "jp", youtubeId: id("j") }] } } };
   const first = syncOverrides(data), key = "2026-01-13-OKC";
-  assert.deepEqual(Object.keys(first), [key]);
+  assert.deepEqual(Object.keys(first), ["2026-01-15-HOU", key], "un match sans contre a sa fiche : sa vidéo passe dans Highlights");
+  assert.deepEqual(first["2026-01-15-HOU"], { sources: per(), blocks: [] });
   assert.deepEqual(first[key].sources, per({ en: id("a"), ja: id("j") }));
   assert.deepEqual(first[key].blocks.map((b) => [b.id, b.startTimes.en]), [["001-7", 30], ["001-9", null]]);
   first[key].sources.en = id("z"); first[key].blocks[0].startTimes.en = null; first[key].blocks[1].defaultStartTime = 4;

@@ -215,7 +215,7 @@ export function Editor() {
 
             <section className="card p-4 sm:p-5" aria-labelledby="contres">
               <h2 id="contres" className="font-disp text-xl font-medium">Contres du match</h2>
-              {!blocks.length ? <p className="note mt-2">{game.blocks ? `Le détail de ces ${game.blocks} contres n'est pas encore importé` : "Les statistiques de ce match ne sont pas encore importées"} : vous pouvez déjà associer les vidéos du match.</p> : !active.length ? <p className="note mt-2">Ajoutez une vidéo du match, ou une vidéo dédiée à un contre, pour saisir les départs.</p> : (
+              {!blocks.length ? <p className="note mt-2">{game.blocks ? `Le détail de ces ${game.blocks} contres n'est pas encore importé` : game.played ? "Wembanyama n'a réussi aucun contre dans ce match" : "Les statistiques de ce match ne sont pas encore importées"} : vous pouvez déjà associer les vidéos du match.</p> : !active.length ? <p className="note mt-2">Ajoutez une vidéo du match, ou une vidéo dédiée à un contre, pour saisir les départs.</p> : (
                 <p className="note mt-2">Départ de la vidéo en secondes, ou 1:23. Si vous collez l&apos;instant exact du contre, cliquez sur -5s. La colonne Secours sert aux flux laissés vides. Si un contre ne figure pas dans la vidéo du match, donnez-lui une vidéo dédiée : ses départs valent alors pour elle.</p>
               )}
               {blocks.length > 0 && (

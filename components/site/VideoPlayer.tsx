@@ -13,11 +13,28 @@ export const ExtLink = ({ href, main, children }: { href: string; main?: boolean
   <a className={`btn ${main ? "btn-on" : ""}`} href={href} target="_blank" rel="noopener noreferrer">{children}<ExternalLink size={15} aria-hidden="true" /></a>
 );
 
+/** Sélecteur « Flux » : les six régions */
+export function Streams({ all, now, refused = [], lost, onPick }: { all: VideoSource[]; now: VideoSource | null; refused?: string[]; lost?: boolean; onPick: (s: VideoSource) => void }) {
+  const { tr } = useI18n();
+  return (
+    <div className="mt-2.5 flex flex-wrap items-center gap-1 text-xs text-mut" role="group" aria-label={tr("clip.sources")}>
+      <span className="mr-1">{tr("clip.source")}</span>
+      {REGIONS.map((r) => {
+        // La région en cours montre la vidéo lue ; les autres, leur première vidéo encore lisible, celle du contre d'abord.
+        const own = all.filter((x) => x.region === r), s = now?.region === r ? now : own.find((x) => !refused.includes(x.youtubeId)) ?? own[0], on = !!s && s.region === now?.region, no = !!s && refused.includes(s.youtubeId);
+        return <button key={r} disabled={!s} aria-pressed={on} title={s ? [s.channel, no && tr("clip.refused")].filter(Boolean).join(" · ") : tr("clip.noStream")} onClick={() => { if (s && (!on || lost)) onPick(s); }}
+          className={`min-h-8 min-w-9 rounded-md border px-1.5 font-medium uppercase transition-colors duration-200 disabled:cursor-default disabled:border-transparent disabled:opacity-40 ${on ? "border-teal text-ink" : "border-line enabled:hover:border-dim enabled:hover:text-ink"} ${no ? "line-through" : ""}`}>{r}</button>;
+      })}
+      {now?.channel && <span className="ml-1.5 truncate">{now.channel}</span>}
+    </div>
+  );
+}
+
 /**
  * Lecteur YouTube (Bilibili pour zh) avec bascule : à la moindre erreur (100 : retirée, 101 et 150 : pays ou intégration refusés…),
  * la source suivante démarre et l'écran d'erreur de YouTube reste caché. Le sélecteur « Flux » montre les six régions.
  */
-export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaUrl, onPick }: { sources: VideoSource[]; all: VideoSource[]; onPick: (r: Region) => void; title: string; short: boolean; onEnd: () => void; searchUrl: string; nbaUrl: string | null }) {
+export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaUrl, onPick, recap }: { /** Résumé d'un match : aucun contre à repérer */ recap?: boolean; sources: VideoSource[]; all: VideoSource[]; onPick: (r: Region) => void; title: string; short: boolean; onEnd: () => void; searchUrl: string; nbaUrl: string | null }) {
   const { lang, tr } = useI18n(), frame = useRef<HTMLIFrameElement>(null), failed = useRef(new Set<string>()), [refused, setRefused] = useState<string[]>([]);
   const [now, setNow] = useState<VideoSource | null>(sources[0] ?? null), [run, setRun] = useState(0), [state, setState] = useState<"wait" | "play" | "silent">("wait");
   const start = useCallback((s: VideoSource | null) => { setNow(s); setState("wait"); setRun((r) => r + 1); }, []);
@@ -62,7 +79,7 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
   const pick = (s: VideoSource) => { failed.current.delete(s.youtubeId); setRefused([...failed.current]); if (s.region) onPick(s.region); start(s); };
   return (
     <>
-      <div className="relative mt-4 aspect-video overflow-hidden rounded-lg border border-line bg-bg">
+      <div className={`relative ${recap ? "" : "mt-4"} aspect-video overflow-hidden rounded-lg border border-line bg-bg`}>
         {lost ? (
           <div className="grid size-full place-content-center gap-3 p-4 text-center" role="status">
             <p className="mx-auto max-w-xs text-sm text-mut">{now ? tr("clip.unreachable", { site: siteOf(now.youtubeId) }) : tr("clip.unavailable")}</p>
@@ -75,17 +92,8 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
           </>
         )}
       </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-1 text-xs text-mut" role="group" aria-label={tr("clip.sources")}>
-        <span className="mr-1">{tr("clip.source")}</span>
-        {REGIONS.map((r) => {
-          // La région en cours montre la vidéo lue ; les autres, leur première vidéo encore lisible, celle du contre d'abord.
-          const own = all.filter((x) => x.region === r), s = now?.region === r ? now : own.find((x) => !refused.includes(x.youtubeId)) ?? own[0], on = !!s && s.region === now?.region, no = !!s && refused.includes(s.youtubeId);
-          return <button key={r} disabled={!s} aria-pressed={on} title={s ? [s.channel, no && tr("clip.refused")].filter(Boolean).join(" · ") : tr("clip.noStream")} onClick={() => { if (s && (!on || lost)) pick(s); }}
-            className={`min-h-8 min-w-9 rounded-md border px-1.5 font-medium uppercase transition-colors duration-200 disabled:cursor-default disabled:border-transparent disabled:opacity-40 ${on ? "border-teal text-ink" : "border-line enabled:hover:border-dim enabled:hover:text-ink"} ${no ? "line-through" : ""}`}>{r}</button>;
-        })}
-        {now?.channel && <span className="ml-1.5 truncate">{now.channel}</span>}
-      </div>
-      {!lost && !timed && <p className="note mt-3">{tr("clip.untimed")}</p>}
+      <Streams all={all} now={now} refused={refused} lost={lost} onPick={pick} />
+      {!lost && !timed && !recap && <p className="note mt-3">{tr("clip.untimed")}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {now && <button className={`btn ${lost ? "" : "btn-on"}`} onClick={() => start(now)}><RotateCcw size={16} aria-hidden="true" />{tr(lost ? "site.retry" : timed ? "clip.replay" : "clip.restart")}</button>}
         {now && <ExtLink href={watchUrl(now.youtubeId, at)}>{tr(timed ? "clip.openClip" : "clip.openRecap", { site: siteOf(now.youtubeId) })}</ExtLink>}

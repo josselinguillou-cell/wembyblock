@@ -8,7 +8,7 @@ export interface Draft { sources: Record<Region, string>; times: Record<string, 
 /** Ce que le navigateur envoie pour un match */
 export interface Edit { sources: Record<Region, string | null>; times: Record<string, Record<Slot, number | null>>; custom: Record<string, Record<Region, string | null>> }
 /** Match affiché dans la liste ; blocks : contres réalisés, même quand leur détail n'est pas importé */
-export interface AdminGame { key: string; date: string; team: string; blocks: number }
+export interface AdminGame { key: string; date: string; team: string; blocks: number; /** Statistiques importées */ played: boolean }
 
 /** Résultat de la détection pour une région ; starts : départ de chaque contre repéré dans les chapitres */
 export interface Found { id: string | null; title?: string; channel?: string; starts?: Record<string, number>; failed?: boolean; reason?: string; /** Ce qui a été vu, pour comprendre un échec */ detail?: string }

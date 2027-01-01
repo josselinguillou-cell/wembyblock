@@ -83,7 +83,7 @@ export const GET = guarded(async () => {
     warning = `${e instanceof Shown ? e.message : "GitHub ne répond pas."} L'export reste possible.`;
   }
   const count = new Map(rows.map((g) => [`${g[0]}-${g[1]}`, g[2]]));
-  const games = Object.keys(overrides).filter((k) => k !== TESTED).sort().reverse().map((key): AdminGame => { const opponent = key.slice(11); return { key, date: key.slice(0, 10), team: teams[opponent] ?? opponent, blocks: count.get(key) ?? overrides[key].blocks.length }; });
+  const games = Object.keys(overrides).filter((k) => k !== TESTED).sort().reverse().map((key): AdminGame => { const opponent = key.slice(11); return { key, date: key.slice(0, 10), team: teams[opponent] ?? opponent, blocks: count.get(key) ?? overrides[key].blocks.length, played: count.has(key) }; });
   return reply({ overrides, jobs, games, canSave: !warning, warning });
 });
 

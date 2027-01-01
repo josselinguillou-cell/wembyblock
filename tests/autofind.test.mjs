@@ -109,7 +109,7 @@ test("remplissage : une valeur saisie n'est jamais remplacée", () => {
 test("pré-remplissage : match joué dans la nuit, avant l'import des statistiques", () => {
   const data = { meta: { dernierMatch: "2026-12-25", exclusions: [{ date: "2026-12-26", equipes: ["SAS", "BOS"] }] }, games: [["2026-12-23", "BKN", 2], ["2026-12-25", "NYK", 0]], clips: [], schedule: [["2026-12-27T01:00Z", "BOS", 0, ""], ["2026-12-30T01:00Z", "MEM", 0, ""], ["2026-12-31T18:00Z", "CHA", 0, ""]] };
   const old = syncOverrides(data), now = new Date("2026-12-30T07:00:00Z");
-  assert.deepEqual(recentGames(data, old, now, 8), [{ id: "2026-12-29-MEM", date: "2026-12-29", opponent: "MEM" }, { id: "2026-12-23-BKN", date: "2026-12-23", opponent: "BKN" }]);
+  assert.deepEqual(recentGames(data, old, now, 8), [{ id: "2026-12-29-MEM", date: "2026-12-29", opponent: "MEM" }, { id: "2026-12-25-NYK", date: "2026-12-25", opponent: "NYK" }, { id: "2026-12-23-BKN", date: "2026-12-23", opponent: "BKN" }]);
   assert.deepEqual(recentGames(data, old, now, 4).map((g) => g.id), ["2026-12-29-MEM"]);
   const filled = { ...old, "2026-12-29-MEM": { sources: per({ en: id("e") }), blocks: [] } };
   assert.deepEqual(checkOverrides(filled, data), []);
