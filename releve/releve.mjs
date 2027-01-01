@@ -1,32 +1,36 @@
-// Relevé ponctuel des vidéos des chaînes officielles parlant des Spurs. Lecture seule ; coût : 1 unité pour 50 vidéos.
-import { writeFileSync } from "node:fs";
-import { aboutSpurs, SEARCHES } from "../scripts/lib/videoSearch.mjs";
-const key = process.env.YOUTUBE_API_KEY, FROM = "2023-10-20", out = {};
+// Relevé ponctuel, lecture seule : pays où chaque vidéo du site est lisible, et vidéos des Spurs sur d'autres chaînes NBA officielles.
+import { readFileSync, writeFileSync } from "node:fs";
+import { aboutSpurs } from "../scripts/lib/videoSearch.mjs";
+const key = process.env.YOUTUBE_API_KEY, FROM = "2023-10-20", out = { videos: {}, channels: {} };
 const call = async (path, params) => {
   const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams(params)}`, { headers: { "X-Goog-Api-Key": key } }), x = await r.json();
   if (!r.ok) throw new Error(`${path} ${r.status} ${x.error?.errors?.[0]?.reason}`);
   return x;
 };
-for (const region of ["fr", "es", "pt", "ja"]) {
-  const id = SEARCHES[region].channel, list = []; let pageToken = "", pages = 0, total = 0, oldest = "", error = null;
+const details = async (ids) => {
+  const got = {};
+  for (let i = 0; i < ids.length; i += 50) for (const v of (await call("videos", { part: "snippet,contentDetails,status", id: ids.slice(i, i + 50).join(",") })).items) got[v.id] = { title: v.snippet.title, channel: v.snippet.channelTitle, published: v.snippet.publishedAt, duration: v.contentDetails.duration, restriction: v.contentDetails.regionRestriction ?? null, embeddable: v.status.embeddable };
+  return got;
+};
+const used = new Set();
+for (const g of Object.values(JSON.parse(readFileSync("releve/site.json", "utf8")))) for (const v of g) used.add(v);
+out.videos = await details([...used]);
+for (const handle of ["NBAEurope", "NBAUK", "NBAIndia", "NBAAfrica", "NBACanada", "NBAAustralia", "NBAPhilippines", "NBADeutschland", "NBAItalia", "NBAMiddleEast", "spurs"]) {
+  const o = (out.channels[handle] = { list: [] });
   try {
-    while (pages < 600) {
-      const x = await call("playlistItems", { part: "snippet,contentDetails", playlistId: "UU" + id.slice(2), maxResults: "50", ...(pageToken && { pageToken }) });
-      pages++; total += x.items.length;
-      for (const { snippet: s, contentDetails: c } of x.items) {
-        const d = c.videoPublishedAt ?? s.publishedAt; oldest = d;
-        if (d >= FROM && aboutSpurs(`${s.title} ${s.description}`)) list.push({ id: c.videoId, title: s.title, description: s.description, published: d });
-      }
+    const c = (await call("channels", { part: "snippet,statistics", forHandle: handle })).items?.[0];
+    if (!c) { o.error = "chaîne inconnue"; continue; }
+    Object.assign(o, { id: c.id, name: c.snippet.title, subs: c.statistics.subscriberCount });
+    const found = []; let pageToken = "", pages = 0;
+    while (pages < 250) {
+      const x = await call("playlistItems", { part: "snippet,contentDetails", playlistId: "UU" + c.id.slice(2), maxResults: "50", ...(pageToken && { pageToken }) });
+      pages++;
+      for (const { snippet: s, contentDetails: d } of x.items) if ((d.videoPublishedAt ?? "") >= FROM && aboutSpurs(s.title)) found.push(d.videoId);
       pageToken = x.nextPageToken;
       if (!pageToken || x.items.every((i) => (i.contentDetails.videoPublishedAt ?? i.snippet.publishedAt) < FROM)) break;
     }
-    for (let i = 0; i < list.length; i += 50) {
-      const by = Object.fromEntries(list.slice(i, i + 50).map((v) => [v.id, v]));
-      const x = await call("videos", { part: "contentDetails,status", id: Object.keys(by).join(",") });
-      for (const v of x.items) Object.assign(by[v.id], { duration: v.contentDetails.duration, restriction: v.contentDetails.regionRestriction, embeddable: v.status.embeddable, privacy: v.status.privacyStatus });
-    }
-  } catch (e) { error = e.message; }
-  out[region] = { pages, total, oldest, error, list };
-  console.log(region, { pages, total, oldest, error, spurs: list.length });
+    o.pages = pages; o.list = await details(found);
+  } catch (e) { o.error = e.message; }
+  console.log(handle, o.name, o.pages, Object.keys(o.list).length, o.error);
 }
 writeFileSync("releve/resultat.json", JSON.stringify(out));
