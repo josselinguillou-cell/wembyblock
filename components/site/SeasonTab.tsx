@@ -16,9 +16,10 @@ export function SeasonTab() {
   useEffect(() => { if (location.hash !== "#playoffs") return; setView("playoffs"); scrollTo({ top: 0, behavior: "instant" }); }, []);
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* Sélecteur avant le titre : sa place ne dépend ni de la longueur du titre ni du sous-titre */}
+      <div className="flex flex-col items-start gap-4 lg:flex-row-reverse lg:justify-between">
+        <div className="max-w-full shrink-0"><Segmented label={tr("common.view")} value={view} onChange={setView} options={[["saisons", tr("season.tabSeasons")], ["playoffs", tr("season.tabPlayoffs")], ["course", tr("season.tabRace")], ["profil", tr("season.tabProfile")]]} /></div>
         <Title sub={view === "playoffs" && <PlayoffsTitle />}>{view === "saisons" ? tr("season.title") : view === "playoffs" ? tr("playoffs.title", { y: String(playoffs.season + 1) }) : view === "course" ? tr("season.raceTitle") : tr("season.profileTitle")}</Title>
-        <Segmented label={tr("common.view")} value={view} onChange={setView} options={[["saisons", tr("season.tabSeasons")], ["playoffs", tr("season.tabPlayoffs")], ["course", tr("season.tabRace")], ["profil", tr("season.tabProfile")]]} />
       </div>
       {view === "saisons" ? <Seasons /> : view === "playoffs" ? <Playoffs /> : view === "course" ? <Race /> : <Profile />}
     </div>
