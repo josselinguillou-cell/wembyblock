@@ -1,5 +1,5 @@
 /**
- * Fond animé du site : le terrain à domicile des Spurs, en perspective, où des tirs sont contrés.
+ * Fond animé du site : un parquet clair aux couleurs du site, en perspective, où des tirs sont contrés.
  * Unités : dixièmes de pied, premier panier en (0, 0), second en (0, 836), hauteur en z.
  */
 type V2 = [number, number];
@@ -21,8 +21,8 @@ const corner = atan2(89.5, 220);
 const FLOOR: V2[] = [[-250, -52], [250, -52], [250, 888], [-250, 888]], PAINT: V2[] = [[-80, -52], [80, -52], [80, 138], [-80, 138]];
 const both = (l: V2[]) => [l, mirror(l)].map(split);
 const WHITE_LINES = [split([...FLOOR, FLOOR[0]]), ...both([[-80, -52], [-80, 138], [80, 138], [80, -52]]), ...both(arc(0, 138, 60, 0, 2 * PI, 36)), ...both(arc(0, 0, 40, 0, PI, 16))];
-// La ligne médiane s'interrompt autour de l'éperon.
-const BLACK_LINES = [split([[-250, 418], [-64, 418]]), split([[86, 418], [250, 418]]), ...both([[-220, -52], ...arc(0, 0, 237.5, PI - corner, corner, 44), [220, -52]])];
+// La ligne médiane s'interrompt autour du logo.
+const BLACK_LINES = [split([[-250, 418], [-80, 418]]), split([[80, 418], [250, 418]]), ...both([[-220, -52], ...arc(0, 0, 237.5, PI - corner, corner, 44), [220, -52]])];
 const HOOPS = [0, 1].map((k) => { const f = (y: number) => (k ? 836 - y : y); return {
   frame: [[[-30, f(-12), 95], [30, f(-12), 95], [30, f(-12), 137], [-30, f(-12), 137], [-30, f(-12), 95]], [[-10, f(-12), 101], [10, f(-12), 101], [10, f(-12), 118], [-10, f(-12), 118], [-10, f(-12), 101]], [[0, f(-12), 95], [0, f(-52), 80], [0, f(-52), 0]]] as V3[][],
   rim: arc(0, f(0), 8.5, 0, 2 * PI, 20).map(([x, y]): V3 => [x, y, 100]),
@@ -30,23 +30,39 @@ const HOOPS = [0, 1].map((k) => { const f = (y: number) => (k ? 836 - y : y); re
 /** Lattes : [x, y, longueur, teinte] */
 const PLANKS = Array.from({ length: 20 }, (_, i) => { const out: [number, number, number, string][] = []; for (let y = -52, k = i * 7; y < 888; k++) { const l = min(150 + ((k * 53) % 110), 888 - y); out.push([-250 + i * 25, y, l, WOOD[(k * 31) % 4]]); y += l; } return out; }).flat();
 
-/* Éperon (repère 1120 × 1330) et lettrage (1160 × 230), y vers le bas */
-const spur = (l: V2[]) => l.map(([x, y]): V2 => [(x - 560) * 0.145, 418 - (y - 672) * 0.145]);
-const SPUR = spur([[505, 75], [650, 75], [650, 325], [520, 552], [690, 552], [825, 315], [835, 200], [910, 75], [1045, 75], [1045, 320], [815, 732], [600, 732], [455, 905], [590, 905], [450, 1018], [560, 1150], [385, 1108], [338, 1275], [272, 1125], [115, 1168], [212, 1024], [75, 930], [245, 915], [235, 765], [335, 865], [385, 732], [268, 732], [238, 655], [430, 315], [442, 205]]);
-const SPUR_GREY = ([
-  [[530, 110], [597, 110], [560, 192], [490, 192]], [[477, 226], [537, 226], [537, 298], [471, 298]], [[930, 110], [990, 110], [955, 192], [887, 192]], [[875, 226], [935, 226], [931, 298], [868, 298]],
-  [[455, 338], [520, 338], [387, 580], [718, 580], [850, 338], [917, 338], [755, 634], [570, 634], [355, 950], [460, 965], [395, 1016], [455, 1086], [358, 1068], [331, 1150], [300, 1072], [210, 1096], [260, 1020], [188, 963], [283, 958], [278, 882], [335, 945], [472, 634], [292, 634]],
-] as V2[][]).map(spur);
-const SPUR_HUB = spur(arc(310, 1008, 26, 0, 2 * PI, 16));
-const S: V2[] = [[62, 0], [205, 0], [223, 32], [223, 60], [172, 60], [172, 40], [95, 40], [95, 90], [205, 90], [225, 125], [225, 192], [207, 224], [62, 224], [43, 192], [43, 164], [95, 164], [95, 186], [172, 186], [172, 130], [62, 130], [43, 96], [43, 32]];
-const WORD: [V2[], V2[]?][] = [
-  [S],
-  [[[268, 0], [428, 0], [447, 32], [447, 125], [428, 156], [320, 156], [320, 224], [268, 224]], [[320, 40], [396, 40], [396, 117], [320, 117]]],
-  [[[486, 0], [537, 0], [537, 186], [613, 186], [613, 0], [665, 0], [665, 192], [647, 224], [505, 224], [486, 192]]],
-  [[[711, 0], [873, 0], [891, 32], [891, 105], [873, 126], [891, 146], [891, 224], [839, 224], [839, 148], [763, 148], [763, 224], [711, 224]], [[763, 40], [839, 40], [839, 108], [763, 108]]],
-  [S.map(([x, y]): V2 => [x + 892, y])],
-];
-const LETTERS = [(x: number, y: number): V2 => [-30 - x * 0.185, -102 + y * 0.185], (x: number, y: number): V2 => [30 + x * 0.185, 938 - y * 0.185]].flatMap((put) => WORD.map(([a, hole]) => ({ a: a.map((p) => put(...p)), hole: hole?.map((p) => put(...p)) })));
+/** Tracé SVG (commandes absolues M, L, C, Q, Z) découpé en contours de points */
+function contours(d: string): V2[][] {
+  const out: V2[][] = [];
+  for (const [, cmd, args] of d.matchAll(/([MLCQ])([^MLCQZ]+)/g)) {
+    const n = args.trim().split(/[ ,]+/).map(Number), pts = Array.from({ length: n.length / 2 }, (_, i): V2 => [n[2 * i], n[2 * i + 1]]);
+    if (cmd === "M") { out.push(pts); continue; }
+    const path = out[out.length - 1], step = { L: 1, Q: 2, C: 3 }[cmd as "L" | "Q" | "C"];
+    for (let i = 0; i < pts.length; i += step) {
+      const p = [path[path.length - 1], ...pts.slice(i, i + step)], parts = step === 1 ? 1 : 8;
+      // Algorithme de De Casteljau : vaut pour une droite comme pour une courbe
+      for (let k = 1; k <= parts; k++) { let q = p; while (q.length > 1) q = q.slice(1).map((b, m): V2 => [q[m][0] + ((b[0] - q[m][0]) * k) / parts, q[m][1] + ((b[1] - q[m][1]) * k) / parts]); path.push(q[0]); }
+    }
+  }
+  return out;
+}
+/* Logo du site (app/icon.svg) dans un disque noir au centre, et « WEMBY » derrière chaque panier */
+const DISC = arc(0, 418, 80, 0, 2 * PI, 48);
+const LOGO = ([
+  ["#ef426f", "M88.37 208.57L93.56 220.26L93.56 334.62L88.37 334.62ZM400.24 259.25L395.05 270.94L395.05 384L400.24 384Z"],
+  ["#ff8200", "M111.76 259.25L116.95 270.94L116.95 384L111.76 384ZM423.63 208.57L418.44 220.26L418.44 334.62L423.63 334.62Z"],
+  ["#00b2a9", "M135.15 309.93L140.35 321.62L140.35 421.04L135.15 421.04ZM376.85 309.93L371.65 321.62L371.65 421.04L376.85 421.04Z"],
+  ["#fff", "M132.55 133.2L144.89 131.9L161.79 170.23L148.47 168.28ZM379.45 133.2L367.11 131.9L350.21 170.23L363.53 168.28Z"],
+  ["#fff", "M154.64 109.81C113.06 116.3 81.22 131.25 81.22 150.74C81.22 155.29 83.17 159.19 85.77 163.09L187.78 383.35L209.22 383.35L227.74 348.26L256 409.99L284.26 348.26L302.78 383.35L324.22 383.35L426.23 163.09C428.83 159.19 430.78 155.29 430.78 150.74C430.78 131.25 398.94 116.3 357.36 109.81L350.86 130.6C379.45 134.5 403.49 142.29 409.99 150.09C393.75 166.34 328.77 176.73 256 176.73C183.23 176.73 118.25 166.34 102.01 150.09C108.51 142.29 132.55 134.5 161.14 130.6ZM118.25 181.93Q136.45 187.13 155.29 190.38L195.57 278.09L175.43 306.68ZM393.75 181.93Q375.55 187.13 356.71 190.38L316.43 278.09L336.57 306.68ZM176.73 193.62Q207.92 197.52 241.06 198.17L207.27 259.25ZM335.27 193.62Q304.08 197.52 270.94 198.17L304.73 259.25ZM204.02 297.58L184.53 324.87L199.47 358.01L217.02 324.22ZM307.98 297.58L327.47 324.87L312.53 358.01L294.98 324.22ZM256 208.57L216.37 279.39L227.74 303.43L244.95 270.94L267.05 270.94L284.26 303.43L295.63 279.39ZM256 296.28L238.46 328.12L256 364.51L273.54 328.12Z"],
+  ["#00b2a9", "M175.43 90.96C209.22 89.02 236.51 109.81 240.41 143.59C202.72 148.14 175.43 126.05 175.43 90.96ZM336.57 90.96C302.78 89.02 275.49 109.81 271.59 143.59C309.28 148.14 336.57 126.05 336.57 90.96Z"],
+] as const).map(([color, d]) => ({ color, shape: contours(d).map((l) => l.map(([x, y]): V2 => [(x - 256) * 0.335, 418 - (y - 250) * 0.335])) }));
+const WORD = [
+  "M0 0L54 0L72 138L100 40L150 40L178 138L196 0L250 0L216 224L154 224L125 122L96 224L34 224Z",
+  "M284 0L450 0L450 48L338 48L338 88L434 88L434 134L338 134L338 176L450 176L450 224L284 224Z",
+  "M484 0L542 0L600 96L658 0L716 0L716 224L662 224L662 92L618 164L582 164L538 92L538 224L484 224Z",
+  "M750 0L906 0L930 26L930 86L908 110L932 134L932 198L908 224L750 224ZM804 46L804 88L876 88L876 46ZM804 132L804 178L878 178L878 132Z",
+  "M950 0L1012 0L1060 88L1108 0L1170 0L1088 142L1088 224L1032 224L1032 142Z",
+].map(contours);
+const LETTERS = [(x: number, y: number): V2 => [-30 - x * 0.18, -102 + y * 0.185], (x: number, y: number): V2 => [30 + x * 0.18, 938 - y * 0.185]].flatMap((put) => WORD.map((letter) => letter.map((l) => l.map((p) => put(...p)))));
 
 /** Un tir : vol vers le panier, contre à `tc`, puis rebonds calculés d'avance [début, vitesse verticale, hauteur, fin] */
 interface Shot { from: V2; y0: number; arch: number; tc: number; at: V3; v: V2; t: number; color: string; bounces: [number, number, number, number][]; end: number }
@@ -80,13 +96,16 @@ export function createFloor(g: CanvasRenderingContext2D) {
       a = b;
     }
   };
-  /** Polygone coupé au plan proche */
-  const fill = (l: Pt[], style: string) => {
+  /** Polygone coupé au plan proche, ajouté au tracé en cours */
+  const trace = (l: Pt[]) => {
     const r = l.map(view), out: V3[] = [];
     r.forEach((b, i) => { const a = r[(i + r.length - 1) % r.length]; if (a[2] < NEAR !== b[2] < NEAR) { const t = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]); } if (b[2] >= NEAR) out.push(b); });
     if (out.length < 3) return;
-    g.fillStyle = style; g.beginPath(); for (const p of out) { const [x, y] = screen(p); g.lineTo(x, y); } g.fill();
+    out.forEach((p, i) => { const [x, y] = screen(p); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath();
   };
+  /** Forme à plusieurs contours : ceux du dedans sont des trous. */
+  const fillAll = (shape: Pt[][], style: string) => { g.fillStyle = style; g.beginPath(); shape.forEach(trace); g.fill("evenodd"); };
+  const fill = (l: Pt[], style: string) => fillAll([l], style);
   const glow = (p: Pt, color: string, alpha: number, size: number, flat = 0.55) => {
     const c = proj(p); if (!c) return;
     const r = min((size * cam.f) / c[2], H * 0.3), d = g.createRadialGradient(0, 0, 0, 0, 0, r);
@@ -100,8 +119,8 @@ export function createFloor(g: CanvasRenderingContext2D) {
     for (const [x, y, l, c] of PLANKS) { const p = proj([x + 12, y + l / 2]); fill([[x, y], [x + 24, y], [x + 24, y + l - 1.5], [x, y + l - 1.5]], `rgba(${c},${(p ? clamp(1.35 - p[2] / 1000, 0.2, 0.9) : 0.9) * 0.9})`); }
     glow([0, 60], COLORS[0], 0.12, 330); glow([0, 776], COLORS[1], 0.13, 330); glow([0, 418], "255,214,150", 0.12, 330);
     for (const p of [PAINT, mirror(PAINT)]) fill(p, "rgba(22,21,24,.96)");
-    fill(SPUR, INK); line([...SPUR, SPUR[0]], WHITE, 0.9, 2.4); for (const p of SPUR_GREY) fill(p, "#a9afb2"); fill(SPUR_HUB, INK);
-    for (const { a, hole } of LETTERS) { fill(a, "rgba(244,246,248,.9)"); if (hole) fill(hole, INK); }
+    fill(DISC, INK); line(DISC, WHITE, 0.9, 2.2); for (const { color, shape } of LOGO) fillAll(shape, color);
+    for (const letter of LETTERS) fillAll(letter, "rgba(244,246,248,.9)");
     for (const l of BLACK_LINES) line(l, BLACK, 0.85, 2);
     for (const l of WHITE_LINES) line(l, WHITE, 0.9, 2);
   }
