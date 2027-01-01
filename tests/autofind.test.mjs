@@ -60,6 +60,15 @@ test("API YouTube et Bilibili", async () => {
   assert.equal(calls.find(([u]) => u.pathname.endsWith("/search"))[0].searchParams.get("regionCode"), "US");
 });
 
+test("fr : Prime Video Sport France quand NBA Extra n'a que les actions de Wembanyama", async () => {
+  const PRIME = "UCAbK-X3uoh2v9ytK4K0J3_Q", item = (c, title, channelTitle, duration) => ({ id: id(c), snippet: { title, channelTitle, description: "", publishedAt: new Date(at).toISOString() }, contentDetails: { duration } });
+  const [found, calls] = await online((u) => {
+    if (u.pathname.endsWith("/search")) return Response.json({ items: [{ id: { videoId: id(u.searchParams.get("channelId") === PRIME ? "p" : "w") } }] });
+    return Response.json({ items: [u.searchParams.get("id") === id("p") ? item("p", "🏀 KNICKS vs SPURS | LE RÉSUMÉ COMPLET DU MATCH", "Prime Video Sport France", "PT10M12S") : item("w", "WEMBY face aux KNICKS : 41 points", "NBA Extra", "PT3M4S")] });
+  }, () => findVideos({ team, date, regions: ["fr"], key: "cle" }));
+  assert.deepEqual([found.fr.id, found.fr.channel, calls.length], [id("p"), "Prime Video Sport France", 4]);
+});
+
 test("sans clé : pages publiques de YouTube", async () => {
   const video = (c, title, age = "2 days ago") => ({ videoRenderer: { videoId: id(c), title: { runs: [{ text: title }] }, lengthText: { simpleText: "10:03" }, publishedTimeText: { simpleText: age } } });
   const [found, calls] = await online((u) => {

@@ -25,10 +25,12 @@ export const BILIBILI_NBA = 1744580599;
 /**
  * Chaînes officielles et mots à chercher. Seule la chaîne NBA date ses titres : ailleurs, ajouter la date fausserait la recherche.
  * `fr` : « NBA Extra - beIN SPORTS France » (@nbaextra-beinsports) ; @nbaExtra est une autre chaîne, sans lien avec beIN.
- * @type {Record<import("../../lib/videoSources").Region, { name: string, channel?: string, words: (team: string, date: string) => string }>}
+ * `then` : chaîne cherchée ensuite, si la première n'a pas de résumé complet.
+ * @typedef {{ name: string, channel?: string, words: (team: string, date: string) => string, then?: Search }} Search
+ * @type {Record<import("../../lib/videoSources").Region, Search>}
  */
 export const SEARCHES = {
-  fr: { name: "NBA Extra", channel: "UCcMGbm0EYWh1SZZ8MsM75tw", words: (t) => `Résumé Spurs ${short(t)}` },
+  fr: { name: "NBA Extra", channel: "UCcMGbm0EYWh1SZZ8MsM75tw", words: (t) => `Résumé Spurs ${short(t)}`, then: { name: "Prime Video Sport France", channel: "UCAbK-X3uoh2v9ytK4K0J3_Q", words: (t) => `Spurs ${short(t)} résumé complet du match` } },
   us: { name: "NBA", channel: "UCWJ2lWNubArHWmf3FIHbfcQ", words: (t, d) => `Spurs ${t === "Philadelphia 76ers" ? "76ers" : short(t)} Full Game Highlights ${usDate(d)}` },
   // Aucune chaîne fixe en anglais pour l'Europe : recherche à la main seulement.
   en: { name: "YouTube", words: (t, d) => `Spurs ${short(t)} highlights ${usDate(d)}` },

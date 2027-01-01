@@ -73,14 +73,14 @@ async function get(url, headers, service) {
 /** Pays demandé à YouTube : une chaîne peut réserver ses vidéos au sien. */
 const COUNTRY = { fr: "FR", us: "US", es: "ES", pt: "BR", ja: "JP" };
 
-async function youtubeApi(region, team, date, key) {
+async function youtubeApi(region, { channel, words }, team, date, key) {
   const call = async (path, params) => {
     const r = await get(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams(params)}`, { "X-Goog-Api-Key": key }, "L'API YouTube"), x = await r.json().catch(() => ({}));
     if (r.ok) return x;
     const reason = `${x.error?.errors?.[0]?.reason ?? ""} ${x.error?.details?.map((d) => d.reason).join(" ") ?? ""}`;
     throw new Shown(/quota|rateLimit/i.test(reason) ? "Quota quotidien de l'API YouTube épuisé." : r.status === 400 || r.status === 403 ? "L'API YouTube refuse YOUTUBE_API_KEY : vérifiez la clé et que « YouTube Data API v3 » est activée." : `L'API YouTube a répondu par une erreur ${r.status}.`);
   };
-  const from = Date.parse(date), { channel, words } = SEARCHES[region];
+  const from = Date.parse(date);
   const { items = [] } = await call("search", { part: "id", type: "video", channelId: channel, q: words(team, date), publishedAfter: new Date(from).toISOString(), publishedBefore: new Date(from + (WINDOW_DAYS + 1) * DAY).toISOString(), videoEmbeddable: "true", regionCode: COUNTRY[region], maxResults: "15" });
   const ids = items.map((x) => x.id?.videoId).filter(Boolean);
   if (!ids.length) return null;
@@ -118,8 +118,8 @@ export function watchDetails(html) {
   return d?.videoId && published ? { id: d.videoId, title: d.title, channel: d.author, channelId: d.channelId, description: d.shortDescription ?? "", published, duration: Number(d.lengthSeconds) || null } : null;
 }
 
-async function youtubePages(region, team, date) {
-  const { channel, words } = SEARCHES[region], refused = "YouTube refuse la recherche automatique depuis ce serveur : ajoutez YOUTUBE_API_KEY.";
+async function youtubePages(region, { name, channel, words }, team, date) {
+  const refused = "YouTube refuse la recherche automatique depuis ce serveur : ajoutez YOUTUBE_API_KEY.";
   const page = async (path, params) => {
     const r = await get(`https://www.youtube.com/${path}?${new URLSearchParams({ ...params, hl: "en", gl: COUNTRY[region] })}`, HEADERS, "YouTube");
     if (!r.ok || new URL(r.url || "https://www.youtube.com").hostname !== "www.youtube.com") throw new Shown(refused);
@@ -143,7 +143,7 @@ async function youtubePages(region, team, date) {
   if (tried.length && unread === tried.length) {
     const sure = tried.filter((v) => (v.age && v.age[1] - v.age[0] < 9) || v.title.includes(usDate(date)));
     const v = rank(sure, team, date)[0];
-    if (v) return { ...v, channel: SEARCHES[region].name };
+    if (v) return { ...v, channel: name };
     throw new Shown(refused);
   }
   return { id: null, detail: `${results.length} résultats, ${close.length} de cette période, ${tried.length} possibles : ${(tried.length ? tried : close.length ? close : results).slice(0, 3).map((v) => `${v.title} (${v.duration} s, ${v.age?.map(Math.round).join("-") ?? "âge inconnu"} j)`).join(" | ")}` };
@@ -166,8 +166,10 @@ async function bilibili(team, date) {
 export async function findVideos({ team, date, blocks = [], regions = AUTO, key }) {
   const one = async (region) => {
     try {
-      const v = await (region === "zh" ? bilibili(team, date) : key ? youtubeApi(region, team, date, key) : youtubePages(region, team, date));
-      return v?.id ? { id: v.id, title: v.title, channel: v.channel, starts: blockStarts(v.description, blocks) } : { id: null, reason: `Aucun résumé complet trouvé sur ${SEARCHES[region].name} pour ce match.${region === "fr" && !key ? " Sans YOUTUBE_API_KEY, le serveur, hors de France, ne voit pas toutes ses vidéos." : ""}`, detail: v?.detail };
+      const look = (s) => (region === "zh" ? bilibili(team, date) : key ? youtubeApi(region, s, team, date, key) : youtubePages(region, s, team, date)), first = SEARCHES[region];
+      let v = await look(first);
+      if (!v?.id && first.then) v = (await look(first.then)) ?? v;
+      return v?.id ? { id: v.id, title: v.title, channel: v.channel, starts: blockStarts(v.description, blocks) } : { id: null, reason: `Aucun résumé complet trouvé sur ${[first, first.then].filter(Boolean).map((s) => s.name).join(" ni ")} pour ce match.${region === "fr" && !key ? " Sans YOUTUBE_API_KEY, le serveur, hors de France, ne voit pas toutes ses vidéos." : ""}`, detail: v?.detail };
     } catch (e) {
       if (!(e instanceof Shown)) console.error("auto-find", region, e);
       return { id: null, failed: true, reason: e instanceof Shown ? e.message : "Réponse inattendue du service." };
