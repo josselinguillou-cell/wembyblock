@@ -16,8 +16,8 @@ export function Highlights({ s, portraits, onMilestone, ready }: { s: Summary; p
   const facts: [string, string][] = [[num(s.total / s.games, 2), tr("hero.perGame")], [String(s.record), tr("hero.record")], [String(s.streak), tr("hero.streak")]];
   return (
     <section id="reperes" className="-scroll-mt-20 overflow-x-clip py-12 sm:py-16 lg:py-20" aria-label={tr("hero.milestones")}>
-      <motion.div className="wrap grid gap-14 sm:gap-20" variants={GROUP} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
-        <motion.dl variants={ITEM} className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4 lg:gap-0">
+      <motion.div className="wrap grid gap-4 sm:gap-6" variants={GROUP} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
+        <motion.dl variants={ITEM} className="pane p-5 sm:p-8 grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4 lg:gap-0">
           {facts.map(([v, l]) => (
             <div key={l} className="flex flex-col-reverse justify-end gap-2 lg:gap-3 lg:pr-6">
               <dt className="max-w-[24ch] text-[15px] text-balance leading-snug text-ink/75 sm:text-base">{l}</dt>
@@ -33,7 +33,7 @@ export function Highlights({ s, portraits, onMilestone, ready }: { s: Summary; p
             <dd className="big text-[56px] sm:text-[72px] lg:text-[84px]">{run.blocks}</dd>
           </div>
         </motion.dl>
-        <motion.div variants={ITEM}>
+        <motion.div variants={ITEM} className="pane p-5 sm:p-8">
           <h2 className="text-2xl font-semibold sm:text-3xl">{tr("hero.milestones")}</h2>
           {/* Une seule frise : verticale sur téléphone, horizontale sur ordinateur */}
           <ol className="relative mt-6 grid gap-2 sm:mt-8 lg:grid-cols-4 lg:gap-0">

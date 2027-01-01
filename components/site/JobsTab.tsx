@@ -124,7 +124,7 @@ function Analysis({ job }: { job: Job }) {
           <button className="btn btn-on max-sm:w-full" onClick={() => player.current?.real("both")}><Play size={16} aria-hidden="true" fill="currentColor" />{tr("jobs.run")}</button>
           <button className="btn max-sm:flex-1" onClick={() => player.current?.slow()}>{tr("jobs.slow")}</button>
           <button className="btn max-sm:flex-1" onClick={() => player.current?.real("real")}>{tr("jobs.real")}</button>
-          <p role="status" className="text-sm text-mut max-sm:w-full sm:ml-2">{tr(k(status))}</p>
+          <p role="status" className="note max-sm:w-full sm:ml-2">{tr(k(status))}</p>
         </div>
       )}
       {!track && status === "refused" && <p role="status" className="note mt-3">{tr("jobs.refused")}</p>}
@@ -151,7 +151,7 @@ export function JobsTab() {
     <>
       <Title sub={tr("jobs.sub")}>{tr("jobs.title")}</Title>
       <Cards job={id} pick={setJob} />
-      <header className="mt-6">
+      <header className="pane mt-6 p-5 sm:p-7">
         <p className="text-sm font-medium text-teal">{tr("jobs.customer", { n: job.customers.length, names: job.customers.join(", ") })}</p>
         <h3 className="mt-2 text-4xl font-semibold sm:text-5xl">{tr(k(`${id}.name`))}</h3>
         <p className="mt-2 text-lg sm:text-xl">{tr(k(`${id}.line`))}</p>

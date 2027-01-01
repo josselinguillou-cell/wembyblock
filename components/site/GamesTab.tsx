@@ -64,7 +64,7 @@ function Game({ game, box: b }: { game: GameRow; box?: BoxScore }) {
   const rows = b && ([["fgPct", 1], ["tpPct", 1], ["rebTeam", 0], ["ast", 0], ["blk", 0], ["paint", 0], ["turnovers", 0]] as const).map(([l, p], i) => ({ l: tr(`replay.${l}`, { n: 2 }), v: [b.spurs[i], b.opp[i]], show: (n: number) => (p ? pct(n) : num(n)), max: Math.max(b.spurs[i], b.opp[i], 1) }));
   return (
     <div className="grid gap-4">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+      <header className="pane flex flex-wrap items-end justify-between gap-x-6 gap-y-1 p-4 sm:p-5">
         <div>
           <p className="text-mut">{[day(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), b && tr(b.home ? "replay.home" : "replay.away")].filter(Boolean).join(" · ")}</p>
           <h1 className="mt-1 flex flex-wrap gap-x-[0.35em] text-4xl font-semibold sm:text-5xl"><span className="whitespace-nowrap">Spurs {b?.score[0]}</span><span className="whitespace-nowrap text-mut">{team} {b?.score[1]}</span></h1>
@@ -127,9 +127,9 @@ function Recap({ game, team }: { game: GameRow; team: string }) {
   const button = <><span className="relative grid size-16 place-items-center rounded-full bg-ink text-bg transition-transform duration-200 group-hover:scale-107 sm:size-20"><Play size={30} fill="currentColor" aria-hidden="true" className="ml-1" /></span><span className="absolute inset-x-4 bottom-3 text-center text-sm font-medium">{tr("replay.recap")}</span></>;
   if (!all.length) return <div className={`${frame} bg-card`}>{poster}<div className="relative grid justify-items-center gap-3 p-4 text-center"><p className="text-balance">{tr("replay.noVideo")}</p><ExtLink href={searchUrl}>{tr("replay.find")}</ExtLink></div></div>;
   if (!config.iframe) return <a className={look} href={watchUrl(all[0].youtubeId, all[0].skip ?? 0)} target="_blank" rel="noopener noreferrer" aria-label={tr("replay.play", { team })}>{poster}{button}</a>;
-  if (playing && order) return <div><VideoPlayer recap sources={sources} all={all} onPick={setPicked} title={tr("replay.play", { team })} short={false} onEnd={NOTHING} searchUrl={searchUrl} nbaUrl={null} /></div>;
+  if (playing && order) return <div className="pane p-3"><VideoPlayer recap sources={sources} all={all} onPick={setPicked} title={tr("replay.play", { team })} short={false} onEnd={NOTHING} searchUrl={searchUrl} nbaUrl={null} /></div>;
   return (
-    <div>
+    <div className="pane p-3">
       <button className={look} onClick={() => setPlaying(true)} aria-label={tr("replay.play", { team })}>{poster}{button}</button>
       <Streams all={all} now={sources[0] ?? null} onPick={(s) => { setPicked(s.region); setPlaying(true); }} />
     </div>

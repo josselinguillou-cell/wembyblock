@@ -7,7 +7,7 @@ import { jobImage, JOBS } from "@/lib/jobs";
 import { useI18n } from "./i18n";
 
 /** Résumé écrit dans le HTML de chaque page (lib/facts.ts), visible sous la vue interactive */
-const Box = ({ title, children }: { title: string; children: ReactNode }) => <section className="mt-12 border-t border-line pt-8"><h2 className="text-2xl font-semibold sm:text-3xl">{title}</h2>{children}</section>;
+const Box = ({ title, children }: { title: string; children: ReactNode }) => <section className="pane mt-12 px-4 py-6 sm:p-7"><h2 className="text-2xl font-semibold sm:text-3xl">{title}</h2>{children}</section>;
 const Lead = ({ children }: { children: ReactNode }) => <p className="mt-3 max-w-3xl leading-relaxed">{children}</p>;
 const Row = ({ a, b, c }: { a: ReactNode; b?: ReactNode; c: ReactNode }) => <li className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-sm"><span className="min-w-0"><b className="font-medium">{a}</b>{b && <span className="text-mut"> · {b}</span>}</span><span className="num shrink-0">{c}</span></li>;
 const LIST = "mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3";

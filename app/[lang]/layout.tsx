@@ -4,6 +4,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/oswald";
 import "../globals.css";
+import { Floor } from "@/components/site/Floor";
 import { I18nProvider } from "@/components/site/i18n";
 import { isLang, LANGS, LOCALE, TAG } from "@/lib/i18n";
 import { icons } from "@/lib/icons";
@@ -43,6 +44,7 @@ export default async function RootLayout({ children, params }: Props & { childre
     <html lang={TAG[lang]}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: site.searchName, alternateName: ["Wemby Block", site.domain], url: site.url, description: MESSAGES[lang].meta.description, inLanguage: TAG[lang] }) }} />
+        <Floor />
         <I18nProvider lang={lang} messages={MESSAGES[lang]}>{children}</I18nProvider>
       </body>
     </html>
