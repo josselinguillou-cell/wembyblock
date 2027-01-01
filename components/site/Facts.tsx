@@ -107,7 +107,7 @@ export function JobsList({ rules }: { rules?: boolean }) {
           <h3 className="text-xl font-semibold">{tr(`jobs.${j.id}.name` as Key)}</h3>
           <p className="mt-2 text-sm leading-relaxed">{rules ? tr(`games.${j.id}` as Key) : tr("jobs.customer", { n: j.customers.length, names: j.customers.join(", ") })}</p>
           {!rules && <p className="mt-1 text-sm text-mut">{[`${a} ${num(x)}, ${b} ${num(y)}`, quarter(j.quarter), longDay(j.date)].join(" · ")}</p>}
-          <a className={rules ? "btn btn-on mt-4" : "mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-2"} href={`/jeux/${j.id}.html`}>{tr("jobs.play")}</a>
+          <a className={rules ? "btn btn-on btn-orange mt-4" : "mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-2"} href={`/jeux/${j.id}.html`}>{tr("jobs.play")}</a>
           </div>
         </li>
       ); })}
