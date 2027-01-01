@@ -60,19 +60,19 @@ test("API YouTube et Bilibili", async () => {
   assert.equal(calls.find(([u]) => u.pathname.endsWith("/search"))[0].searchParams.get("regionCode"), "US");
 });
 
-test("fr : Prime Video Sport France quand NBA Extra n'a que les actions de Wembanyama", async () => {
-  const PRIME = "UCAbK-X3uoh2v9ytK4K0J3_Q", item = (c, title, channelTitle, duration) => ({ id: id(c), snippet: { title, channelTitle, description: "", publishedAt: new Date(at).toISOString() }, contentDetails: { duration } });
+test("fr : NBA Extra seulement quand Prime Video Sport France n'a que les actions de Wembanyama", async () => {
+  const EXTRA = "UCcMGbm0EYWh1SZZ8MsM75tw", item = (c, title, channelTitle, duration) => ({ id: id(c), snippet: { title, channelTitle, description: "", publishedAt: new Date(at).toISOString() }, contentDetails: { duration } });
   const [found, calls] = await online((u) => {
-    if (u.pathname.endsWith("/search")) return Response.json({ items: [{ id: { videoId: id(u.searchParams.get("channelId") === PRIME ? "p" : "w") } }] });
-    return Response.json({ items: [u.searchParams.get("id") === id("p") ? item("p", "🏀 KNICKS vs SPURS | LE RÉSUMÉ COMPLET DU MATCH", "Prime Video Sport France", "PT10M12S") : item("w", "WEMBY face aux KNICKS : 41 points", "NBA Extra", "PT3M4S")] });
+    if (u.pathname.endsWith("/search")) return Response.json({ items: [{ id: { videoId: id(u.searchParams.get("channelId") === EXTRA ? "p" : "w") } }] });
+    return Response.json({ items: [u.searchParams.get("id") === id("p") ? item("p", "Résumé : SPURS @ KNICKS", "NBA Extra", "PT10M12S") : item("w", "WEMBY face aux KNICKS : 41 points", "Prime Video Sport France", "PT3M4S")] });
   }, () => findVideos({ team, date, regions: ["fr"], key: "cle" }));
-  assert.deepEqual([found.fr.id, found.fr.channel, calls.length], [id("p"), "Prime Video Sport France", 4]);
+  assert.deepEqual([found.fr.id, found.fr.channel, calls.length], [id("p"), "NBA Extra", 4]);
 });
 
 test("sans clé : pages publiques de YouTube", async () => {
   const video = (c, title, age = "2 days ago") => ({ videoRenderer: { videoId: id(c), title: { runs: [{ text: title }] }, lengthText: { simpleText: "10:03" }, publishedTimeText: { simpleText: age } } });
   const [found, calls] = await online((u) => {
-    if (u.pathname === "/watch") return new Response(`<script>var ytInitialPlayerResponse = ${JSON.stringify({ videoDetails: { videoId: u.searchParams.get("v"), title: "Résumé : SPURS @ KNICKS", author: "NBA Extra", channelId: "UCcMGbm0EYWh1SZZ8MsM75tw", shortDescription: 'Une accolade } et un "guillemet"', lengthSeconds: "603" }, microformat: { playerMicroformatRenderer: { publishDate: new Date(at).toISOString() } } })};var a = {};</script>`);
+    if (u.pathname === "/watch") return new Response(`<script>var ytInitialPlayerResponse = ${JSON.stringify({ videoDetails: { videoId: u.searchParams.get("v"), title: "Résumé : SPURS @ KNICKS", author: "Prime Video Sport France", channelId: "UCAbK-X3uoh2v9ytK4K0J3_Q", shortDescription: 'Une accolade } et un "guillemet"', lengthSeconds: "603" }, microformat: { playerMicroformatRenderer: { publishDate: new Date(at).toISOString() } } })};var a = {};</script>`);
     return new Response(`<script>var ytInitialData = ${JSON.stringify({ contents: [video("a", "Résumé : KNICKS @ HEAT"), video("b", "Résumé : SPURS @ KNICKS, GAME 4", "9 years ago"), video("c", "Résumé : SPURS @ KNICKS")] })};</script>`);
   }, () => findVideos({ team, date, regions: ["fr"] }));
   assert.equal(found.fr.id, id("c"));

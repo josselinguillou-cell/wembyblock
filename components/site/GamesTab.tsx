@@ -127,7 +127,7 @@ function Recap({ game, team }: { game: GameRow; team: string }) {
   const button = <><span className="relative grid size-16 place-items-center rounded-full bg-ink text-bg transition-transform duration-200 group-hover:scale-107 sm:size-20"><Play size={30} fill="currentColor" aria-hidden="true" className="ml-1" /></span><span className="absolute inset-x-4 bottom-3 text-center text-sm font-medium">{tr("replay.recap")}</span></>;
   if (!all.length) return <div className={`${frame} bg-card`}>{poster}<div className="relative grid justify-items-center gap-3 p-4 text-center"><p className="text-balance">{tr("replay.noVideo")}</p><ExtLink href={searchUrl}>{tr("replay.find")}</ExtLink></div></div>;
   if (!config.iframe) return <a className={look} href={watchUrl(all[0].youtubeId)} target="_blank" rel="noopener noreferrer" aria-label={tr("replay.play", { team })}>{poster}{button}</a>;
-  if (playing && order) return <div><VideoPlayer recap sources={sources} all={all} onPick={setPicked} title={tr("replay.play", { team })} short={false} onEnd={NOTHING} searchUrl={searchUrl} nbaUrl={null} /></div>;
+  if (playing && order) return <div><VideoPlayer recap order={order} sources={sources} all={all} onPick={setPicked} title={tr("replay.play", { team })} short={false} onEnd={NOTHING} searchUrl={searchUrl} nbaUrl={null} /></div>;
   return (
     <div>
       <button className={look} onClick={() => setPlaying(true)} aria-label={tr("replay.play", { team })}>{poster}{button}</button>

@@ -71,6 +71,7 @@ Fonctionnement :
 
 - **Ordre** : `useGeoVideoSource` croise le pays (`/api/geo`, en-tête `x-vercel-ip-country`) et la langue du site ; les règles sont dans `regionOrder` (`lib/videoSources.ts`). La langue départage le Canada et décide seule si le pays est inconnu. Un flux bloqué dans le pays du visiteur (`READABLE` : `us` et `fr`) passe en dernier, après les vidéos dédiées au contre.
 - **Bascule** : `components/site/VideoPlayer.tsx` écoute les erreurs de YouTube (101 et 150 : pays ou intégration refusés, 100 : vidéo retirée…) et lance la source suivante. Une vidéo de NBA Europe trouvée par le robot sert de dernier recours. Si tout échoue, le lecteur propose la recherche YouTube et le play-by-play NBA.
+- **NBA Extra** : YouTube refuse la lecture de ses vidéos hors de YouTube. Quand le flux `fr` est refusé à un visiteur qui peut le lire dans son pays, un bouton ouvre le résumé français sur YouTube.
 - **Sélecteur « Flux »** : il change de région à la main et garde ce choix pour les contres suivants de la fiche ouverte.
 - **Chine continentale** : YouTube n'y est pas accessible, d'où Bilibili pour `zh`. Son lecteur ne signale pas ses erreurs : la bascule automatique ne vaut que pour YouTube. Après 12 secondes sans réponse, le site l'indique et affiche les liens.
 
@@ -96,7 +97,7 @@ La colonne « Job d'été » classe chaque contre (Videur, Caissier…) et le me
 
 Le bouton « Auto-détecter les 6 vidéos » (route `/api/admin/auto-find-videos`, réservée à la session admin) et la tâche du matin partagent `scripts/lib/autoFind.mjs` :
 
-- **YouTube** : chaînes officielles NBA Extra (puis Prime Video Sport France si elle n'a pas de résumé complet), NBA, NBA En Español, NBA Brasil et NBA Japan. Avec `YOUTUBE_API_KEY`, par l'API Data v3 (101 unités par région, sur 10 000 par jour par défaut). Sans clé, par les pages publiques : essai du 28 décembre 2026 concluant depuis GitHub pour `us`, `es`, `pt` et `ja` sur Spurs-Knicks, mais pas pour `fr`, dont les vidéos ne sont pas montrées hors de France, et sans lecture des chapitres.
+- **YouTube** : chaînes officielles Prime Video Sport France (puis NBA Extra si elle n'a pas de résumé complet), NBA, NBA En Español, NBA Brasil et NBA Japan. Avec `YOUTUBE_API_KEY`, par l'API Data v3 (101 unités par région, sur 10 000 par jour par défaut). Sans clé, par les pages publiques : essai du 28 décembre 2026 concluant depuis GitHub pour `us`, `es`, `pt` et `ja` sur Spurs-Knicks, mais pas pour `fr`, dont les vidéos ne sont pas montrées hors de France, et sans lecture des chapitres.
 - **Bilibili** : recherche publique, limitée au compte officiel NBA. Bilibili refuse parfois les demandes automatiques (erreur 412) : le script le signale et n'insiste pas.
 - **Flux `en`** : pas de recherche automatique, faute de chaîne fixe. Le champ se remplit à la main.
 - **Choix** : vidéo publiée dans les 5 jours, titre qui cite les Spurs ou Wembanyama et l'adversaire (à défaut, dans la description). Seuls les résumés complets sont retenus : titre qui annonce un résumé et 4 minutes au moins, sinon 9 minutes au moins ; les vidéos des seules actions de Wembanyama sont écartées. Sans vidéo sûre, la case reste vide.

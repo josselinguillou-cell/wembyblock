@@ -30,7 +30,8 @@ export const BILIBILI_NBA = 1744580599;
  * @type {Record<import("../../lib/videoSources").Region, Search>}
  */
 export const SEARCHES = {
-  fr: { name: "NBA Extra", channel: "UCcMGbm0EYWh1SZZ8MsM75tw", words: (t) => `Résumé Spurs ${short(t)}`, then: { name: "Prime Video Sport France", channel: "UCAbK-X3uoh2v9ytK4K0J3_Q", words: (t) => `Spurs ${short(t)} résumé complet du match` } },
+  // Prime Video d'abord : son résumé se lit sur le site, alors que YouTube y refuse ceux de NBA Extra (constaté en France le 1er janvier 2027).
+  fr: { name: "Prime Video Sport France", channel: "UCAbK-X3uoh2v9ytK4K0J3_Q", words: (t) => `Spurs ${short(t)} résumé complet du match`, then: { name: "NBA Extra", channel: "UCcMGbm0EYWh1SZZ8MsM75tw", words: (t) => `Résumé Spurs ${short(t)}` } },
   us: { name: "NBA", channel: "UCWJ2lWNubArHWmf3FIHbfcQ", words: (t, d) => `Spurs ${t === "Philadelphia 76ers" ? "76ers" : short(t)} Full Game Highlights ${usDate(d)}` },
   // Aucune chaîne fixe en anglais pour l'Europe : recherche à la main seulement.
   en: { name: "YouTube", words: (t, d) => `Spurs ${short(t)} highlights ${usDate(d)}` },

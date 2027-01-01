@@ -36,7 +36,7 @@ export function VideoDrawer({ list, at, victim, onClose }: Drawer & { onClose: (
         {c ? (
           <>
             {config.iframe && all.length > 0 ? (
-              order ? <VideoPlayer key={i} sources={sources} all={all} onPick={setPicked} title={name} short={auto && chain} onEnd={next} searchUrl={searchUrl} nbaUrl={nbaUrl} />
+              order ? <VideoPlayer key={i} order={order} sources={sources} all={all} onPick={setPicked} title={name} short={auto && chain} onEnd={next} searchUrl={searchUrl} nbaUrl={nbaUrl} />
                 : <div className="sk mt-4 aspect-video" role="status" aria-label={tr("site.loading")} />
             ) : (
               <>

@@ -13,15 +13,15 @@ test("identifiant YouTube tiré d'une adresse", () => {
 test("recherche de la vidéo d'un match, par région", () => {
   const words = (region, team, date = "2026-12-25") => { const u = new URL(videoSearch(region, team, date).url); return [u.origin + u.pathname, u.searchParams.get(region === "zh" ? "keyword" : "query")]; };
   const channel = (id) => `https://www.youtube.com/channel/${id}/search`, knicks = "New York Knicks";
-  assert.deepEqual(words("fr", knicks), [channel("UCcMGbm0EYWh1SZZ8MsM75tw"), "Résumé Spurs Knicks"]);
+  assert.deepEqual(words("fr", knicks), [channel("UCAbK-X3uoh2v9ytK4K0J3_Q"), "Spurs Knicks résumé complet du match"]);
   assert.deepEqual(words("us", knicks), [channel("UCWJ2lWNubArHWmf3FIHbfcQ"), "Spurs Knicks Full Game Highlights December 25, 2026"]);
   assert.deepEqual(words("es", knicks), [channel("UCaAliIxQQlrKfrkYucaScYw"), "Spurs Knicks"]);
   assert.deepEqual(words("pt", knicks), [channel("UCsiCOcr5SZAWlJMfcw9P__w"), "Spurs Knicks"]);
   assert.deepEqual(words("ja", knicks), [channel("UCPVpbXIiIDwDKVvu68-Vb-A"), "スパーズ ニックス"]);
   assert.deepEqual(words("zh", knicks), ["https://search.bilibili.com/video", "NBA官方 马刺 尼克斯 文班亚马 集锦"]);
   assert.equal(new URL(videoSearch("en", knicks, "2026-12-25").url).href, "https://www.youtube.com/results?search_query=Spurs+Knicks+highlights+December+25%2C+2026");
-  assert.equal(words("fr", "Portland Trail Blazers")[1], "Résumé Spurs Blazers");
-  assert.equal(words("fr", "Philadelphia 76ers")[1], "Résumé Spurs Sixers");
+  assert.equal(words("fr", "Portland Trail Blazers")[1], "Spurs Blazers résumé complet du match");
+  assert.equal(words("fr", "Philadelphia 76ers")[1], "Spurs Sixers résumé complet du match");
   const { teams } = JSON.parse(readFileSync(new URL("../public/data/wemby_data.json", import.meta.url), "utf8"));
   for (const [code, team] of Object.entries(teams)) if (code !== "SAS") for (const region of ["ja", "zh"]) assert.doesNotMatch(words(region, team)[1].replace("NBA", ""), /[a-z]/i, `${team} sans nom ${region}`);
 });

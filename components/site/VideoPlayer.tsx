@@ -34,7 +34,7 @@ export function Streams({ all, now, refused = [], lost, onPick }: { all: VideoSo
  * Lecteur YouTube (Bilibili pour zh) avec bascule : à la moindre erreur (100 : retirée, 101 et 150 : pays ou intégration refusés…),
  * la source suivante démarre et l'écran d'erreur de YouTube reste caché. Le sélecteur « Flux » montre tous les flux.
  */
-export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaUrl, onPick, recap }: { /** Résumé d'un match : aucun contre à repérer */ recap?: boolean; sources: VideoSource[]; all: VideoSource[]; onPick: (r: Region) => void; title: string; short: boolean; onEnd: () => void; searchUrl: string; nbaUrl: string | null }) {
+export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaUrl, onPick, recap, order }: { /** Flux lisibles dans le pays du visiteur */ order: Region[]; /** Résumé d'un match : aucun contre à repérer */ recap?: boolean; sources: VideoSource[]; all: VideoSource[]; onPick: (r: Region) => void; title: string; short: boolean; onEnd: () => void; searchUrl: string; nbaUrl: string | null }) {
   const { lang, tr } = useI18n(), frame = useRef<HTMLIFrameElement>(null), failed = useRef(new Set<string>()), [refused, setRefused] = useState<string[]>([]);
   const [now, setNow] = useState<VideoSource | null>(sources[0] ?? null), [run, setRun] = useState(0), [state, setState] = useState<"wait" | "play" | "silent">("wait");
   const start = useCallback((s: VideoSource | null) => { setNow(s); setState("wait"); setRun((r) => r + 1); }, []);
@@ -73,6 +73,8 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
     return () => { clearInterval(hello); clearTimeout(silence); clearTimeout(reveal); removeEventListener("message", listen); };
   }, [now, run, sources, start, onEnd]);
 
+  // Lisible dans ce pays, mais refusé sur un autre site que YouTube : cas de NBA Extra. YouTube reste alors la seule façon de voir ce résumé.
+  const french = order.includes("fr") ? all.find((s) => s.region === "fr" && refused.includes(s.youtubeId)) : undefined;
   const lost = !now || state === "silent";
   const bilibili = !!now && isBilibili(now.youtubeId);
   const src = !now ? null : bilibili ? `https://player.bilibili.com/player.html?${new URLSearchParams({ isOutside: "true", bvid: now.youtubeId, autoplay: "1", danmaku: "0", ...(at ? { t: String(at) } : {}) })}` : `${YT}/embed/${now.youtubeId}?${new URLSearchParams({ autoplay: "1", start: String(at), ...(timed && short ? { end: String(at + 14) } : {}), playsinline: "1", rel: "0", enablejsapi: "1", hl: LOCALE[lang], origin: location.origin })}`;
@@ -95,7 +97,8 @@ export function VideoPlayer({ sources, all, title, short, onEnd, searchUrl, nbaU
       <Streams all={all} now={now} refused={refused} lost={lost} onPick={pick} />
       {!lost && !timed && !recap && <p className="note mt-3">{tr("clip.untimed")}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        {now && <button className={`btn ${lost ? "" : "btn-on"}`} onClick={() => start(now)}><RotateCcw size={16} aria-hidden="true" />{tr(lost ? "site.retry" : timed ? "clip.replay" : "clip.restart")}</button>}
+        {french && french.youtubeId !== now?.youtubeId && <ExtLink href={watchUrl(french.youtubeId, french.start ?? 0)} main>{tr("clip.openFrench")}</ExtLink>}
+        {now && <button className={`btn ${lost || french ? "" : "btn-on"}`} onClick={() => start(now)}><RotateCcw size={16} aria-hidden="true" />{tr(lost ? "site.retry" : timed ? "clip.replay" : "clip.restart")}</button>}
         {now && <ExtLink href={watchUrl(now.youtubeId, at)}>{tr(timed ? "clip.openClip" : "clip.openRecap", { site: siteOf(now.youtubeId) })}</ExtLink>}
         {!lost && <ExtLink href={searchUrl}>{tr("clip.search")}</ExtLink>}
       </div>
