@@ -95,7 +95,7 @@
     ]
   },
   "2026-12-02-TOR": {
-    "sources": { "fr": null, "us": "A4ex8z--kx0", "en": "A4ex8z--kx0", "es": "qbcnUHoVUfA", "pt": "qIJMRI93gRE", "zh": null, "ja": null },
+    "sources": { "fr": null, "us": "A4ex8z--kx0", "en": "A4ex8z--kx0", "es": null, "pt": "qIJMRI93gRE", "zh": null, "ja": null },
     "blocks": [
       { "id": "q3-11:16", "quarter": 3, "clock": "11:16", "victimName": "Allen Graves", "defaultStartTime": null, "startTimes": { "fr": null, "us": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q3-1:33", "quarter": 3, "clock": "1:33", "victimName": "Kyle Anderson", "defaultStartTime": null, "startTimes": { "fr": null, "us": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
@@ -138,7 +138,7 @@
     ]
   },
   "2026-11-19-LAC": {
-    "sources": { "fr": "Kitm99YI9eE", "us": "LH2Y8iaa7Nk", "en": "dCNyTergXmU", "es": "qsT-WTudd5o", "pt": "d-Ip9TLlnUo", "zh": null, "ja": null },
+    "sources": { "fr": "Kitm99YI9eE", "us": "LH2Y8iaa7Nk", "en": "dCNyTergXmU", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q3-0:36", "quarter": 3, "clock": "0:36", "victimName": "Yanic Konan Niederhäuser", "defaultStartTime": null, "startTimes": { "fr": null, "us": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
     ]
@@ -177,7 +177,7 @@
     ]
   },
   "2026-11-09-PHX": {
-    "sources": { "fr": null, "us": "fZRq0ZJQa2I", "en": "pXUW0p4PJTU", "es": "Sj4ox6qbzms", "pt": null, "zh": null, "ja": null },
+    "sources": { "fr": null, "us": "fZRq0ZJQa2I", "en": "pXUW0p4PJTU", "es": null, "pt": null, "zh": null, "ja": null },
     "blocks": [
       { "id": "q2-9:42", "quarter": 2, "clock": "9:42", "victimName": "Jalen Green", "defaultStartTime": null, "startTimes": { "fr": null, "us": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
       { "id": "q2-9:05", "quarter": 2, "clock": "9:05", "victimName": "Oso Ighodaro", "defaultStartTime": null, "startTimes": { "fr": null, "us": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
