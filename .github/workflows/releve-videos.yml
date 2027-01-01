@@ -1,0 +1,25 @@
+name: Relevé ponctuel des vidéos
+on:
+  push:
+    branches: [recherche-videos]
+    paths: ["releve/releve.mjs"]
+permissions:
+  contents: write
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node releve/releve.mjs
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releve/resultat.json
+          git commit -m "Relevé des chaînes"
+          git push
