@@ -1,5 +1,9 @@
 {
   "lastTestedAt": "2026-12-28T18:24:11.085Z",
+  "2027-01-01-WAS": {
+    "sources": { "fr": null, "us": "JXFEXD3R8-M", "en": null, "es": null, "pt": "cWNMjVnVPWQ", "zh": null, "ja": null },
+    "blocks": []
+  },
   "2026-12-31-CHA": {
     "sources": { "fr": "71tMPTq9ZMg", "us": "OdMI3lB5rRE", "en": "kIqAr1QTHqs", "es": null, "pt": "6cQ0Ty19d9M", "zh": null, "ja": null },
     "blocks": [
@@ -595,7 +599,7 @@
     ]
   },
   "2026-01-13-OKC": {
-    "sources": { "fr": "DHMLMk482p0", "us": null, "en": "7FKqcQnClOM", "es": null, "pt": null, "zh": null, "ja": "EZOgJsXtHSw" },
+    "sources": { "fr": "DHMLMk482p0", "us": "96bocWTm5eU", "en": "7FKqcQnClOM", "es": null, "pt": null, "zh": null, "ja": "EZOgJsXtHSw" },
     "blocks": [
       { "id": "0022500568-214", "quarter": 2, "clock": "9:02", "victimName": "Chet Holmgren", "defaultStartTime": null, "startTimes": { "fr": null, "us": null, "en": 195, "es": null, "pt": null, "zh": null, "ja": null }, "customSources": { "en": "7FKqcQnClOM" } }
     ]
