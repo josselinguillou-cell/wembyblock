@@ -1,5 +1,5 @@
 {
-"updatedAt":"2027-01-02T07:54:28Z",
+"updatedAt":"2027-01-02T07:56:43Z",
 "meta":{"maj":"2026-12-27","perimetre":"Saison régulière","dernierMatch":"2027-01-01","playoffs":{"contres":78,"record":12,"recordDate":"2026-05-04","recordAdversaire":"MIN"},"colonnes":{"schedule":["coup d’envoi UTC","adversaire","1 = Spurs à domicile","salle"],"games":["date","adversaire","contres","saison (année de début)"],"blocks":["index du match","période","secondes restantes","x (dixièmes de pied, panier = 0)","y (idem)","zone","index du joueur","1 = clutch"],"percentiles":["valeur","rang","percentile","joueurs qualifiés"]},"releveBlessures":"2026-12-27","currentSeasonBPG":3.7,"notes":"victims : total = contres subis en carrière (saison régulière), c2026 = dont 2026-27. untouchables.statut : S survivant, J jamais affronté, A à confirmer en 2026-27. leagueProfiles : une ligne par joueur des 29 adversaires. projectedMinutes = moyenne de la saison ; starter = cinq plus gros temps de jeu disponibles (estimation) ; paintFGA_per36 = tirs à moins de 3 m pour 36 min ; otherFGA_per36 = tirs plus lointains ; blockVulnerabilityRate = part des tirs proches contrés par Wembanyama, corrigée de l’historique (h2hFactor) ; blessure = [O forfait / Q incertain, retour estimé, motif]. Les minutes du match sont calculées au chargement (model.minutes). victims.c2026 = contres 2026-27 sans détail match par match (0 une fois le détail importé). history : par joueur, [matchs, minutes communes, contres attendus, contres subis, part des tirs à 2 pts pris à moins de 3 m], 2023-24 à 2025-26. clips : même ordre que blocks ; gameId et eventId sont les identifiants NBA.com ; youtubeId = vidéo du match ; startTime = contre moins 5 s, null si l’instant n’est pas repéré. blockRace : parMatch = contres de chaque match, jalons = [matchs, contres] cumulés en fin de saison. rivals.base et rivals.saison : totaux [points, rebonds, contres] des matchs joués par les deux. blocks et clips : position null quand la NBA ne l’a pas enregistrée (claquettes et rebonds offensifs, notés 0,0 à la source).","saison":2026,"victimesAu":"2027-01-01","statsAu":"2027-01-01","source":"manuel","exclusions":[{"date":"2026-12-11","equipes":["SAS","BOS"],"motif":"Finale de NBA Cup, hors statistiques"}],"presencesAu":"2027-01-01"},
 "model":{"tauxProche":0.12449,"tauxLoin":0.01322,"fatigueSeuil":34,"fatigueParMinute":0.025,"fautes":0.82,"plafond":96,"minutes":{"total":240,"rotation":15,"plafond":36,"croissance":1.2,"marge":8,"memePoste":3},"partProcheParPoste":{"SF":0.707,"PF":0.78,"C":0.872,"SG":0.719,"PG":0.651},"calibration":0.95},
 "wembanyama":{"minutes":31.5,"statut":null,"retour":null,"motif":null},
@@ -216,7 +216,7 @@
 {"id":180,"nom":"Ajay Mitchell","poste":"G","equipe":"OKC","conf":"Ouest","total":1,"c2026":0},
 {"id":181,"nom":"Al Horford","poste":"C","equipe":"GSW","conf":"Ouest","total":1,"c2026":0},
 {"id":182,"nom":"Alex Caruso","poste":"G","equipe":"OKC","conf":"Ouest","total":1,"c2026":0},
-{"id":183,"nom":"Anthony Gill","poste":"F","equipe":"WAS","conf":"Est","total":1,"c2026":0},
+{"id":183,"nom":"Anthony Gill","poste":"F","equipe":null,"conf":"Est","total":1,"c2026":0},
 {"id":184,"nom":"Asa Newell","poste":"F","equipe":"ATL","conf":"Est","total":1,"c2026":0},
 {"id":185,"nom":"Ausar Thompson","poste":"F","equipe":"DET","conf":"Est","total":1,"c2026":0},
 {"id":186,"nom":"Ayo Dosunmu","poste":"G","equipe":"MIN","conf":"Ouest","total":1,"c2026":0},
@@ -416,7 +416,7 @@
 {"nom":"Zach LaVine","poste":"SG","equipe":"SAC","statut":"S","matchs":1,"minutes":27.2,"tirs":17,"raquette":7,"saison":{"matchs":2,"minutes":45.7,"tirs":14}},
 {"nom":"Vasilije Micić","poste":"PG","equipe":null,"statut":"S","matchs":2,"minutes":26.5,"tirs":5,"raquette":1},
 {"nom":"Jordan McLaughlin","poste":"PG","equipe":"SAS","statut":"S","matchs":3,"minutes":26.3,"tirs":7,"raquette":1},
-{"nom":"Tristan Vukcevic","poste":"C","equipe":"WAS","statut":"S","matchs":2,"minutes":26.3,"tirs":13,"raquette":5},
+{"nom":"Tristan Vukcevic","poste":"C","equipe":null,"statut":"S","matchs":2,"minutes":26.3,"tirs":13,"raquette":5},
 {"nom":"Keon Ellis","poste":"SG","equipe":"BKN","statut":"S","matchs":3,"minutes":26.2,"tirs":7,"raquette":2},
 {"nom":"Tyrese Martin","poste":"SG","equipe":null,"statut":"S","matchs":3,"minutes":26.2,"tirs":14,"raquette":3},
 {"nom":"Gary Harris","poste":"SG","equipe":null,"statut":"S","matchs":3,"minutes":25.3,"tirs":4,"raquette":1},
@@ -1206,13 +1206,11 @@
 {"id":"will-riley","team":"WAS","name":"Will Riley","pos":"SF","starter":false,"projectedMinutes":13.3,"gamesPlayed":28,"paintFGA_per36":4.22,"otherFGA_per36":5.79,"blockVulnerabilityRate":0.1181,"h2hBlocks":0,"h2hFactor":0.949,"h2hGames":2,"h2hMinutes":18.3,"blessure":["Q","2026-12-27","migraine"]},
 {"id":"deandre-ayton","team":"WAS","name":"Deandre Ayton","pos":"C","starter":false,"projectedMinutes":12.9,"gamesPlayed":24,"paintFGA_per36":6.17,"otherFGA_per36":1.37,"blockVulnerabilityRate":0.1216,"h2hBlocks":3,"h2hFactor":0.977,"h2hGames":5,"h2hMinutes":105.5},
 {"id":"tre-mann","team":"WAS","name":"Tre Mann","pos":"PG","starter":false,"projectedMinutes":4.1,"gamesPlayed":14,"paintFGA_per36":2.55,"otherFGA_per36":6.23,"blockVulnerabilityRate":0.1204,"h2hBlocks":0,"h2hFactor":0.967,"h2hGames":1,"h2hMinutes":3.3},
-{"id":"anthony-gill","team":"WAS","name":"Anthony Gill","pos":"PF","starter":false,"projectedMinutes":3.4,"gamesPlayed":8,"paintFGA_per36":6.99,"otherFGA_per36":1.48,"blockVulnerabilityRate":0.1509,"h2hBlocks":1,"h2hFactor":1.212,"h2hGames":2,"h2hMinutes":3.1},
 {"id":"felix-okpara","team":"WAS","name":"Felix Okpara","pos":"C","starter":false,"projectedMinutes":2,"gamesPlayed":4,"paintFGA_per36":15.66,"otherFGA_per36":2.34,"blockVulnerabilityRate":0.1245,"h2hBlocks":0,"h2hFactor":1,"h2hGames":0,"h2hMinutes":0,"partEstimee":true},
 {"id":"john-ukomadu","team":"WAS","name":"John Ukomadu","pos":"SF","starter":false,"projectedMinutes":2,"gamesPlayed":2,"paintFGA_per36":0,"otherFGA_per36":0,"blockVulnerabilityRate":0.1245,"h2hBlocks":0,"h2hFactor":1,"h2hGames":0,"h2hMinutes":0,"partEstimee":true},
 {"id":"jamir-watkins","team":"WAS","name":"Jamir Watkins","pos":"SG","starter":false,"projectedMinutes":0,"gamesPlayed":0,"paintFGA_per36":0,"otherFGA_per36":0,"blockVulnerabilityRate":0.1245,"h2hBlocks":0,"h2hFactor":1,"h2hGames":2,"h2hMinutes":10.5,"blessure":["O","2027-04-02","genou"]},
 {"id":"kristaps-porzingis","team":"WAS","name":"Kristaps Porziņģis","pos":"C","starter":false,"projectedMinutes":0,"gamesPlayed":0,"paintFGA_per36":0,"otherFGA_per36":0,"blockVulnerabilityRate":0.1208,"h2hBlocks":1,"h2hFactor":0.97,"h2hGames":2,"h2hMinutes":42.8,"blessure":["O","2027-01-02","raisons personnelles"]},
-{"id":"moses-moody","team":"WAS","name":"Moses Moody","pos":"SG","starter":false,"projectedMinutes":0,"gamesPlayed":0,"paintFGA_per36":0,"otherFGA_per36":0,"blockVulnerabilityRate":0.1286,"h2hBlocks":2,"h2hFactor":1.033,"h2hGames":7,"h2hMinutes":124.9,"blessure":["O","2027-01-15","genou"]},
-{"id":"tristan-vukcevic","team":"WAS","name":"Tristan Vukcevic","pos":"C","starter":false,"projectedMinutes":0,"gamesPlayed":0,"paintFGA_per36":0,"otherFGA_per36":0,"blockVulnerabilityRate":0.1078,"h2hBlocks":0,"h2hFactor":0.866,"h2hGames":2,"h2hMinutes":26.3,"blessure":["O","2027-01-05","hanche"]}
+{"id":"moses-moody","team":"WAS","name":"Moses Moody","pos":"SG","starter":false,"projectedMinutes":0,"gamesPlayed":0,"paintFGA_per36":0,"otherFGA_per36":0,"blockVulnerabilityRate":0.1286,"h2hBlocks":2,"h2hFactor":1.033,"h2hGames":7,"h2hMinutes":124.9,"blessure":["O","2027-01-15","genou"]}
 ],
 "games":[
 ["2023-10-25","DAL",1,2023],
