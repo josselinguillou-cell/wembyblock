@@ -2,7 +2,10 @@
   "lastTestedAt": "2026-12-28T18:24:11.085Z",
   "2027-01-01-WAS": {
     "sources": { "fr": null, "us": "JXFEXD3R8-M", "en": null, "es": null, "pt": "cWNMjVnVPWQ", "zh": null, "ja": null },
-    "blocks": []
+    "blocks": [
+      { "id": "q3-8:21", "quarter": 3, "clock": "8:21", "victimName": "Alex Sarr", "defaultStartTime": null, "startTimes": { "fr": null, "us": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } },
+      { "id": "q4-10:32", "quarter": 4, "clock": "10:32", "victimName": "Trae Young", "defaultStartTime": null, "startTimes": { "fr": null, "us": null, "en": null, "es": null, "pt": null, "zh": null, "ja": null } }
+    ]
   },
   "2026-12-31-CHA": {
     "sources": { "fr": "71tMPTq9ZMg", "us": "OdMI3lB5rRE", "en": "kIqAr1QTHqs", "es": null, "pt": "6cQ0Ty19d9M", "zh": null, "ja": null },
